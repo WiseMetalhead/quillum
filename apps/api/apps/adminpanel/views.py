@@ -44,6 +44,7 @@ from apps.accounts.tiers import (
     valid_tier,
 )
 from apps.accounts.views import require_recent_auth
+from apps.accounts.views import user_payload as account_user_payload
 from apps.audit.models import AuditEvent
 from apps.audit.service import write_audit_event
 from apps.manuscripts.transcription import transcription_model_status_payload
@@ -61,8 +62,10 @@ from apps.sources.tasks import (
 
 from .models import BackgroundTaskRun
 from .runtime_settings import (
+    REGIONAL_FEATURES_KEY,
     delete_runtime_override,
     environment_value,
+    regional_features_enabled,
     runtime_setting,
     set_runtime_override,
     setting_definition,
@@ -354,8 +357,13 @@ def maintenance(request):
     permission_error = require_superuser(request)
     if permission_error is not None:
         return permission_error
+    if not regional_features_enabled(fresh=True):
+        return JsonResponse(
+            {"regionalFeaturesEnabled": False, "actions": {"news": None, "contests": None}}
+        )
     return JsonResponse(
         {
+            "regionalFeaturesEnabled": True,
             "actions": {
                 "news": maintenance_run_payload(
                     latest_maintenance_run(
@@ -379,6 +387,8 @@ def refresh_news(request):
     permission_error = require_superuser(request)
     if permission_error is not None:
         return permission_error
+    if not regional_features_enabled(fresh=True):
+        return JsonResponse({"error": "regional_features_disabled"}, status=403)
     return enqueue_maintenance_task(
         request,
         action="news",
@@ -393,6 +403,8 @@ def refresh_contests(request):
     permission_error = require_superuser(request)
     if permission_error is not None:
         return permission_error
+    if not regional_features_enabled(fresh=True):
+        return JsonResponse({"error": "regional_features_disabled"}, status=403)
     return enqueue_maintenance_task(
         request,
         action="contests",
@@ -544,13 +556,14 @@ def service_settings(request):
             payload={"keys": changed_keys},
         )
 
-    return JsonResponse(
-        {
-            "items": settings_payload(),
-            "oidc": oidc_status_payload(),
-            "transcription": transcription_model_status_payload(),
-        }
-    )
+    response = {
+        "items": settings_payload(),
+        "oidc": oidc_status_payload(),
+        "transcription": transcription_model_status_payload(),
+    }
+    if REGIONAL_FEATURES_KEY in changed_keys:
+        response["user"] = account_user_payload(request.user)
+    return JsonResponse(response)
 
 
 @require_POST

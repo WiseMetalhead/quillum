@@ -25,6 +25,7 @@ RATE_PATTERN = re.compile(
 )
 CACHE_TTL_SECONDS = 300
 CACHE_PREFIX = "quillum:service-setting:v1"
+REGIONAL_FEATURES_KEY = "regional_features_enabled"
 
 
 @dataclass(frozen=True)
@@ -121,6 +122,14 @@ DEFINITIONS = (
         "boolean",
         "QUILLUM_LOCAL_PASSWORD_LOGIN_ENABLED",
         True,
+    ),
+    SettingDefinition(
+        REGIONAL_FEATURES_KEY,
+        "Enable regional features",
+        "primary",
+        "boolean",
+        "QUILLUM_REGIONAL_FEATURES_ENABLED",
+        False,
     ),
     SettingDefinition(
         "audio_transcription_enabled",
@@ -500,10 +509,11 @@ def _cache_enabled() -> bool:
     return not any("pytest" in argument for argument in sys.argv)
 
 
-def _stored_payload(key: str) -> dict:
+def _stored_payload(key: str, *, fresh: bool = False) -> dict:
     key_name = _cache_key(key)
     cached = None
-    if _cache_enabled():
+    use_cache = not fresh and _cache_enabled()
+    if use_cache:
         try:
             cached = cache.get(key_name)
         except Exception:
@@ -520,7 +530,7 @@ def _stored_payload(key: str) -> dict:
         if row is not None
         else {"exists": False}
     )
-    if _cache_enabled():
+    if use_cache:
         try:
             cache.set(key_name, payload, timeout=CACHE_TTL_SECONDS)
         except Exception:
@@ -528,20 +538,17 @@ def _stored_payload(key: str) -> dict:
     return payload
 
 
-def _stored_value(key: str):
-    payload = _stored_payload(key)
-    if not payload["exists"]:
-        return None
-    return payload.get("value")
-
-
-def runtime_setting(key: str):
+def runtime_setting(key: str, *, fresh: bool = False):
     definition = setting_definition(key)
     value = environment_value(definition)
     if value is not None:
         return value
-    value = _stored_value(key)
+    value = _stored_payload(key, fresh=fresh).get("value")
     return definition.default if value is None else definition.validate(value)
+
+
+def regional_features_enabled(*, fresh: bool = False) -> bool:
+    return runtime_setting(REGIONAL_FEATURES_KEY, fresh=fresh)
 
 
 def runtime_setting_source(key: str) -> str:

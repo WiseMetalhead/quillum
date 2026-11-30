@@ -2,9 +2,13 @@ from datetime import UTC, date, datetime, timedelta
 from unittest.mock import patch
 
 import pytest
+from celery import states
 from django.core.cache import cache
 from django.utils import timezone
 
+from apps.adminpanel.models import BackgroundTaskRun
+
+from . import tasks
 from .adapters.base import (
     NormalizedContestDetail,
     NormalizedContestItem,
@@ -134,6 +138,7 @@ def _contest_detail() -> NormalizedContestDetail:
 
 @pytest.fixture(autouse=True)
 def stub_source(monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
     StubAdapter.items = [_item()]
     StubAdapter.error = None
     StubAdapter.calls = 0
@@ -165,6 +170,111 @@ def stub_source(monkeypatch):
             detail_adapter_factory=StubContestDetailAdapter,
         ),
     )
+
+
+@pytest.mark.django_db
+def test_disabled_feed_hides_cached_data_and_preserves_subscriptions(
+    client, django_user_model, monkeypatch
+):
+    user = django_user_model.objects.create_user(username="writer", password="password")
+    NewsSourceSubscription.objects.create(user=user, source_key="author_today.news", enabled=True)
+    ContestSourceSubscription.objects.create(
+        user=user, source_key="author_today.contests", enabled=True
+    )
+    sync_news_source("author_today.news")
+    sync_contest_source("author_today.contests")
+    contest = ContestItem.objects.get()
+    client.force_login(user)
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
+
+    profile = client.get("/api/auth/profile/").json()["user"]
+    for key in ("regionalFeaturesEnabled", "newsEnabled", "contestsEnabled", "feedEnabled"):
+        assert profile[key] is False
+    for path in (
+        "/api/news/sources/",
+        "/api/contests/sources/",
+        "/api/news/",
+        "/api/contests/",
+        f"/api/contests/{contest.public_id}/details/",
+    ):
+        response = client.get(path)
+        assert response.status_code == 403
+        assert response.json()["error"] == "regional_features_disabled"
+    for channel in ("news", "contests"):
+        response = client.patch(
+            f"/api/{channel}/sources/", {"enabledSourceKeys": []}, content_type="application/json"
+        )
+        assert response.status_code == 403
+
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
+    profile = client.get("/api/auth/profile/").json()["user"]
+    assert profile["newsEnabled"] and profile["contestsEnabled"] and profile["feedEnabled"]
+    assert client.get("/api/news/").json()["items"][0]["summary"] == "Summary"
+    assert client.get("/api/contests/").json()["items"][0]["id"] == str(contest.public_id)
+
+
+@pytest.mark.django_db
+def test_disabled_feed_skips_schedules_and_queued_refreshes(monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
+    with (
+        patch.object(tasks.sync_news_source, "delay") as news_delay,
+        patch.object(tasks.sync_contest_source, "delay") as contests_delay,
+        patch.object(tasks.sync_contest_detail, "delay") as detail_delay,
+    ):
+        assert tasks.sync_all_news_sources() == 0
+        assert tasks.sync_all_contest_sources() == 0
+        assert tasks.sync_news_source("author_today.news") is None
+        assert tasks.sync_contest_source("author_today.contests") is None
+        assert tasks.sync_contest_detail(1) is None
+        news_delay.assert_not_called()
+        contests_delay.assert_not_called()
+        detail_delay.assert_not_called()
+
+    for task, lock_key in (
+        (admin_refresh_news_sources, ADMIN_NEWS_REFRESH_LOCK_KEY),
+        (admin_refresh_contest_sources, ADMIN_CONTESTS_REFRESH_LOCK_KEY),
+    ):
+        assert cache.add(lock_key, "admin", timeout=60)
+        result = task.apply(task_id=task.name, throw=False)
+        assert result.state == states.IGNORED
+        assert BackgroundTaskRun.objects.get(task_id=task.name).status == "revoked"
+        assert cache.get(lock_key) is None
+
+    assert StubAdapter.calls == StubContestAdapter.calls == StubContestDetailAdapter.calls == 0
+    assert not SourceSyncState.objects.exists()
+    assert not NewsItem.objects.exists()
+    assert not ContestItem.objects.exists()
+    assert not ContestDetail.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("channel", ["news", "contests", "detail"])
+def test_sync_discards_response_when_disabled_during_fetch(monkeypatch, channel):
+    if channel == "detail":
+        sync_contest_source("author_today.contests")
+        contest = ContestItem.objects.get()
+        adapter, result = StubContestDetailAdapter, _contest_detail()
+    elif channel == "contests":
+        adapter, result = StubContestAdapter, [_contest_item()]
+    else:
+        adapter, result = StubAdapter, [_item()]
+
+    def fetch_and_disable(*args):
+        monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
+        return result
+
+    monkeypatch.setattr(adapter, "fetch", fetch_and_disable)
+    if channel == "detail":
+        assert tasks.sync_contest_detail(contest.id) is None
+        assert not ContestDetail.objects.exists()
+    elif channel == "contests":
+        assert tasks.sync_contest_source("author_today.contests") is None
+        assert not ContestItem.objects.exists()
+        assert not SourceSyncState.objects.exists()
+    else:
+        assert tasks.sync_news_source("author_today.news") is None
+        assert not NewsItem.objects.exists()
+        assert not SourceSyncState.objects.exists()
 
 
 @pytest.mark.django_db

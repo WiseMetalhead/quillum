@@ -1218,7 +1218,80 @@ def test_maintenance_requires_superuser(client, django_user_model):
 
 
 @pytest.mark.django_db
-def test_superuser_can_queue_news_maintenance_and_read_status(client, django_user_model):
+def test_disabled_regional_features_block_maintenance(client, django_user_model, monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
+    admin = django_user_model.objects.create_superuser(
+        username="regional-maintenance-admin", password="password"
+    )
+    client.force_login(admin)
+
+    response = client.get("/api/admin/maintenance/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "regionalFeaturesEnabled": False,
+        "actions": {"news": None, "contests": None},
+    }
+
+    with patch("apps.adminpanel.views.enqueue_maintenance_task") as enqueue:
+        for channel in ("news", "contests"):
+            response = client.post(f"/api/admin/maintenance/{channel}/refresh/")
+            assert response.status_code == 403
+            assert response.json()["error"] == "regional_features_disabled"
+        enqueue.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_regional_features_can_be_enabled_in_admin_and_reset(
+    client, django_user_model, monkeypatch
+):
+    monkeypatch.delenv("QUILLUM_REGIONAL_FEATURES_ENABLED", raising=False)
+    ServiceSetting.objects.filter(pk="regional_features_enabled").delete()
+    admin = django_user_model.objects.create_superuser(
+        username="regional-settings-admin", password="password"
+    )
+    client.force_login(admin)
+    url = "/api/admin/settings/"
+
+    def assert_setting(response, *, value, source):
+        assert response.status_code == 200
+        item = next(
+            item for item in response.json()["items"] if item["key"] == "regional_features_enabled"
+        )
+        assert item["value"] is value
+        assert item["source"] == source
+        assert item["locked"] is (source == "environment")
+
+    assert_setting(client.get(url), value=False, source="default")
+    enabled = client.patch(
+        url, {"values": {"regional_features_enabled": True}}, content_type="application/json"
+    )
+    assert_setting(enabled, value=True, source="database")
+    assert enabled.json()["user"]["regionalFeaturesEnabled"] is True
+
+    for configured in (True, False):
+        ServiceSetting.objects.filter(pk="regional_features_enabled").update(value=not configured)
+        monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", str(configured))
+        assert_setting(client.get(url), value=configured, source="environment")
+        locked = client.patch(
+            url, {"reset": ["regional_features_enabled"]}, content_type="application/json"
+        )
+        assert locked.status_code == 409
+        assert locked.json()["error"] == "setting_locked"
+
+    monkeypatch.delenv("QUILLUM_REGIONAL_FEATURES_ENABLED")
+    assert_setting(client.get(url), value=True, source="database")
+    reset = client.patch(
+        url, {"reset": ["regional_features_enabled"]}, content_type="application/json"
+    )
+    assert_setting(reset, value=False, source="default")
+    assert reset.json()["user"]["regionalFeaturesEnabled"] is False
+
+
+@pytest.mark.django_db
+def test_superuser_can_queue_news_maintenance_and_read_status(
+    client, django_user_model, monkeypatch
+):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
     cache.clear()
     admin = django_user_model.objects.create_superuser(
         username="maintenance-admin",
@@ -1247,13 +1320,15 @@ def test_superuser_can_queue_news_maintenance_and_read_status(client, django_use
     status_response = client.get("/api/admin/maintenance/")
 
     assert status_response.status_code == 200
+    assert status_response.json()["regionalFeaturesEnabled"] is True
     assert status_response.json()["actions"]["news"]["taskId"] == run_payload["taskId"]
     assert status_response.json()["actions"]["contests"] is None
     cache.clear()
 
 
 @pytest.mark.django_db
-def test_maintenance_rejects_overlapping_action(client, django_user_model):
+def test_maintenance_rejects_overlapping_action(client, django_user_model, monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
     cache.clear()
     admin = django_user_model.objects.create_superuser(
         username="maintenance-overlap-admin",

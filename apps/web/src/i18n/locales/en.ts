@@ -1530,6 +1530,7 @@ export const en = {
   },
   adminMaintenance: {
     title: 'Maintenance',
+    empty: 'No actions available yet.',
     description: 'Run useful Quillum maintenance tasks from this section.',
     loading: 'Loading maintenance tools...',
     loadFailed: 'Unable to load maintenance tools.',
@@ -1642,6 +1643,7 @@ export const en = {
     labels: {
       open_registration: 'Open registration',
       local_password_login_enabled: 'Local username and password login',
+      regional_features_enabled: 'Enable regional features',
       audio_transcription_enabled: 'Audio-note speech recognition',
       oidc_enabled: 'OpenID Connect login',
       oidc_provider_name: 'Provider name',
@@ -3447,6 +3449,7 @@ export const en = {
     series_title_too_long: 'The title must contain no more than 240 characters.',
     series_target_invalid: 'Choose a valid Series.',
     authentication_required: 'Sign in to continue.',
+    regional_features_disabled: 'Regional features are disabled on this instance.',
     superuser_required: 'Super administrator access is required.',
     admin_self_action_forbidden: 'You cannot perform this action on your own account.',
     user_role_invalid: 'Choose a valid user role.',

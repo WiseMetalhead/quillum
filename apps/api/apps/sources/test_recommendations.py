@@ -22,6 +22,11 @@ from .models import (
 )
 
 
+@pytest.fixture(autouse=True)
+def enable_regional_features(monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
+
+
 def _contest(*, status=ContestStatus.ACCEPTING, maximum=2):
     now = timezone.now()
     contest = ContestItem.objects.create(

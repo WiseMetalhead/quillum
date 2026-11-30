@@ -112,6 +112,7 @@ def record_task_finished(sender=None, task_id=None, task=None, state=None, **_kw
         states.FAILURE: BackgroundTaskRun.STATUS_FAILED,
         states.RETRY: BackgroundTaskRun.STATUS_RETRYING,
         states.REVOKED: BackgroundTaskRun.STATUS_REVOKED,
+        states.IGNORED: BackgroundTaskRun.STATUS_REVOKED,
     }
     final_status = status_map.get(state, BackgroundTaskRun.STATUS_SUCCEEDED)
 

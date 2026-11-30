@@ -96,7 +96,7 @@ export function AuthorProfileTab({
     try {
       const payload = await apiRequest<{ user: User }>('/api/auth/profile/', {
         method: 'PATCH',
-        body: JSON.stringify({ ...draftFromUser(user), [field]: draft[field] }),
+        body: JSON.stringify({ [field]: draft[field] }),
       })
       onUserChange(payload.user)
       setEditingField(null)
@@ -210,7 +210,10 @@ export function AuthorProfileTab({
     )
   }
 
-  const activeField = [...BASIC_FIELDS, ...LINK_FIELDS].find((field) => field.name === editingField)
+  const linkFields = LINK_FIELDS.filter((field) =>
+    user.regionalFeaturesEnabled || field.name === 'authorWebsite',
+  )
+  const activeField = [...BASIC_FIELDS, ...linkFields].find((field) => field.name === editingField)
 
   return (
     <div className="settingsStack authorProfileStack">
@@ -230,7 +233,7 @@ export function AuthorProfileTab({
           <h3>{t('settings.authorProfileLinks')}</h3>
         </div>
         <div className="authorProfileRows links">
-          {LINK_FIELDS.map(renderField)}
+          {linkFields.map(renderField)}
         </div>
       </section>
 
@@ -247,7 +250,7 @@ export function AuthorProfileTab({
         <section className="authorProfileMobileSection">
           <h2>{t('settings.authorProfileLinks')}</h2>
           <div className="accountMobileSettingsList">
-            {LINK_FIELDS.map(renderMobileField)}
+            {linkFields.map(renderMobileField)}
           </div>
         </section>
         <p className="authorProfileDisclaimer">

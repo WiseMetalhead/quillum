@@ -8,6 +8,8 @@ from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
+from apps.adminpanel.runtime_settings import regional_features_enabled
+
 from .adapters.base import (
     NormalizedContestDetail,
     NormalizedContestItem,
@@ -26,6 +28,15 @@ from .registry import CONTEST_SOURCE_BY_KEY, NEWS_SOURCE_BY_KEY
 
 logger = logging.getLogger(__name__)
 SYNC_LOCK_SECONDS = 5 * 60
+
+
+class RegionalSourcesDisabled(RuntimeError):
+    pass
+
+
+def require_regional_sources_enabled() -> None:
+    if not regional_features_enabled(fresh=True):
+        raise RegionalSourcesDisabled
 
 
 def _hash_payload(payload: dict) -> str:
@@ -100,6 +111,7 @@ def _record_failure(source_key: str, error_code: str) -> None:
 
 
 def sync_news_source(source_key: str) -> int | None:
+    require_regional_sources_enabled()
     definition = NEWS_SOURCE_BY_KEY.get(source_key)
     if definition is None:
         raise ValueError("news_source_unknown")
@@ -112,6 +124,7 @@ def sync_news_source(source_key: str) -> int | None:
             if not items:
                 raise SourceAdapterError("news_items_missing")
         except SourceAdapterError as exc:
+            require_regional_sources_enabled()
             error_code = getattr(exc, "error_code", "source_adapter_error")
             _record_failure(source_key, error_code)
             logger.warning("News source sync failed source=%s code=%s", source_key, error_code)
@@ -119,6 +132,7 @@ def sync_news_source(source_key: str) -> int | None:
 
         now = timezone.now()
         with transaction.atomic():
+            require_regional_sources_enabled()
             for item in items:
                 content_hash = _news_content_hash(item)
                 stored, created = NewsItem.objects.get_or_create(
@@ -172,6 +186,7 @@ def sync_news_source(source_key: str) -> int | None:
 
 
 def sync_contest_source(source_key: str) -> int | None:
+    require_regional_sources_enabled()
     definition = CONTEST_SOURCE_BY_KEY.get(source_key)
     if definition is None:
         raise ValueError("contest_source_unknown")
@@ -182,6 +197,7 @@ def sync_contest_source(source_key: str) -> int | None:
         try:
             items = definition.adapter_factory().fetch()
         except SourceAdapterError as exc:
+            require_regional_sources_enabled()
             error_code = getattr(exc, "error_code", "source_adapter_error")
             _record_failure(source_key, error_code)
             logger.warning("Contest source sync failed source=%s code=%s", source_key, error_code)
@@ -189,6 +205,7 @@ def sync_contest_source(source_key: str) -> int | None:
 
         now = timezone.now()
         with transaction.atomic():
+            require_regional_sources_enabled()
             stored_by_external_id = {
                 contest.external_id: contest
                 for contest in ContestItem.objects.filter(
@@ -259,6 +276,7 @@ def sync_contest_source(source_key: str) -> int | None:
 
 
 def sync_contest_detail(contest_id: int) -> bool | None:
+    require_regional_sources_enabled()
     contest = ContestItem.objects.get(id=contest_id)
     definition = CONTEST_SOURCE_BY_KEY.get(contest.source_key)
     if definition is None:
@@ -273,6 +291,7 @@ def sync_contest_detail(contest_id: int) -> bool | None:
             if normalized.external_id != contest.external_id:
                 raise SourceAdapterError("contest_detail_mismatched")
         except SourceAdapterError as exc:
+            require_regional_sources_enabled()
             error_code = getattr(exc, "error_code", "source_adapter_error")
             detail, _created = ContestDetail.objects.get_or_create(contest=contest)
             detail.last_attempted_at = now
@@ -296,6 +315,7 @@ def sync_contest_detail(contest_id: int) -> bool | None:
 
         content_hash = _contest_detail_content_hash(normalized)
         with transaction.atomic():
+            require_regional_sources_enabled()
             detail, _created = ContestDetail.objects.select_for_update().get_or_create(
                 contest=contest
             )

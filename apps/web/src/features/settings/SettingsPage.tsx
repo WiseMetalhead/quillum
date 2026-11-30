@@ -57,9 +57,10 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const { t } = useTranslation()
   const [sidebarCollapsed, toggleSidebar, sidebarPreviewProps] = usePersistentSidebarState()
-  const visibleNavigation = user.authorWorkspaceEnabled
-    ? settingsNavigation
-    : settingsNavigation.filter((item) => ['account', 'editor', 'security', 'author'].includes(item.view))
+  const visibleNavigation = settingsNavigation.filter(({ view }) => {
+    if (view === 'feed') return user.authorWorkspaceEnabled && user.regionalFeaturesEnabled
+    return user.authorWorkspaceEnabled || ['account', 'editor', 'security', 'author'].includes(view)
+  })
   const requestedView = viewFromSearch(routeSearch)
   const settingsView = visibleNavigation.some((item) => item.view === requestedView)
     ? requestedView

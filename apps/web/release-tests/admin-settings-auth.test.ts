@@ -21,7 +21,8 @@ test('Product Admin settings save directly while other sensitive actions keep re
     read(apiRoot, 'apps/adminpanel/views.py'),
   ])
 
-  assert.ok(adminPage.includes("adminView === 'settings' && <SettingsTab />"))
+  assert.ok(adminPage.includes("adminView === 'settings' && <SettingsTab onUserChange={onUserChange} />"))
+  assert.ok(settings.includes('if (nextPayload.user) onUserChange(nextPayload.user)'))
   assert.ok(!settings.includes('onSensitiveAction'))
   assert.ok(!quotas.includes('onSensitiveAction'))
   assert.ok(!progression.includes('onSensitiveAction'))

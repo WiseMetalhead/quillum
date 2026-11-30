@@ -402,12 +402,17 @@ def test_existing_users_default_to_completed_onboarding(client, django_user_mode
 
 
 @pytest.mark.django_db
-def test_complete_onboarding_updates_profile_atomically(client, django_user_model):
+@pytest.mark.parametrize("regional_enabled", [False, True])
+def test_complete_onboarding_updates_profile_atomically(
+    client, django_user_model, monkeypatch, regional_enabled
+):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", str(regional_enabled))
     user = django_user_model.objects.create_user(
         username="new-writer",
         password="development-password",
         timezone="UTC",
         onboarding_completed_at=None,
+        author_wattpad_profile="https://www.wattpad.com/user/existing",
     )
     client.force_login(user)
 
@@ -439,7 +444,9 @@ def test_complete_onboarding_updates_profile_atomically(client, django_user_mode
     assert user.theme == "dark"
     assert user.display_name == "New Writer"
     assert user.author_name == "N. Writer"
-    assert user.author_wattpad_profile == "https://www.wattpad.com/user/writer"
+    assert user.author_website == "https://writer.example.test"
+    expected_account = "writer" if regional_enabled else "existing"
+    assert user.author_wattpad_profile == f"https://www.wattpad.com/user/{expected_account}"
     assert response.json()["user"]["onboardingCompleted"] is True
     reschedule.assert_called_once_with(user)
     assert AuditEvent.objects.filter(event="auth.onboarding_completed", actor=user).exists()
@@ -1100,7 +1107,8 @@ def test_password_confirmation_rate_limit_blocks_repeated_failures(
 
 
 @pytest.mark.django_db
-def test_profile_update_changes_author_profile(client, django_user_model):
+def test_profile_update_changes_author_profile(client, django_user_model, monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
     user = django_user_model.objects.create_user(
         username="writer",
         email="writer@example.test",
@@ -1138,6 +1146,32 @@ def test_profile_update_changes_author_profile(client, django_user_model):
     assert response.json()["user"]["authorName"] == "V. Writer"
     assert response.json()["user"]["authorLitresProfile"] == "https://litres.ru/author/writer/"
     assert AuditEvent.objects.filter(event="auth.profile_updated").exists()
+
+
+@pytest.mark.django_db
+def test_profile_update_preserves_hidden_regional_links(client, django_user_model, monkeypatch):
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
+    original = "https://author.today/u/writer"
+    user = django_user_model.objects.create_user(
+        username="writer", password="development-password", author_today_profile=original
+    )
+    client.force_login(user)
+    data = {
+        "authorWebsite": "https://writer.example.test",
+        "authorTodayProfile": "https://author.today/u/updated",
+    }
+
+    response = client.patch("/api/auth/profile/", data, content_type="application/json")
+    assert response.status_code == 200
+    assert response.json()["user"]["authorTodayProfile"] == original
+    user.refresh_from_db()
+    assert user.author_website == data["authorWebsite"]
+    assert user.author_today_profile == original
+
+    monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "true")
+    response = client.patch("/api/auth/profile/", data, content_type="application/json")
+    assert response.status_code == 200
+    assert response.json()["user"]["authorTodayProfile"] == data["authorTodayProfile"]
 
 
 @pytest.mark.django_db

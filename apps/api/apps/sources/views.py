@@ -3,12 +3,14 @@ from __future__ import annotations
 import base64
 import json
 from datetime import UTC, datetime
+from functools import partial
 
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.adminpanel.runtime_settings import regional_features_enabled
 from apps.manuscripts.models import Manuscript
 
 from .contest_recommendations import (
@@ -36,10 +38,17 @@ from .registry import (
 PAGE_SIZE = 20
 
 
-def _authentication_error(request):
+def _feed_access_error(request):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
+    if not regional_features_enabled(fresh=True):
+        return JsonResponse({"error": "regional_features_disabled"}, status=403)
     return None
+
+
+def _queue_initial_sync(task, source_key):
+    if regional_features_enabled(fresh=True):
+        task.delay(source_key)
 
 
 def _read_json(request):
@@ -97,7 +106,7 @@ def _source_payload(source, enabled_keys: set[str], state_by_key: dict[str, Sour
 
 @require_http_methods(["GET", "PATCH"])
 def news_sources(request):
-    if error := _authentication_error(request):
+    if error := _feed_access_error(request):
         return error
 
     if request.method == "GET":
@@ -137,9 +146,7 @@ def news_sources(request):
             ):
                 from .tasks import sync_news_source
 
-                transaction.on_commit(
-                    lambda source_key=source_key: sync_news_source.delay(source_key)
-                )
+                transaction.on_commit(partial(_queue_initial_sync, sync_news_source, source_key))
 
     states = SourceSyncState.objects.filter(source_key__in=NEWS_SOURCE_BY_KEY)
     state_by_key = {state.source_key: state for state in states}
@@ -155,7 +162,7 @@ def news_sources(request):
 
 @require_http_methods(["GET", "PATCH"])
 def contest_sources(request):
-    if error := _authentication_error(request):
+    if error := _feed_access_error(request):
         return error
 
     if request.method == "GET":
@@ -195,9 +202,7 @@ def contest_sources(request):
             ):
                 from .tasks import sync_contest_source
 
-                transaction.on_commit(
-                    lambda source_key=source_key: sync_contest_source.delay(source_key)
-                )
+                transaction.on_commit(partial(_queue_initial_sync, sync_contest_source, source_key))
 
     states = SourceSyncState.objects.filter(source_key__in=CONTEST_SOURCE_BY_KEY)
     state_by_key = {state.source_key: state for state in states}
@@ -243,7 +248,7 @@ def _news_item_payload(item: NewsItem) -> dict:
 
 @require_GET
 def news(request):
-    if error := _authentication_error(request):
+    if error := _feed_access_error(request):
         return error
     enabled_keys = _enabled_news_source_keys(request.user)
     selected_source = request.GET.get("source", "").strip()
@@ -320,7 +325,7 @@ def _contest_item_payload(item: ContestItem) -> dict:
 
 @require_GET
 def contests(request):
-    if error := _authentication_error(request):
+    if error := _feed_access_error(request):
         return error
     enabled_keys = _enabled_contest_source_keys(request.user)
     selected_source = request.GET.get("source", "").strip()
@@ -364,7 +369,7 @@ def contests(request):
 
 @require_GET
 def contest_detail(request, contest_public_id):
-    if error := _authentication_error(request):
+    if error := _feed_access_error(request):
         return error
     enabled_keys = _enabled_contest_source_keys(request.user)
     try:
@@ -433,7 +438,7 @@ def _contest_participation_payload(contest, user, participating):
 
 @require_http_methods(["PUT", "PATCH", "DELETE"])
 def contest_participation(request, contest_public_id, manuscript_public_id):
-    if error := _authentication_error(request):
+    if error := _feed_access_error(request):
         return error
     enabled_keys = _enabled_contest_source_keys(request.user)
     with transaction.atomic():

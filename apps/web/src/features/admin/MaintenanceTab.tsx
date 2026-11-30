@@ -64,7 +64,7 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
       persistWatchedTaskIds()
       if (run.status === 'succeeded') {
         onMessage(t(`adminMaintenance.${action.id}.success`))
-      } else {
+      } else if (run.status !== 'revoked') {
         onError(t(`adminMaintenance.${action.id}.failed`))
       }
     }
@@ -115,7 +115,7 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
   }, [hasActiveAction, loadStatus])
 
   async function runAction(action: MaintenanceAction) {
-    if (isActive(payload?.actions[action] ?? null)) return
+    if (!payload?.regionalFeaturesEnabled || isActive(payload.actions[action])) return
     try {
       const response = await apiRequest<{ action: MaintenanceAction; run: AdminMaintenanceRun }>(
         `/api/admin/maintenance/${action}/refresh/`,
@@ -125,9 +125,10 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
       persistWatchedTaskIds()
       applyPayload(
         {
+          regionalFeaturesEnabled: payload.regionalFeaturesEnabled,
           actions: {
-            news: action === 'news' ? response.run : payload?.actions.news ?? null,
-            contests: action === 'contests' ? response.run : payload?.actions.contests ?? null,
+            ...payload.actions,
+            [action]: response.run,
           },
         },
         true,
@@ -138,12 +139,21 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
         await loadStatus(false, false)
         return
       }
+      if (error instanceof ApiError && error.code === 'regional_features_disabled') {
+        await loadStatus(false, true)
+        return
+      }
       onError(t('adminMaintenance.queueFailed'))
     }
   }
 
   if (loading && payload === null) {
     return <TadpoleLoadingState className="adminSettingsLoading" label={t('adminMaintenance.loading')} />
+  }
+
+  if (!payload) return null
+  if (!payload.regionalFeaturesEnabled) {
+    return <p className="adminMaintenanceEmpty">{t('adminMaintenance.empty')}</p>
   }
 
   return (

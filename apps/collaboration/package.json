@@ -11,8 +11,8 @@
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "@hocuspocus/server": "4.8.0",
-    "@hocuspocus/transformer": "4.8.0",
+    "@hocuspocus/server": "4.9.0",
+    "@hocuspocus/transformer": "4.9.0",
     "@quillum/editor-schema": "*",
     "@tiptap/core": "3.35.0",
     "@tiptap/pm": "3.35.0",

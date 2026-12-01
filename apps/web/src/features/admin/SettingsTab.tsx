@@ -13,6 +13,7 @@ import type {
   AdminSetting,
   AdminSettingsPayload,
   AdminSettingType,
+  User,
 } from '../../types'
 import { TierQuotasPanel } from './TierQuotasPanel'
 import { TierProgressionPanel } from './TierProgressionPanel'
@@ -29,6 +30,7 @@ type MobileSettingsCategory = 'general' | 'oidc' | 'speech' | 'mail' | 'policies
 
 const OPEN_REGISTRATION_KEY = 'open_registration'
 const LOCAL_PASSWORD_LOGIN_KEY = 'local_password_login_enabled'
+const REGIONAL_FEATURES_KEY = 'regional_features_enabled'
 const AUDIO_TRANSCRIPTION_KEY = 'audio_transcription_enabled'
 
 const EMPTY_RATE_LIMIT: RateLimitDraft = {
@@ -84,7 +86,7 @@ function settingsErrorMessage(error: unknown, fallback: string, t: TFunction) {
   return t(`adminSettings.errors.${error.code}`, { defaultValue: error.message })
 }
 
-export function SettingsTab() {
+export function SettingsTab({ onUserChange }: { onUserChange: (user: User) => void }) {
   const { t, i18n } = useTranslation()
   const isMobile = useMobileViewport()
   const [payload, setPayload] = useState<AdminSettingsPayload | null>(null)
@@ -104,7 +106,8 @@ export function SettingsTab() {
     setPayload(nextPayload)
     setDraft(initialDraft(nextPayload.items))
     setEditingKey(null)
-  }, [])
+    if (nextPayload.user) onUserChange(nextPayload.user)
+  }, [onUserChange])
 
   const loadSettings = useCallback(async () => {
     setLoading(true)
@@ -151,7 +154,7 @@ export function SettingsTab() {
 
   const generalSettings = useMemo(
     () => payload?.items.filter(
-      (item) => item.key === OPEN_REGISTRATION_KEY || item.key === LOCAL_PASSWORD_LOGIN_KEY,
+      (item) => [OPEN_REGISTRATION_KEY, LOCAL_PASSWORD_LOGIN_KEY, REGIONAL_FEATURES_KEY].includes(item.key),
     ) ?? [],
     [payload],
   )

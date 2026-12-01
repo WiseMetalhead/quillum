@@ -1859,6 +1859,7 @@ function App() {
             {view === 'dashboard' && user && section === 'admin' && (
               <AdminPage
                 user={user}
+                onUserChange={setUser}
                 onMessage={setMessage}
                 onError={reportError}
                 onServicePagesChange={refreshServicePages}

@@ -1845,6 +1845,17 @@
   gap: 18px;
 }
 
+.adminMaintenanceStack:has(> .adminMaintenanceEmpty) {
+  height: 100%;
+  align-content: center;
+}
+
+.adminMaintenanceEmpty {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 .adminMaintenanceList {
   min-width: 0;
   overflow: hidden;

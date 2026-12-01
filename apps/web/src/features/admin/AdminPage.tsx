@@ -27,12 +27,13 @@ const adminNavigation: Array<{ view: AdminView; labelKey: string; icon: IconName
 
 type AdminPageProps = {
   user: User
+  onUserChange: (user: User) => void
   onMessage: (message: string) => void
   onError: (message: string) => void
   onServicePagesChange: () => Promise<void>
 }
 
-export function AdminPage({ user, onMessage, onError, onServicePagesChange }: AdminPageProps) {
+export function AdminPage({ user, onUserChange, onMessage, onError, onServicePagesChange }: AdminPageProps) {
   const { t } = useTranslation()
   const [adminView, setAdminView] = useState<AdminView>('status')
   const [sidebarCollapsed, toggleSidebar, sidebarPreviewProps] = usePersistentSidebarState()
@@ -101,7 +102,7 @@ export function AdminPage({ user, onMessage, onError, onServicePagesChange }: Ad
       <main className="sectionBody adminBody">
         <div className={`adminStack ${stackClass}`}>
           {adminView === 'status' && <StatusTab onOpenAudit={() => setAdminView('audit')} />}
-          {adminView === 'settings' && <SettingsTab />}
+          {adminView === 'settings' && <SettingsTab onUserChange={onUserChange} />}
           {adminView === 'maintenance' && (
             <MaintenanceTab onMessage={onMessage} onError={onError} />
           )}

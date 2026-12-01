@@ -1493,6 +1493,7 @@ export const ru = {
   },
   adminMaintenance: {
     title: 'Обслуживание',
+    empty: 'Пока нет доступных действий',
     description: 'В этом разделе можно запустить полезные задачи по обслуживанию Quillum.',
     loading: 'Загрузка инструментов обслуживания...',
     loadFailed: 'Не удалось загрузить инструменты обслуживания.',
@@ -1613,6 +1614,7 @@ export const ru = {
     labels: {
       open_registration: 'Открытая регистрация',
       local_password_login_enabled: 'Локальный вход по логину и паролю',
+      regional_features_enabled: 'Включить региональные функции',
       audio_transcription_enabled: 'Распознавание речи аудиозаметок',
       oidc_enabled: 'Вход через OpenID Connect',
       oidc_provider_name: 'Название провайдера',
@@ -3461,6 +3463,7 @@ export const ru = {
     series_title_too_long: 'Название должно содержать не более 240 символов.',
     series_target_invalid: 'Выберите корректную серию.',
     authentication_required: 'Войдите, чтобы продолжить.',
+    regional_features_disabled: 'Региональные функции отключены на этом инстансе.',
     superuser_required: 'Требуются права суперадминистратора.',
     admin_self_action_forbidden: 'Нельзя выполнить это действие со своим аккаунтом.',
     user_role_invalid: 'Выберите корректную роль пользователя.',

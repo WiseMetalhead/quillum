@@ -43,7 +43,7 @@ from webauthn.helpers.structs import (
     UserVerificationRequirement,
 )
 
-from apps.adminpanel.runtime_settings import runtime_setting
+from apps.adminpanel.runtime_settings import regional_features_enabled, runtime_setting
 from apps.audit.models import AuditEvent
 from apps.audit.service import write_audit_event
 from apps.manuscripts.quotas import image_size_response, storage_quota_response, stored_file_size
@@ -111,6 +111,14 @@ PASSKEY_AUTHENTICATION_SESSION_KEY = "quillum_passkey_authentication"
 OIDC_FLOW_SESSION_KEY = "quillum_oidc_flow"
 CodeKind = Literal["email_change", "password_change"]
 logger = logging.getLogger(__name__)
+REGIONAL_AUTHOR_LINK_FIELDS = {
+    "authorTodayProfile": "author_today_profile",
+    "authorLitresProfile": "author_litres_profile",
+    "authorProzaProfile": "author_proza_profile",
+    "authorSamizdatProfile": "author_samizdat_profile",
+    "authorCellulosaProfile": "author_cellulosa_profile",
+    "authorWattpadProfile": "author_wattpad_profile",
+}
 
 
 def user_payload(user):
@@ -121,8 +129,10 @@ def user_payload(user):
 
     avatar_url = f"/api/auth/profile/avatar/{user.id}/" if user.avatar else ""
     author_workspace_enabled = has_author_workspace(user)
-    news_enabled = has_enabled_news_sources(user) if author_workspace_enabled else False
-    contests_enabled = has_enabled_contest_sources(user) if author_workspace_enabled else False
+    regional_enabled = regional_features_enabled()
+    feed_available = author_workspace_enabled and regional_enabled
+    news_enabled = feed_available and has_enabled_news_sources(user)
+    contests_enabled = feed_available and has_enabled_contest_sources(user)
     return {
         "id": user.id,
         "username": user.get_username(),
@@ -150,6 +160,7 @@ def user_payload(user):
         "editorWorkspaceEnabled": has_editor_workspace(user),
         "oidcLinked": user.oidc_identities.exists(),
         "onboardingCompleted": user.onboarding_completed_at is not None,
+        "regionalFeaturesEnabled": regional_enabled,
         "newsEnabled": news_enabled,
         "contestsEnabled": contests_enabled,
         "feedEnabled": news_enabled or contests_enabled,
@@ -1128,16 +1139,12 @@ def profile(request):
         "authorName": "author_name",
         "authorEmail": "author_email",
         "authorWebsite": "author_website",
-        "authorTodayProfile": "author_today_profile",
-        "authorLitresProfile": "author_litres_profile",
-        "authorProzaProfile": "author_proza_profile",
-        "authorSamizdatProfile": "author_samizdat_profile",
-        "authorCellulosaProfile": "author_cellulosa_profile",
-        "authorWattpadProfile": "author_wattpad_profile",
     }
     if not has_author_workspace(request.user):
-        if any(payload_field in data for payload_field in author_fields):
+        if (author_fields.keys() | REGIONAL_AUTHOR_LINK_FIELDS.keys()) & data.keys():
             return JsonResponse({"error": "author_workspace_required"}, status=403)
+    if REGIONAL_AUTHOR_LINK_FIELDS.keys() & data.keys() and regional_features_enabled(fresh=True):
+        author_fields.update(REGIONAL_AUTHOR_LINK_FIELDS)
     for payload_field, model_field in author_fields.items():
         if payload_field in data:
             setattr(user, model_field, str(data.get(payload_field, "")).strip())
@@ -1191,12 +1198,6 @@ def complete_onboarding(request):
     profile_fields = {
         "authorName": "author_name",
         "authorWebsite": "author_website",
-        "authorTodayProfile": "author_today_profile",
-        "authorLitresProfile": "author_litres_profile",
-        "authorProzaProfile": "author_proza_profile",
-        "authorSamizdatProfile": "author_samizdat_profile",
-        "authorCellulosaProfile": "author_cellulosa_profile",
-        "authorWattpadProfile": "author_wattpad_profile",
     }
 
     with transaction.atomic():
@@ -1211,6 +1212,8 @@ def complete_onboarding(request):
         user.display_name = display_name
         changed_fields = ["language", "timezone", "theme", "display_name"]
         if has_author_workspace(user):
+            if regional_features_enabled(fresh=True):
+                profile_fields.update(REGIONAL_AUTHOR_LINK_FIELDS)
             for payload_field, model_field in profile_fields.items():
                 setattr(user, model_field, str(data.get(payload_field, "")).strip())
                 changed_fields.append(model_field)

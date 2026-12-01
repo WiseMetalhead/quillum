@@ -61,6 +61,9 @@ export function OnboardingFlow({ user, onComplete }: OnboardingFlowProps) {
     ? ['regional', 'theme', 'identity', 'resources', 'finish']
     : ['regional', 'theme', 'identity', 'finish']
   const stepType = steps[step]
+  const resourceFields = RESOURCE_FIELDS.filter(([field]) =>
+    user.regionalFeaturesEnabled || field === 'authorWebsite',
+  )
   const timezoneOptions = useMemo(() => Array.from(new Set([
     draft.timezone,
     'UTC',
@@ -289,7 +292,7 @@ export function OnboardingFlow({ user, onComplete }: OnboardingFlowProps) {
           {stepType === 'resources' && (
             <form id="onboarding-step-form" className="onboardingForm onboardingResources" onSubmit={nextStep}>
               <div className="onboardingResourceGrid">
-                {RESOURCE_FIELDS.map(([field, labelKey]) => (
+                {resourceFields.map(([field, labelKey]) => (
                   <label key={field}>
                     <span>{t(labelKey)}</span>
                     <input type="url" inputMode="url" value={draft[field]} onChange={(event) => setField(field, event.currentTarget.value)} placeholder={t('onboarding.urlPlaceholder')} />

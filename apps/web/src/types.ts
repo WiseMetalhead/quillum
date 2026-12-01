@@ -29,6 +29,7 @@ export type User = {
   editorWorkspaceEnabled: boolean
   oidcLinked: boolean
   onboardingCompleted: boolean
+  regionalFeaturesEnabled: boolean
   newsEnabled: boolean
   contestsEnabled: boolean
   feedEnabled: boolean
@@ -182,6 +183,7 @@ export type AdminMaintenanceRun = {
 }
 
 export type AdminMaintenancePayload = {
+  regionalFeaturesEnabled: boolean
   actions: {
     news: AdminMaintenanceRun | null
     contests: AdminMaintenanceRun | null
@@ -688,6 +690,7 @@ export type AdminSetting = {
 
 export type AdminSettingsPayload = {
   items: AdminSetting[]
+  user?: User
   oidc: {
     enabled: boolean
     configured: boolean

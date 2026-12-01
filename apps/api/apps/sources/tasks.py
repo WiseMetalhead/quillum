@@ -1,6 +1,9 @@
 from celery import shared_task
+from celery.exceptions import Ignore
 from django.core.cache import cache
 from django.db.models import F, Q
+
+from apps.adminpanel.runtime_settings import regional_features_enabled
 
 from . import services
 from .models import ContestItem, ContestStatus
@@ -33,11 +36,16 @@ def contest_detail_candidate_ids(source_key: str):
 
 @shared_task(name="apps.sources.tasks.sync_news_source")
 def sync_news_source(source_key: str) -> int | None:
-    return services.sync_news_source(source_key)
+    try:
+        return services.sync_news_source(source_key)
+    except services.RegionalSourcesDisabled:
+        return None
 
 
 @shared_task(name="apps.sources.tasks.sync_all_news_sources")
 def sync_all_news_sources() -> int:
+    if not regional_features_enabled(fresh=True):
+        return 0
     for source in NEWS_SOURCES:
         sync_news_source.delay(source.key)
     return len(NEWS_SOURCES)
@@ -45,8 +53,11 @@ def sync_all_news_sources() -> int:
 
 @shared_task(name="apps.sources.tasks.sync_contest_source")
 def sync_contest_source(source_key: str) -> int | None:
-    result = services.sync_contest_source(source_key)
-    if result is None:
+    try:
+        result = services.sync_contest_source(source_key)
+    except services.RegionalSourcesDisabled:
+        return None
+    if result is None or not regional_features_enabled(fresh=True):
         return None
     for contest_id in contest_detail_candidate_ids(source_key):
         sync_contest_detail.delay(contest_id)
@@ -55,11 +66,16 @@ def sync_contest_source(source_key: str) -> int | None:
 
 @shared_task(name="apps.sources.tasks.sync_contest_detail")
 def sync_contest_detail(contest_id: int) -> bool | None:
-    return services.sync_contest_detail(contest_id)
+    try:
+        return services.sync_contest_detail(contest_id)
+    except services.RegionalSourcesDisabled:
+        return None
 
 
 @shared_task(name="apps.sources.tasks.sync_all_contest_sources")
 def sync_all_contest_sources() -> int:
+    if not regional_features_enabled(fresh=True):
+        return 0
     for source in CONTEST_SOURCES:
         sync_contest_source.delay(source.key)
     return len(CONTEST_SOURCES)
@@ -75,6 +91,8 @@ def admin_refresh_news_sources() -> int:
                 raise SourceMaintenanceBusy("news_source_sync_in_progress")
             total += result
         return total
+    except services.RegionalSourcesDisabled as exc:
+        raise Ignore() from exc
     finally:
         cache.delete(ADMIN_NEWS_REFRESH_LOCK_KEY)
 
@@ -93,5 +111,7 @@ def admin_refresh_contest_sources() -> int:
                 if detail_result is None:
                     raise SourceMaintenanceBusy("contest_detail_sync_in_progress")
         return total
+    except services.RegionalSourcesDisabled as exc:
+        raise Ignore() from exc
     finally:
         cache.delete(ADMIN_CONTESTS_REFRESH_LOCK_KEY)

@@ -120,7 +120,9 @@ def test_typed_values_validate_as_a_batch_and_choices_keep_stable_ids(client, gl
     article = create_article(client, manuscript, category, "Map").json()["article"]
     target = create_article(client, manuscript, category, "Tower").json()["article"]
     source_url = article_path(manuscript, article["id"])
-    kinds = ("text", "number", "date", "boolean", "choice", "multipleChoice", "article", "articleList")
+    kinds = (
+        "text", "number", "date", "boolean", "choice", "multipleChoice", "article", "articleList",
+    )
     fields = {kind: create_field(client, base, kind) for kind in kinds}
 
     def option(kind, name):
@@ -294,7 +296,8 @@ def test_series_attributes_export_and_cascade_with_account(client, glossary):
                 item for item in manifest["glossaryArticles"] if item["id"] == race["id"]
             )
             category = next(
-                item for item in manifest["glossaryCategories"] if item["id"] == groups["characters"]
+                item for item in manifest["glossaryCategories"]
+                if item["id"] == groups["characters"]
             )
             hidden_ids = {row["id"] for row in category["attributeDefinitions"] if row["hidden"]}
             assert definitions["status"] in hidden_ids

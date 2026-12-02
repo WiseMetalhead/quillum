@@ -15,7 +15,7 @@ from pathlib import PurePosixPath
 
 from django.core.files import File
 from django.db import connection, transaction
-from django.db.models import F
+from django.db.models import F, Prefetch
 from django.http import FileResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
@@ -23,6 +23,11 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.audit.service import write_audit_event
 from apps.manuscripts.download_names import content_disposition, safe_download_name
 from apps.manuscripts.exports import ExportError, build_account_document
+from apps.manuscripts.glossary_attributes import (
+    definition_payload,
+    ordered_attribute_values,
+    value_payload,
+)
 from apps.manuscripts.glossary_exports import (
     GlossaryExportError,
     build_account_glossary_document,
@@ -328,12 +333,24 @@ def _export_glossary(
     media_paths: dict[int, str],
     media_usage: dict[int, list[dict]],
     manifest: dict,
+    *,
+    language: str,
 ) -> None:
-    categories = list(glossary.categories.all().order_by("position", "created_at", "id"))
+    categories = list(
+        glossary.categories.order_by("position", "created_at", "id")
+        .prefetch_related("attribute_definitions__options")
+    )
     articles = list(
         GlossaryArticle.objects.filter(glossary=glossary)
         .select_related("category")
-        .prefetch_related("assets__media")
+        .prefetch_related(
+            "assets__media",
+            Prefetch(
+                "attribute_values",
+                queryset=ordered_attribute_values(),
+                to_attr="export_attribute_values",
+            ),
+        )
         .order_by("category__position", "-updated_at", "id")
     )
     category_paths: dict[int, str] = {}
@@ -364,6 +381,9 @@ def _export_glossary(
                 "position": category.position,
                 "sourceOrder": order,
                 "hidden": category.is_hidden,
+                "attributeDefinitions": [
+                    definition_payload(field) for field in category.attribute_definitions.all()
+                ],
                 "path": category_paths[category.id],
                 "createdAt": category.created_at.isoformat(),
                 "updatedAt": category.updated_at.isoformat(),
@@ -410,6 +430,7 @@ def _export_glossary(
                 cover_path=cover_path,
                 article_paths=article_paths,
                 current_path=output_path,
+                language=language,
             )
         except GlossaryExportError as exc:
             raise AccountExportError(exc.code) from exc
@@ -427,6 +448,10 @@ def _export_glossary(
                 "position": article_order[article.category_id],
                 "sourceOrder": article_order[article.category_id],
                 "favourite": article.is_favourite,
+                "attributeValues": {
+                    str(row.definition.public_id): value_payload(row)
+                    for row in article.export_attribute_values
+                },
                 "createdAt": article.created_at.isoformat(),
                 "updatedAt": article.updated_at.isoformat(),
                 "contentType": (
@@ -452,6 +477,7 @@ def _export_manuscript(
     manifest: dict,
     *,
     private_glossary: bool,
+    language: str,
     source_order: int,
     series: Series | None = None,
     series_position: int | None = None,
@@ -780,6 +806,7 @@ def _export_manuscript(
             media_paths,
             media_usage,
             manifest,
+            language=language,
         )
     manifest["manuscripts"].append(
         {
@@ -905,6 +932,7 @@ def _build_account_export(export: AccountExport) -> AccountExportBuild:
                         media_paths,
                         media_usage,
                         manifest,
+                        language=user.language,
                     )
 
             memberships = list(
@@ -939,6 +967,7 @@ def _build_account_export(export: AccountExport) -> AccountExportBuild:
                     media_usage,
                     manifest,
                     private_glossary=True,
+                    language=user.language,
                     source_order=series_order[membership.series_id],
                     series=membership.series,
                     series_position=membership.position,
@@ -970,6 +999,7 @@ def _build_account_export(export: AccountExport) -> AccountExportBuild:
                     media_usage,
                     manifest,
                     private_glossary=False,
+                    language=user.language,
                     source_order=order,
                 )
 

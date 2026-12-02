@@ -693,6 +693,20 @@
   background: var(--color-canvas-subtle);
 }
 
+.glossaryArticleMain.withPinnedOverview {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.glossaryArticlePinnedOverview {
+  min-width: 0;
+}
+
+.glossaryArticlePinnedOverview .glossaryOverviewContent {
+  max-height: min(34dvh, 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .glossaryArticleIntro {
   min-height: 82px;
   display: grid;

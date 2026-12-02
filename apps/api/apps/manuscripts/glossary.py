@@ -29,6 +29,7 @@ from config.media_responses import private_media_response
 
 from .assets import InvalidAsset
 from .download_names import content_disposition
+from .glossary_attributes import article_reference_sources, seed_character_attributes
 from .glossary_exports import GlossaryExportError, build_glossary_export
 from .glossary_import import InvalidGlossaryImport, imported_glossary_content
 from .glossary_schema import (
@@ -46,6 +47,7 @@ from .models import (
     GlossaryArticleAlias,
     GlossaryArticleLink,
     GlossaryAsset,
+    GlossaryAttributeDefinition,
     GlossaryCategory,
     GlossaryCustomWord,
     Manuscript,
@@ -295,6 +297,9 @@ def _seed_system_categories(glossary: Glossary) -> None:
         ],
         ignore_conflicts=True,
     )
+
+    if "characters" not in existing:
+        seed_character_attributes(glossary.categories.get(system_key="characters"))
 
 
 def resolve_glossary(manuscript_id: int, user, *, create: bool = True):
@@ -828,10 +833,21 @@ def glossary_category_detail(request, manuscript_id: int, category_id):
     if request.method == "DELETE":
         if category.system_key:
             return JsonResponse({"error": "glossary_system_category_immutable"}, status=400)
-        if category.articles.exists():
-            return JsonResponse({"error": "glossary_category_not_empty"}, status=409)
         category_public_id = str(category.public_id)
-        category.delete()
+        try:
+            with transaction.atomic():
+                category = glossary.categories.select_for_update().filter(id=category.id).first()
+                if category is None:
+                    return JsonResponse({"error": "glossary_category_not_found"}, status=404)
+                if category.articles.exists():
+                    return JsonResponse({"error": "glossary_category_not_empty"}, status=409)
+                list(
+                    GlossaryAttributeDefinition.objects.filter(category=category)
+                    .order_by("id").select_for_update().values_list("id", flat=True)
+                )
+                category.delete()
+        except (IntegrityError, RestrictedError):
+            return JsonResponse({"error": "glossary_category_not_empty"}, status=409)
         write_audit_event(
             request,
             "manuscript.glossary_category_deleted",
@@ -1114,6 +1130,18 @@ def glossary_articles(request, manuscript_id: int):
     )
 
 
+def _article_reference_response(code, sources):
+    return JsonResponse(
+        {
+            "error": code,
+            "references": [
+                {"id": str(public_id), "title": title} for public_id, title in sources
+            ],
+        },
+        status=409,
+    )
+
+
 @require_http_methods(["GET", "PATCH", "DELETE"])
 def glossary_article_detail(request, manuscript_id: int, article_id):
     if not request.user.is_authenticated:
@@ -1127,27 +1155,22 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
     if request.method == "GET":
         return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
     if request.method == "DELETE":
-        incoming = list(
-            article.incoming_links.select_related(
-                "source__glossary__manuscript__workspace",
-                "source__glossary__series__workspace",
-            )
-        )
-        if incoming:
-            return JsonResponse(
-                {
-                    "error": "glossary_article_referenced",
-                    "references": [
-                        {"id": str(link.source.public_id), "title": link.source.title}
-                        for link in incoming
-                    ],
-                },
-                status=409,
-            )
-        article_public_id = str(article.public_id)
         try:
             with transaction.atomic():
-                article.delete()
+                locked_article = (
+                    GlossaryArticle.objects.select_for_update().filter(id=article.id).first()
+                )
+                if locked_article is None:
+                    return JsonResponse({"error": "glossary_article_not_found"}, status=404)
+                incoming = dict(
+                    locked_article.incoming_links.values_list("source__public_id", "source__title")
+                )
+                incoming.update(article_reference_sources(locked_article))
+                if incoming:
+                    return _article_reference_response(
+                        "glossary_article_referenced", incoming.items()
+                    )
+                locked_article.delete()
                 Glossary.objects.filter(id=glossary.id).update(
                     spellcheck_revision=F("spellcheck_revision") + 1
                 )
@@ -1157,7 +1180,7 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
             request,
             "manuscript.glossary_article_deleted",
             actor=request.user,
-            subject=f"glossary-article:{article_public_id}",
+            subject=f"glossary-article:{article.public_id}",
             payload={"manuscriptId": str(_manuscript.public_id)},
         )
         return JsonResponse({"deleted": True})
@@ -1166,54 +1189,85 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
     if (
         payload is None
         or not payload
-        or not set(payload).issubset({"title", "synopsis", "categoryId", "favourite"})
+        or not set(payload).issubset({
+            "title", "synopsis", "categoryId", "favourite", "confirmAttributesRevision",
+        })
+        or ("confirmAttributesRevision" in payload and (
+            "categoryId" not in payload or type(payload["confirmAttributesRevision"]) is not int
+        ))
     ):
         return JsonResponse({"error": "glossary_article_update_invalid"}, status=400)
-    title = str(payload.get("title", article.title) or "").strip()
-    synopsis = str(payload.get("synopsis", article.synopsis) or "").strip()
-    if not title or len(title) > ARTICLE_TITLE_MAX_LENGTH:
-        return JsonResponse({"error": "glossary_article_title_invalid"}, status=400)
-    if len(synopsis) > ARTICLE_SYNOPSIS_MAX_LENGTH:
-        return JsonResponse({"error": "glossary_article_synopsis_too_long"}, status=400)
-    category = article.category
-    if "categoryId" in payload:
-        try:
-            category_id = _uuid(payload["categoryId"], "glossary_category_id_invalid")
-        except ValueError as exc:
-            return JsonResponse({"error": str(exc)}, status=400)
-        category = _category_queryset(glossary).filter(public_id=category_id).first()
-        if category is None:
-            return JsonResponse({"error": "glossary_category_not_found"}, status=404)
-    favourite = payload.get("favourite", article.is_favourite)
-    if not isinstance(favourite, bool):
-        return JsonResponse({"error": "glossary_article_favourite_invalid"}, status=400)
-    changed_fields = [
-        field
-        for field, old_value, new_value in (
-            ("title", article.title, title),
-            ("synopsis", article.synopsis, synopsis),
-            ("category", article.category_id, category.id),
-            ("favourite", article.is_favourite, favourite),
+    with transaction.atomic():
+        article = (
+            GlossaryArticle.objects.select_for_update(of=("self",), no_key=True)
+            .select_related("category").filter(id=article.id).first()
         )
-        if old_value != new_value
-    ]
-    article.title = title
-    article.synopsis = synopsis
-    article.category = category
-    article.is_favourite = favourite
-    article.save(
-        update_fields=[
-            "title",
-            "synopsis",
-            "category",
-            "is_favourite",
-            "updated_at",
+        if article is None:
+            return JsonResponse({"error": "glossary_article_not_found"}, status=404)
+        title = str(payload.get("title", article.title) or "").strip()
+        synopsis = str(payload.get("synopsis", article.synopsis) or "").strip()
+        if not title or len(title) > ARTICLE_TITLE_MAX_LENGTH:
+            return JsonResponse({"error": "glossary_article_title_invalid"}, status=400)
+        if len(synopsis) > ARTICLE_SYNOPSIS_MAX_LENGTH:
+            return JsonResponse({"error": "glossary_article_synopsis_too_long"}, status=400)
+        category = article.category
+        if "categoryId" in payload:
+            try:
+                category_id = _uuid(payload["categoryId"], "glossary_category_id_invalid")
+            except ValueError as exc:
+                return JsonResponse({"error": str(exc)}, status=400)
+            category = _category_queryset(glossary).filter(public_id=category_id).first()
+            if category is None:
+                return JsonResponse({"error": "glossary_category_not_found"}, status=404)
+        favourite = payload.get("favourite", article.is_favourite)
+        if not isinstance(favourite, bool):
+            return JsonResponse({"error": "glossary_article_favourite_invalid"}, status=400)
+        changed_fields = [
+            field
+            for field, old_value, new_value in (
+                ("title", article.title, title),
+                ("synopsis", article.synopsis, synopsis),
+                ("category", article.category_id, category.id),
+                ("favourite", article.is_favourite, favourite),
+            )
+            if old_value != new_value
         ]
-    )
-    if "title" in changed_fields:
-        Glossary.objects.filter(id=glossary.id).update(
-            spellcheck_revision=F("spellcheck_revision") + 1
+        if "category" in changed_fields:
+            if article.category.system_key == "races":
+                incoming = article_reference_sources(article, race_only=True)
+                if incoming:
+                    return _article_reference_response(
+                        "glossary_attribute_race_referenced", incoming
+                    )
+            if article.attribute_values.exists():
+                if payload.get("confirmAttributesRevision") != article.attributes_revision:
+                    return JsonResponse(
+                        {
+                            "error": "glossary_attribute_move_confirmation",
+                            "attributesRevision": article.attributes_revision,
+                        },
+                        status=409,
+                    )
+                article.attribute_values.all().delete()
+            article.attributes_revision += 1
+        article.title = title
+        article.synopsis = synopsis
+        article.category = category
+        article.is_favourite = favourite
+        article.save(
+            update_fields=[
+                "title",
+                "synopsis",
+                "category",
+                "is_favourite",
+                "updated_at",
+                "attributes_revision",
+            ]
         )
+        if "title" in changed_fields:
+            Glossary.objects.filter(id=glossary.id).update(
+                spellcheck_revision=F("spellcheck_revision") + 1
+            )
     article = _article_queryset(glossary).get(id=article.id)
     if changed_fields:
         write_audit_event(
@@ -1339,7 +1393,7 @@ def glossary_article_export(request, manuscript_id: int, article_id):
     if not isinstance(export_format, str):
         return JsonResponse({"error": "glossary_export_format_invalid"}, status=400)
     try:
-        build = build_glossary_export(article, export_format)
+        build = build_glossary_export(article, export_format, language=request.user.language)
     except GlossaryExportError as exc:
         status = 413 if exc.code == "glossary_export_too_large" else 400
         return JsonResponse({"error": exc.code}, status=status)

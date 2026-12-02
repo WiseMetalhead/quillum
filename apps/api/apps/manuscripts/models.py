@@ -890,6 +890,7 @@ class GlossaryArticle(models.Model):
     content = models.JSONField(editable=False)
     schema_version = models.PositiveSmallIntegerField(default=CURRENT_SCHEMA_VERSION)
     save_generation = models.PositiveBigIntegerField(default=0, editable=False)
+    attributes_revision = models.PositiveBigIntegerField(default=0, editable=False)
     is_favourite = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -899,6 +900,98 @@ class GlossaryArticle(models.Model):
         indexes = [
             models.Index(fields=["glossary", "category", "-updated_at"]),
             models.Index(fields=["glossary", "is_favourite", "-updated_at"]),
+        ]
+
+
+class GlossaryAttributeDefinition(models.Model):
+    class Kind(models.TextChoices):
+        TEXT = "text"
+        NUMBER = "number"
+        DATE = "date"
+        BOOLEAN = "boolean"
+        CHOICE = "choice"
+        MULTIPLE_CHOICE = "multipleChoice"
+        ARTICLE = "article"
+        ARTICLE_LIST = "articleList"
+        TEXT_OR_ARTICLE = "textOrArticle"
+
+    category = models.ForeignKey(
+        GlossaryCategory, on_delete=models.CASCADE, related_name="attribute_definitions"
+    )
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    system_key = models.CharField(max_length=32, blank=True, default="", editable=False)
+    name = models.CharField(max_length=80, blank=True, default="")
+    normalized_name = models.TextField(blank=True, default="", editable=False)
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    is_hidden = models.BooleanField(default=False)
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["category", "system_key"],
+                condition=~models.Q(system_key=""),
+                name="unique_glossary_attribute_system_key",
+            ),
+            models.UniqueConstraint(
+                fields=["category", "normalized_name"],
+                condition=~models.Q(normalized_name=""),
+                name="unique_glossary_attribute_name",
+            ),
+        ]
+
+
+class GlossaryAttributeOption(models.Model):
+    definition = models.ForeignKey(
+        GlossaryAttributeDefinition, on_delete=models.CASCADE, related_name="options"
+    )
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    name = models.CharField(max_length=120)
+    normalized_name = models.TextField(editable=False)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["definition", "normalized_name"],
+                name="unique_glossary_attribute_option",
+            ),
+        ]
+
+
+class GlossaryArticleAttributeValue(models.Model):
+    article = models.ForeignKey(
+        GlossaryArticle, on_delete=models.CASCADE, related_name="attribute_values"
+    )
+    definition = models.ForeignKey(
+        GlossaryAttributeDefinition, on_delete=models.CASCADE, related_name="article_values"
+    )
+    value = models.JSONField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["article", "definition"], name="unique_glossary_article_attribute_value"
+            ),
+        ]
+
+
+class GlossaryAttributeArticleReference(models.Model):
+    value = models.ForeignKey(
+        GlossaryArticleAttributeValue, on_delete=models.CASCADE, related_name="article_references"
+    )
+    target = models.ForeignKey(
+        GlossaryArticle, on_delete=models.RESTRICT, related_name="incoming_attribute_references"
+    )
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["value", "target"], name="unique_glossary_attribute_target"
+            ),
         ]
 
 

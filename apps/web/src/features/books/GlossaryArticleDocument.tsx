@@ -1,4 +1,4 @@
-import { forwardRef, type ChangeEvent, type FormEvent, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { forwardRef, type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { Editor, JSONContent } from '@tiptap/core'
 import { TableKit } from '@tiptap/extension-table'
 import { TextAlign } from '@tiptap/extension-text-align'
@@ -58,6 +58,7 @@ type Props = {
   detailsOpen?: boolean
   onError: (error: string) => void
   saveStatusHost?: HTMLElement | null
+  overview?: ReactNode
 }
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'offline' | 'conflict' | 'local-error'
@@ -155,6 +156,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
   detailsOpen,
   onError,
   saveStatusHost,
+  overview,
 }, ref) {
   const { t } = useTranslation()
   const [saveState, setSaveState] = useState<SaveState>('saved')
@@ -739,7 +741,12 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
         </div>
       )}
 
-      <EditorContent className="glossaryEditorContent" editor={editor} />
+      {overview ? (
+        <div className="glossaryDocumentFlow">
+          {overview}
+          <EditorContent className="glossaryEditorContent" editor={editor} />
+        </div>
+      ) : <EditorContent className="glossaryEditorContent" editor={editor} />}
       {isMobile && onOpenTableOfContents && onToggleMode && onOpenDetails && <>
       <div className={`glossaryArticleMobileToolbar level-${editable ? mobileToolbarLevel : 'main'}`} aria-label={t('glossary.formattingToolbar')}>
         <div className="glossaryArticleMobileToolbarLevel">

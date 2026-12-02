@@ -7,13 +7,22 @@ import re
 import tempfile
 import zipfile
 from dataclasses import dataclass
+from datetime import date
 from types import SimpleNamespace
 from typing import BinaryIO
 from urllib.parse import quote
 
+from django.utils import formats, translation
+
 from apps.accounts.media import media_variant_bytes
 
 from .download_names import safe_download_name
+from .glossary_attributes import (
+    Kind,
+    attribute_name,
+    ordered_attribute_values,
+    value_payload,
+)
 from .glossary_schema import glossary_asset_ids
 from .models import GlossaryArticle, GlossaryAsset
 
@@ -47,6 +56,7 @@ def build_account_glossary_document(
     cover_path: str | None,
     article_paths: dict[str, str],
     current_path: str,
+    language: str = "en",
 ) -> bytes:
     """Render one article with archive-relative assets and internal article links."""
     if export_format not in GLOSSARY_EXPORT_FORMATS:
@@ -94,14 +104,16 @@ def build_account_glossary_document(
         for asset_id, path in asset_paths.items()
     }
     cover = GlossaryExportAsset(cover_path) if cover_path else None
-    if export_format == "markdown":
-        return _markdown_document(export_article, assets, cover).encode("utf-8")
-    return _html_document(export_article, assets, cover).encode("utf-8")
+    attributes = _export_attributes(article, language, article_paths, current_directory)
+    render = _markdown_document if export_format == "markdown" else _html_document
+    return render(export_article, assets, cover, attributes, language).encode("utf-8")
 
 
 def build_glossary_export(
     article: GlossaryArticle,
     export_format: str,
+    *,
+    language: str = "en",
 ) -> GlossaryExportBuild:
     if export_format not in GLOSSARY_EXPORT_FORMATS:
         raise GlossaryExportError("glossary_export_format_invalid")
@@ -148,12 +160,13 @@ def build_glossary_export(
     }
     cover_asset = export_assets[-1] if cover else None
 
+    attributes = _export_attributes(article, language)
     base_name = safe_download_name(article.title, fallback="glossary-article")
     if export_format == "markdown":
-        document = _markdown_document(article, by_id, cover_asset)
+        document = _markdown_document(article, by_id, cover_asset, attributes, language)
         document_name = f"{base_name}.md"
     else:
-        document = _html_document(article, by_id, cover_asset)
+        document = _html_document(article, by_id, cover_asset, attributes, language)
         document_name = f"{base_name}.html"
 
     output = tempfile.SpooledTemporaryFile(max_size=GLOSSARY_EXPORT_SPOOL_BYTES, mode="w+b")
@@ -197,16 +210,97 @@ def _export_asset_bytes(asset: GlossaryAsset) -> bytes:
     return value[0]
 
 
+def _export_attributes(article, language, article_paths=None, current_directory=""):
+    rows = getattr(article, "export_attribute_values", None)
+    if rows is None:
+        rows = ordered_attribute_values().filter(article=article)
+    attributes = []
+    with translation.override(language):
+        for row in rows:
+            field = row.definition
+            if field.is_hidden:
+                continue
+            value = value_payload(row)
+            if value is None or value == []:
+                continue
+            targets = []
+            if field.kind == Kind.ARTICLE:
+                targets = [value]
+            elif field.kind == Kind.ARTICLE_LIST:
+                targets = value
+            elif field.kind == Kind.TEXT_OR_ARTICLE and "article" in value:
+                targets = [value["article"]]
+            if targets:
+                items = [
+                    (
+                        target["title"],
+                        posixpath.relpath(article_paths[target["id"]], current_directory)
+                        if article_paths and target["id"] in article_paths else None,
+                    )
+                    for target in targets
+                ]
+            elif field.kind in (Kind.CHOICE, Kind.MULTIPLE_CHOICE):
+                selected = {value} if field.kind == Kind.CHOICE else set(value)
+                items = [
+                    (option.name, None) for option in field.options.all()
+                    if str(option.public_id) in selected
+                ]
+            else:
+                if field.kind == Kind.TEXT_OR_ARTICLE:
+                    value = value["text"]
+                elif field.kind == Kind.BOOLEAN:
+                    labels = ("Нет", "Да") if language == "ru" else ("No", "Yes")
+                    value = labels[value]
+                elif field.kind == Kind.DATE:
+                    value = formats.date_format(date.fromisoformat(value), "SHORT_DATE_FORMAT")
+                elif field.kind == Kind.NUMBER:
+                    value = formats.number_format(value, use_l10n=True)
+                items = [(value, None)]
+            attributes.append((attribute_name(field, language), items))
+    return attributes
+
+
+def _markdown_attributes(attributes, language):
+    if not attributes:
+        return ""
+    title = "**Обзор**" if language == "ru" else "**Overview**"
+    rows = []
+    for label, items in attributes:
+        rendered = []
+        for value, path in items:
+            text = _markdown_text(" ".join(value.splitlines()))
+            rendered.append(f"[{text}]({quote(path, safe='/')})" if path else text)
+        rows.append(f"- **{_markdown_text(label)}** — {', '.join(rendered)}")
+    return f"{title}\n\n" + "\n".join(rows)
+
+
+def _html_attributes(attributes, language):
+    if not attributes:
+        return ""
+    title = "Обзор" if language == "ru" else "Overview"
+    rows = []
+    for label, items in attributes:
+        rendered = []
+        for value, path in items:
+            text = html.escape(value)
+            rendered.append(f'<a href="{quote(path, safe="/")}">{text}</a>' if path else text)
+        rows.append(f"<dt>{html.escape(label)}</dt><dd>{', '.join(rendered)}</dd>")
+    return f"<section><h2>{title}</h2><dl>{''.join(rows)}</dl></section>"
+
+
 def _markdown_document(
     article: GlossaryArticle,
     assets: dict[str, GlossaryExportAsset],
     cover: GlossaryExportAsset | None,
+    attributes,
+    language: str,
 ) -> str:
     parts = [f"# {_markdown_text(article.title)}"]
     if cover:
         parts.append(f"![{_markdown_text(article.title)}]({cover.path})")
     if article.synopsis:
         parts.append(f"*{_markdown_text(article.synopsis)}*")
+    parts.append(_markdown_attributes(attributes, language))
     parts.extend(_markdown_block(block, assets) for block in article.content.get("content", []))
     return "\n\n".join(part for part in parts if part).rstrip() + "\n"
 
@@ -394,6 +488,8 @@ def _html_document(
     article: GlossaryArticle,
     assets: dict[str, GlossaryExportAsset],
     cover: GlossaryExportAsset | None,
+    attributes,
+    language: str,
 ) -> str:
     title = html.escape(article.title)
     cover_html = (
@@ -404,7 +500,7 @@ def _html_document(
     )
     body = "\n".join(_html_block(block, assets) for block in article.content.get("content", []))
     return f"""<!doctype html>
-<html>
+<html lang="{'ru' if language == 'ru' else 'en'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -433,6 +529,7 @@ def _html_document(
   <h1>{title}</h1>
   {cover_html}
   {synopsis}
+  {_html_attributes(attributes, language)}
   {body}
 </article>
 </body>

@@ -36,6 +36,8 @@ type ApiPayload = {
   used?: number
   limit?: number
   saveGeneration?: number
+  attributesRevision?: number
+  references?: { id: string; title: string }[]
   tier?: string
   support?: ApiSupportContext
   reauthenticationMethod?: 'password' | 'oidc' | 'passkey'

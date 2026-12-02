@@ -1,0 +1,706 @@
+.glossaryOverview {
+  min-width: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.glossaryOverviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  gap: 12px;
+  padding: 3px 14px 3px 18px;
+}
+
+.glossaryOverviewHeadings {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.glossaryOverviewHeadings h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.glossaryOverviewHeader > button.glossaryOverviewToggle {
+  display: grid;
+  width: 34px;
+  min-height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.glossaryOverviewHeader > button.glossaryOverviewToggle:hover {
+  background: var(--color-surface-raised);
+}
+
+.glossaryOverviewToggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.glossaryOverviewDisclosure {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms ease;
+}
+
+.glossaryOverviewDisclosure.collapsed {
+  grid-template-rows: 0fr;
+}
+
+.glossaryOverviewClip {
+  min-height: 0;
+  overflow: clip;
+}
+
+.glossaryOverviewContent {
+  padding: 2px 18px 14px;
+}
+
+.glossaryOverviewFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+
+.glossaryOverviewField,
+.glossaryOverviewField > dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.glossaryOverviewField > dt {
+  margin-block-end: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.glossaryOverviewField > dd {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.glossaryAttributePicker,
+.glossaryAttributeForm {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.glossaryAttributeValueBody input:not([type='checkbox']),
+.glossaryAttributeValueBody textarea,
+.glossaryAttributeDialogContent input:not([type='checkbox']),
+.glossaryAttributeDialogContent textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.glossaryAttributeValueBody textarea {
+  resize: vertical;
+}
+
+.glossaryAttributeChecks,
+.glossaryAttributeResults {
+  max-height: 180px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.glossaryAttributeChecks > label,
+.glossaryAttributeResults > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.glossaryAttributeResults > small {
+  display: block;
+  padding: 6px 8px;
+}
+
+.glossaryAttributeEmpty,
+.glossaryAttributeNotice p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.glossaryOverviewActions,
+.glossaryAttributeOptionEntry,
+.glossaryAttributeManageRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.glossaryAttributeOptionEntry > input,
+.glossaryAttributeManageRow > input {
+  flex: 1 1 135px;
+}
+
+.glossaryOverviewActions {
+  margin-top: 12px;
+}
+
+.glossaryAttributeLink {
+  color: var(--color-action-primary);
+}
+
+.glossaryAttributeLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.glossaryOverview .glossaryOverviewField button.glossaryAttributeLink {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.glossaryAttributeSelected,
+.glossaryAttributeLinks {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.glossaryAttributeSelected > li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary-strong);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.glossaryAttributeSelected button.glossaryAttributeRemoveSelection {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-danger);
+  background: transparent;
+  cursor: pointer;
+}
+
+.glossaryAttributeSelected button.glossaryAttributeRemoveSelection:hover:not(:disabled),
+.glossaryAttributeSelected button.glossaryAttributeRemoveSelection:focus-visible:not(:disabled) {
+  color: var(--color-danger-strong);
+  background: var(--color-danger-surface);
+  outline: none;
+}
+
+.glossaryAttributeRemoveSelection svg {
+  width: 17px;
+  height: 17px;
+}
+
+.glossaryAttributeDialogContent {
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+}
+
+.glossaryAttributeDialogContent p,
+.glossaryAttributeForm h3 {
+  margin: 0;
+}
+
+.glossaryAttributeDialogContent .standardDialogFooter {
+  margin-top: 8px;
+}
+
+.glossaryOverview.compact .glossaryOverviewFields {
+  grid-template-columns: 1fr;
+}
+
+.glossaryOverview.compact {
+  margin-block: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.glossaryOverview.compact .glossaryOverviewHeader {
+  padding-inline: 8px;
+}
+
+.glossaryOverview.compact .glossaryOverviewContent {
+  padding-inline: 8px;
+}
+
+@media (max-width: 520px) {
+  .glossaryArticlePage .glossaryDocumentFlow {
+    min-height: 0;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .glossaryArticlePage .glossaryDocumentFlow > .glossaryOverview {
+    flex: 0 0 auto;
+  }
+
+  .glossaryArticlePage .glossaryDocumentFlow > .glossaryEditorContent {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .glossaryArticlePage .glossaryDocumentFlow .glossaryEditorContent > .glossaryTiptap {
+    min-height: 0;
+    flex: 1 0 auto;
+  }
+
+  .glossaryOverviewFields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glossaryOverviewDisclosure {
+    transition: none;
+  }
+}
+
+.glossaryCategoryManagerRow.withAttributeAction {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.glossaryAttributeReferenceError {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.glossaryAttributeReferenceError ul {
+  padding-inline-start: 20px;
+}
+
+button.glossaryAttributeAction {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+button.glossaryAttributeAction {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary-strong);
+  background: var(--color-surface);
+}
+
+button.glossaryAttributeAction.accent {
+  border-color: var(--color-action-border);
+  color: var(--color-action-primary);
+  background: var(--color-action-surface);
+}
+
+button.glossaryAttributeAction.danger {
+  color: var(--color-danger);
+}
+
+button.glossaryAttributeAction:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+}
+
+button.glossaryAttributeAction:focus-visible {
+  outline: 2px solid var(--color-action-border);
+  outline-offset: 2px;
+}
+
+button.glossaryAttributeAction:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+button.glossaryAttributeAction svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.glossaryAttributeResults > button.glossaryAttributeAction {
+  justify-content: flex-start;
+  width: 100%;
+  border: 0;
+  text-align: start;
+}
+
+.glossaryAttributeValueDialog > .standardDialogContent {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.glossaryAttributeValueBody {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  padding: 18px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.glossaryAttributeValueTabBar {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 12px 24px;
+}
+
+.glossaryAttributeValueTabs {
+  display: grid;
+  width: min(100%, 400px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--color-surface-subtle);
+}
+
+.glossaryAttributeValueTabs > button[role='tab'] {
+  position: relative;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.glossaryAttributeValueTabs > button[role='tab']:hover {
+  background: rgb(var(--color-surface-rgb) / 55%);
+}
+
+.glossaryAttributeValueTabs > button[aria-selected='true'] {
+  color: var(--color-action-primary-hover);
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 8%);
+  font-weight: 700;
+}
+
+.glossaryAttributeValueTabs > button[aria-selected='true']::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: 32px;
+  height: 2px;
+  margin-inline: auto;
+  border-radius: 2px;
+  background: var(--color-action-primary);
+  content: '';
+}
+
+.glossaryAttributeValueTabs > button[role='tab']:focus-visible,
+.glossaryAttributeValueBody :is(input:not([type='checkbox']), textarea):focus,
+.glossaryAttributeValueBody .customSelectButton:focus-visible,
+.glossaryAttributeDialogContent :is(input:not([type='checkbox']), textarea):focus,
+.glossaryAttributeDialogContent .customSelectButton:focus-visible {
+  border-color: var(--color-action-border);
+  outline: 2px solid var(--color-action-border);
+  outline-offset: 1px;
+}
+
+.glossaryAttributeValueForm {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.glossaryAttributeValueForm:focus {
+  outline: none;
+}
+
+.glossaryAttributeValueCustom:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.glossaryAttributeValueCustom > .glossaryAttributeValueGrid {
+  width: 100%;
+}
+
+.glossaryAttributeValueCustom > .glossaryAttributeValueGrid:empty {
+  display: none;
+}
+
+.glossaryAttributeValueGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.glossaryAttributeValueField {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 5px;
+}
+
+.glossaryAttributeValueField > span {
+  color: var(--color-text-secondary-strong);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.glossaryAttributeValueBody .glossaryAttributeForm {
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.glossaryAttributeValueBody p {
+  margin: 0;
+}
+
+.glossaryAttributeValueDialog .glossaryAttributeDesktopFooter,
+.glossaryAttributeValueDialog .glossaryAttributeCloseActions,
+.glossaryAttributeValueBody .standardDialogFooter,
+.glossaryAttributeDialogContent .standardDialogFooter {
+  position: static;
+  margin: 0;
+  padding: 10px 0 0;
+  flex: 0 0 auto;
+}
+
+.glossaryAttributeValueDialog .glossaryAttributeDesktopFooter {
+  padding: 12px 24px;
+}
+
+.glossaryAttributeDiscard {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.glossaryAttributeValueDialog .glossaryAttributeCloseActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+}
+
+.glossaryAttributeValueDialog .glossaryAttributeCloseActions > button {
+  min-width: 0;
+  padding-inline: 8px;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.standardDialogFooter button.dialogCancel.glossaryAttributeDiscardAction {
+  color: var(--color-danger);
+}
+
+.standardDialogFooter button.dialogCancel.glossaryAttributeDiscardAction:hover:not(:disabled) {
+  color: var(--color-danger-strong);
+  background: var(--color-danger-surface);
+}
+
+@media (max-width: 520px) {
+  .glossaryAttributeValueDialog.glossaryCategoryView,
+  .glossaryAttributeValueDialog.glossaryCategoryView > .standardDialogContent {
+    width: 100%;
+    max-height: none;
+  }
+
+  .glossaryAttributeValueBody {
+    flex: 1 1 auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .glossaryAttributeValueTabBar {
+    padding-inline: 16px;
+  }
+
+  .glossaryAttributeDialogContent .standardDialogFooter > button {
+    min-height: 39px;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .glossaryAttributeValueDialog .glossaryAttributeDesktopFooter {
+    display: none;
+  }
+}
+
+.glossaryAttributeDialogContent .dialogCancel {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary-strong);
+  background: var(--color-surface);
+}
+
+.glossaryAttributeDialogContent .dialogSubmit {
+  border: 1px solid var(--color-action-primary);
+  color: var(--color-text-on-accent);
+  background: var(--color-action-primary);
+}
+
+.glossaryAttributeDialogContent .dialogSubmit.danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.glossaryAttributeValueBody > [hidden] {
+  display: none;
+}
+
+.glossaryAttributeValueBody .glossaryAttributeCreateStep > .glossaryAttributeForm {
+  gap: 14px;
+  padding: 0;
+  border: 0;
+}
+
+.glossaryAttributeCreateStep .glossaryAttributeForm > p {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (min-width: 521px) {
+  .standardActionDialog.glossaryAttributeValueDialog {
+    width: min(100%, 700px);
+  }
+
+  .glossaryAttributeValueDialog .glossaryAttributeCloseActions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 24px;
+  }
+
+  .glossaryOverview:not(.compact) .glossaryOverviewHeadings > h2 {
+    position: relative;
+  }
+
+  .glossaryOverview:not(.compact) .glossaryOverviewHeadings > h2::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -6px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-action-primary);
+    content: '';
+  }
+
+  .glossaryOverview:not(.compact) .glossaryOverviewFields {
+    padding-block-start: 10px;
+  }
+
+  .glossaryOverviewFields + .glossaryOverviewActions {
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryAttributeValueField {
+    gap: 7px;
+  }
+
+  .glossaryAttributeValueGrid {
+    gap: 14px;
+  }
+
+  .glossaryAttributeValueDialog .glossaryAttributeValueField :is(
+    input:not([type='checkbox']),
+    textarea,
+    .customSelectButton
+  ) {
+    width: 100%;
+    min-height: 43px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .glossaryOverviewActions > button.glossaryAttributePrimaryAction,
+  .glossaryAttributeValueBody button.glossaryAttributePrimaryAction {
+    height: 34px;
+    min-height: 34px;
+    padding: 8px 12px;
+    gap: 7px;
+    border: 1px solid var(--color-action-primary);
+    border-radius: 7px;
+    color: var(--color-text-on-accent);
+    background: var(--color-action-primary);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .glossaryOverviewActions > button.glossaryAttributePrimaryAction:hover:not(:disabled),
+  .glossaryAttributeValueBody button.glossaryAttributePrimaryAction:hover:not(:disabled) {
+    border-color: var(--color-action-primary-hover);
+    background: var(--color-action-primary-hover);
+  }
+
+  .glossaryAttributeValueDialog .glossaryAttributeDiscard {
+    padding: 0;
+    border: 0;
+  }
+
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type {
   CSSProperties,
   PointerEvent as ReactPointerEvent,
@@ -45,6 +45,7 @@ export function MobileSettingsSheet({
   const closeSheet = useCallback(() => {
     if (!blocked) close()
   }, [blocked, close])
+  const closeFromKeyboard = useEffectEvent(closeSheet)
 
   function finishDrag(event: ReactPointerEvent<HTMLDivElement>) {
     const finalOffset = dragStartRef.current === null
@@ -64,7 +65,7 @@ export function MobileSettingsSheet({
       : null
     const previousBodyOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    window.requestAnimationFrame(() => {
+    const focusFrame = window.requestAnimationFrame(() => {
       if (initialFocus === 'dialog') {
         sheetRef.current?.focus()
         return
@@ -76,9 +77,10 @@ export function MobileSettingsSheet({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (sheetRef.current?.querySelector('[role="combobox"][aria-expanded="true"]')) return
         event.preventDefault()
         event.stopImmediatePropagation()
-        closeSheet()
+        closeFromKeyboard()
         return
       }
       if (event.key !== 'Tab' || !sheetRef.current) return
@@ -99,11 +101,12 @@ export function MobileSettingsSheet({
 
     document.addEventListener('keydown', handleKeyDown, true)
     return () => {
+      window.cancelAnimationFrame(focusFrame)
       document.removeEventListener('keydown', handleKeyDown, true)
       document.body.style.overflow = previousBodyOverflow
-      previousFocus?.focus()
+      previousFocus?.focus({ preventScroll: true })
     }
-  }, [closeSheet, initialFocus])
+  }, [initialFocus])
 
   const content = typeof children === 'function' ? children(closeSheet) : children
 

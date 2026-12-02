@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
@@ -19,6 +19,20 @@ import {
 } from './GlossaryAttributeTypes'
 import './GlossaryAttributes.css'
 
+export function GlossaryAttributeMobileSheet({ title, busy, onClose, children, role }: {
+  title: string
+  busy?: boolean
+  onClose: () => void
+  children: (close: () => void) => ReactNode
+  role?: 'dialog' | 'alertdialog'
+}) {
+  return (
+    <MobileSettingsSheet title={title} busy={busy} onClose={onClose} role={role} initialFocus="dialog">
+      {(close) => <div className="glossaryAttributeDialogContent glossaryAttributeMobileSheetContent">{children(close)}</div>}
+    </MobileSettingsSheet>
+  )
+}
+
 export function GlossaryAttributeDialog({ title, busy, onClose, children }: {
   title: string
   busy?: boolean
@@ -29,7 +43,9 @@ export function GlossaryAttributeDialog({ title, busy, onClose, children }: {
   const { t } = useTranslation()
   const content = <div className="glossaryAttributeDialogContent">{children}</div>
   return mobile ? (
-    <MobileSettingsSheet title={title} busy={busy} onClose={onClose}>{content}</MobileSettingsSheet>
+    <GlossaryAttributeMobileSheet title={title} busy={busy} onClose={onClose}>
+      {() => children}
+    </GlossaryAttributeMobileSheet>
   ) : (
     <ActionDialog title={title} closeLabel={t('common.close')} variant="structured"
       className="glossaryAttributeDialog" busy={busy} onClose={onClose}>{content}</ActionDialog>
@@ -44,8 +60,8 @@ type CreateFieldProps = {
 }
 
 export function GlossaryAttributeCreateForm({
-  path, categoryName, onCreated, onClose, onBusyChange, disabled = false, backToValues = false,
-}: CreateFieldProps & { onBusyChange: (busy: boolean) => void; disabled?: boolean; backToValues?: boolean }) {
+  path, categoryName, onCreated, onClose, onBusyChange, disabled = false, backToValues = false, mobile = false,
+}: CreateFieldProps & { onBusyChange: (busy: boolean) => void; disabled?: boolean; backToValues?: boolean; mobile?: boolean }) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [kind, setKind] = useState<CustomGlossaryAttributeKind>('text')
@@ -76,7 +92,7 @@ export function GlossaryAttributeCreateForm({
       <p>{t('glossary.attributes.categoryScope', { name: categoryName })}</p>
       <label className="dialogField">
         <span>{t('glossary.attributes.fieldName')}</span>
-        <input autoFocus value={name} disabled={busy || disabled} maxLength={80}
+        <input autoFocus={!mobile} value={name} disabled={busy || disabled} maxLength={80}
           onChange={(event) => setName(event.target.value)} required />
       </label>
       <label className="dialogField">
@@ -92,7 +108,7 @@ export function GlossaryAttributeCreateForm({
       <footer className="standardDialogFooter">
         <button type="button" className="dialogCancel spaceButton" disabled={busy || disabled} onClick={onClose}>{t(backToValues ? 'common.back' : 'common.cancel')}</button>
         <button type="submit" className="dialogSubmit spaceButton" disabled={busy || disabled || !online || !name.trim()}>
-          {t(busy ? 'common.saving' : backToValues ? 'glossary.attributes.createField' : 'glossary.attributes.addField')}
+          {t(busy ? 'common.saving' : backToValues || mobile ? 'glossary.attributes.createField' : 'glossary.attributes.addField')}
         </button>
       </footer>
     </form>
@@ -140,6 +156,8 @@ export function GlossaryAttributeManager({ manuscriptId, categoryId, categoryNam
 }) {
   const { t } = useTranslation()
   const online = useGlossaryAttributeOnline()
+  const mobile = useGlossaryAttributeMobile()
+  const editFormId = useId()
   const [fields, setFields] = useState<GlossaryAttributeDefinition[] | null>(null)
   const [mode, setMode] = useState<Mode>({ kind: 'list' })
   const [busy, setBusy] = useState(false)
@@ -233,19 +251,98 @@ export function GlossaryAttributeManager({ manuscriptId, categoryId, categoryNam
     )
   }
 
-  return (
-    <GlossaryCategoryDialogFrame key={mode.kind}
-      title={mode.kind === 'add' ? t('glossary.attributes.addField')
-        : t('glossary.attributes.manageTitle', { name: categoryName })}
-      busy={busy} onClose={mode.kind === 'list' ? onClose : goToList}
-      primaryAction={fields && mode.kind === 'list' ? {
+  const mobileSheetOpen = mobile && mode.kind !== 'list'
+  const showingList = mobile || mode.kind === 'list'
+  const title = t('glossary.attributes.manageTitle', { name: categoryName })
+
+  function openDelete(field: GlossaryAttributeDefinition) {
+    setError('')
+    setMode({ kind: 'delete', field })
+  }
+
+  function renderDetails(close: () => void) {
+    return <>
+      {mode.kind === 'add' && <GlossaryAttributeCreateForm path={path} categoryName={categoryName}
+        onClose={close} onBusyChange={setBusy} backToValues={!mobile} mobile={mobile}
+        onCreated={(field) => setFields((current) => [...(current ?? []), field])} />}
+      {mode.kind !== 'add' && (!online || error) && (
+        <p className="fieldError" role="alert">{!online ? t('glossary.attributes.offline') : error}</p>
+      )}
+      {mode.kind === 'edit' && selected && (
+        <div className="glossaryAttributeForm">
+          <form id={editFormId} className={mobile ? 'dialogField' : 'glossaryAttributeManageRow'} onSubmit={(event) => {
+            event.preventDefault()
+            if (!name.trim() || name.trim() === selected.name) return
+            void run(
+              () => attributeRequest<{ field: GlossaryAttributeDefinition }>(`${path}${selected.id}/`, 'PATCH', { name }),
+              (result) => {
+                replaceField(result)
+                if (mobile) close()
+              },
+            )
+          }}>
+            {mobile && <label htmlFor={`${editFormId}-name`}>{t('glossary.attributes.fieldName')}</label>}
+            <input id={`${editFormId}-name`} value={name} onChange={(event) => setName(event.target.value)} disabled={disabled}
+              aria-label={t('glossary.attributes.fieldName')} required maxLength={80} />
+            {!mobile && <button type="submit" className="spaceButton glossaryAttributeAction"
+              disabled={disabled || !name.trim() || name.trim() === selected.name}>{t('common.save')}</button>}
+          </form>
+          {(selected.kind === 'choice' || selected.kind === 'multipleChoice') && (
+            <section className="glossaryAttributeForm">
+              <h3>{t('glossary.attributes.categoryOptions')}</h3>
+              {selected.options.map((option) => (
+                <OptionForm key={`${option.id}:${option.name}`} option={option} disabled={disabled}
+                  onSave={(value) => changeOption(selected, value, option.id)}
+                  onDelete={() => changeOption(selected, null, option.id)} />
+              ))}
+              <OptionForm key={selected.options.length} disabled={disabled} onSave={(value) => changeOption(selected, value)} />
+            </section>
+          )}
+          {mobile && <button type="button" className="spaceButton glossaryAttributeAction danger glossaryAttributeMobileDelete"
+            disabled={disabled} onClick={() => openDelete(selected)}>{t('common.delete')}</button>}
+          <footer className="standardDialogFooter">
+            {!mobile && <button type="button" className="spaceButton dialogCancel glossaryAttributeDiscardAction"
+              disabled={disabled} onClick={() => openDelete(selected)}>{t('common.delete')}</button>}
+            <button type="button" className="dialogCancel spaceButton" disabled={busy} onClick={close}>
+              {t(mobile ? 'common.cancel' : 'common.back')}
+            </button>
+            {mobile && <button type="submit" form={editFormId} className="spaceButton dialogSubmit"
+              disabled={disabled || !name.trim() || name.trim() === selected.name}>{t('common.save')}</button>}
+          </footer>
+        </div>
+      )}
+      {mode.kind === 'delete' && selected && (
+        <div className="glossaryAttributeForm">
+          <p>{t('glossary.attributes.deleteFieldWarning', { name: label(selected) })}</p>
+          <footer className="standardDialogFooter">
+            <button type="button" className="dialogCancel spaceButton" disabled={busy}
+              onClick={() => setMode({ kind: 'edit', field: selected })}>{t('common.cancel')}</button>
+            <button type="button" className="dialogSubmit danger spaceButton" disabled={disabled}
+              onClick={() => void run(
+                () => attributeRequest(`${path}${selected.id}/`, 'DELETE', { confirm: true }),
+                () => {
+                  setFields((current) => current?.filter((field) => field.id !== selected.id) ?? null)
+                  close()
+                },
+              )}>{t('common.delete')}</button>
+          </footer>
+        </div>
+      )}
+    </>
+  }
+
+  return <>
+    <GlossaryCategoryDialogFrame key={mobile ? 'list' : mode.kind}
+      title={!mobile && mode.kind === 'add' ? t('glossary.attributes.addField') : title}
+      busy={busy || mobileSheetOpen} onClose={showingList ? onClose : goToList}
+      primaryAction={fields && showingList ? {
         label: t('glossary.attributes.addField'),
         icon: <Icon name="add-square-light" />,
-        disabled,
+        disabled: disabled || mobileSheetOpen,
         onClick: openAdd,
       } : undefined}>
-      {(closeDialog) => mode.kind === 'list' ? (
-        <div className="standardDialogSection glossaryCategoryManager">
+      {(closeDialog) => showingList ? (
+        <div className="standardDialogSection glossaryCategoryManager" inert={mobileSheetOpen}>
           {(!online || error) && <p className="fieldError" role="alert">{!online ? t('glossary.attributes.offline') : error}</p>}
           {!fields && online && (error ? (
             <button type="button" className="spaceButton glossaryAttributeAction" onClick={() => {
@@ -268,66 +365,17 @@ export function GlossaryAttributeManager({ manuscriptId, categoryId, categoryNam
         </div>
       ) : (
         <div className="standardDialogSection glossaryAttributeDialogContent">
-          {mode.kind === 'add' && <GlossaryAttributeCreateForm path={path} categoryName={categoryName}
-            onClose={goToList} onBusyChange={setBusy} backToValues
-            onCreated={(field) => setFields((current) => [...(current ?? []), field])} />}
-          {mode.kind !== 'add' && (!online || error) && (
-            <p className="fieldError" role="alert">{!online ? t('glossary.attributes.offline') : error}</p>
-          )}
-          {mode.kind === 'edit' && selected && (
-            <div className="glossaryAttributeForm">
-              <form className="glossaryAttributeManageRow" onSubmit={(event) => {
-                event.preventDefault()
-                void run(
-                  () => attributeRequest<{ field: GlossaryAttributeDefinition }>(`${path}${selected.id}/`, 'PATCH', { name }),
-                  replaceField,
-                )
-              }}>
-                <input value={name} onChange={(event) => setName(event.target.value)} disabled={disabled}
-                  aria-label={t('glossary.attributes.fieldName')} required maxLength={80} />
-                <button type="submit" className="spaceButton glossaryAttributeAction" disabled={disabled || !name.trim() || name.trim() === selected.name}>
-                  {t('common.save')}
-                </button>
-              </form>
-              {(selected.kind === 'choice' || selected.kind === 'multipleChoice') && (
-                <section className="glossaryAttributeForm">
-                  <h3>{t('glossary.attributes.categoryOptions')}</h3>
-                  {selected.options.map((option) => (
-                    <OptionForm key={`${option.id}:${option.name}`} option={option} disabled={disabled}
-                      onSave={(value) => changeOption(selected, value, option.id)}
-                      onDelete={() => changeOption(selected, null, option.id)} />
-                  ))}
-                  <OptionForm key={selected.options.length} disabled={disabled} onSave={(value) => changeOption(selected, value)} />
-                </section>
-              )}
-              <footer className="standardDialogFooter">
-                <button type="button" className="spaceButton dialogCancel glossaryAttributeDiscardAction" disabled={disabled} onClick={() => {
-                  setError('')
-                  setMode({ kind: 'delete', field: selected })
-                }}>{t('common.delete')}</button>
-                <button type="button" className="dialogCancel spaceButton" disabled={busy} onClick={goToList}>{t('common.back')}</button>
-              </footer>
-            </div>
-          )}
-          {mode.kind === 'delete' && selected && (
-            <div className="glossaryAttributeForm">
-              <p>{t('glossary.attributes.deleteFieldWarning', { name: label(selected) })}</p>
-              <footer className="standardDialogFooter">
-                <button type="button" className="dialogCancel spaceButton" disabled={busy}
-                  onClick={() => setMode({ kind: 'edit', field: selected })}>{t('common.cancel')}</button>
-                <button type="button" className="dialogSubmit danger spaceButton" disabled={disabled}
-                  onClick={() => void run(
-                    () => attributeRequest(`${path}${selected.id}/`, 'DELETE', { confirm: true }),
-                    () => {
-                      setFields((current) => current?.filter((field) => field.id !== selected.id) ?? null)
-                      goToList()
-                    },
-                  )}>{t('common.delete')}</button>
-              </footer>
-            </div>
-          )}
+          {renderDetails(goToList)}
         </div>
       )}
     </GlossaryCategoryDialogFrame>
-  )
+    {mobileSheetOpen && (
+      <GlossaryAttributeMobileSheet busy={busy} onClose={goToList}
+        role={mode.kind === 'delete' ? 'alertdialog' : 'dialog'}
+        title={t(mode.kind === 'add' ? 'glossary.attributes.addField'
+          : mode.kind === 'delete' ? 'glossary.attributes.deleteField' : 'glossary.attributes.editFieldTitle')}>
+        {renderDetails}
+      </GlossaryAttributeMobileSheet>
+    )}
+  </>
 }

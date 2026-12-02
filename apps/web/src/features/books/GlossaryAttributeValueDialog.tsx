@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../icons/Icon'
 import { ActionDialog } from '../shared/ActionDialog'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
+import { GlossaryAttributeMobileSheet } from './GlossaryAttributeManager'
 
 const sections = ['standard', 'custom'] as const
 type AttributeSection = (typeof sections)[number]
 
 export function GlossaryAttributeValueDialog({
   busy, dirty, online, mobile, creating, onBackFromCreate, onClose, onDiscard, onSave,
-  standardFields, customFields, feedback, addFieldAction, createField,
+  standardFields, customFields, feedback, addFieldAction, createField, sheetOpen,
 }: {
   busy: boolean
   dirty: boolean
@@ -25,6 +26,7 @@ export function GlossaryAttributeValueDialog({
   feedback?: ReactNode
   addFieldAction: ReactNode
   createField?: ReactNode
+  sheetOpen: boolean
 }) {
   const { t } = useTranslation()
   const [confirmDiscard, setConfirmDiscard] = useState(false)
@@ -34,11 +36,13 @@ export function GlossaryAttributeValueDialog({
   const activeSection = hasTabs ? section : 'custom'
   const formRef = useRef<HTMLFormElement>(null)
   const keepEditingRef = useRef<HTMLButtonElement>(null)
+  const discardAfterSheetExit = useRef(false)
   const { backdropStateClass, closing, close } = useMobileDialogTransition({
     onClose, initialFocusRef: formRef,
   })
   const savingDisabled = busy || closing || !dirty || !online
   const desktopConfirm = !mobile && confirmDiscard
+  const blockedBySheet = sheetOpen || (mobile && confirmDiscard)
 
   useEffect(() => {
     if (confirmDiscard) keepEditingRef.current?.focus()
@@ -50,7 +54,7 @@ export function GlossaryAttributeValueDialog({
   }
 
   function requestClose() {
-    if (busy || closing) return
+    if (busy || closing || blockedBySheet) return
     if (confirmDiscard) resumeEditing()
     else if (creating) onBackFromCreate()
     else if (dirty) setConfirmDiscard(true)
@@ -70,6 +74,16 @@ export function GlossaryAttributeValueDialog({
   function discardAndClose() {
     onDiscard()
     close()
+  }
+
+  function closeMobileConfirmation() {
+    if (discardAfterSheetExit.current) {
+      discardAfterSheetExit.current = false
+      setConfirmDiscard(false)
+      discardAndClose()
+    } else {
+      resumeEditing()
+    }
   }
 
   function navigateTabs(event: KeyboardEvent<HTMLDivElement>) {
@@ -93,7 +107,7 @@ export function GlossaryAttributeValueDialog({
     event.currentTarget.querySelector<HTMLButtonElement>(`[data-attribute-section="${next}"]`)?.focus()
   }
 
-  return (
+  return <>
     <ActionDialog
       title={t(creating ? 'glossary.attributes.addField' : desktopConfirm ? 'glossary.attributes.unsaved' : 'glossary.attributes.editAttributes')}
       closeLabel={t('common.close')}
@@ -108,11 +122,11 @@ export function GlossaryAttributeValueDialog({
         disabled: savingDisabled || confirmDiscard,
         onClick: () => formRef.current?.requestSubmit(),
       }}
-      busy={busy || closing}
+      busy={busy || closing || blockedBySheet}
       onClose={requestClose}
     >
-      {hasTabs && !creating && !confirmDiscard && (
-        <div className="glossaryAttributeValueTabBar">
+      {hasTabs && !creating && !desktopConfirm && (
+        <div className="glossaryAttributeValueTabBar" inert={blockedBySheet}>
           <div className="glossaryAttributeValueTabs" role="tablist"
             aria-label={t('glossary.attributes.editAttributes')} onKeyDown={navigateTabs}>
             {sections.map((item) => (
@@ -126,7 +140,7 @@ export function GlossaryAttributeValueDialog({
           </div>
         </div>
       )}
-      <div className="glossaryAttributeValueBody">
+      <div className="glossaryAttributeValueBody" inert={blockedBySheet}>
         <form ref={formRef} tabIndex={-1} className="glossaryAttributeValueForm"
           onSubmit={(event) => void submit(event)} hidden={creating || desktopConfirm} inert={confirmDiscard}>
           {hasTabs && (
@@ -146,28 +160,26 @@ export function GlossaryAttributeValueDialog({
         {createField && <div hidden={desktopConfirm || (activeSection !== 'custom' && !creating)}
           className={creating ? 'glossaryAttributeCreateStep' : undefined}
           inert={confirmDiscard}>{createField}</div>}
-        {confirmDiscard && (
+        {desktopConfirm && (
           <section className="glossaryAttributeDiscard" aria-label={t('glossary.attributes.unsaved')}>
-            <p>{t(desktopConfirm ? 'glossary.attributes.closePrompt' : 'glossary.attributes.discardPrompt')}</p>
+            <p>{t('glossary.attributes.closePrompt')}</p>
           </section>
         )}
       </div>
-      {confirmDiscard && (
+      {desktopConfirm && (
         <footer className="standardDialogFooter glossaryAttributeCloseActions">
           <button type="button" ref={keepEditingRef} className="spaceButton dialogCancel"
             disabled={busy || closing} onClick={resumeEditing}>
-            {t(desktopConfirm ? 'glossary.attributes.keepEditing' : 'common.cancel')}
+            {t('glossary.attributes.keepEditing')}
           </button>
           <button type="button" className="spaceButton dialogCancel glossaryAttributeDiscardAction"
             disabled={busy || closing} onClick={discardAndClose}>
-            {t(desktopConfirm ? 'glossary.attributes.closeWithoutSaving' : 'glossary.attributes.discard')}
+            {t('glossary.attributes.closeWithoutSaving')}
           </button>
-          {desktopConfirm && (
-            <button type="button" className="spaceButton dialogSubmit"
-              disabled={savingDisabled} onClick={() => void saveAndClose()}>
-              {t(busy ? 'common.saving' : 'glossary.attributes.saveAndClose')}
-            </button>
-          )}
+          <button type="button" className="spaceButton dialogSubmit"
+            disabled={savingDisabled} onClick={() => void saveAndClose()}>
+            {t(busy ? 'common.saving' : 'glossary.attributes.saveAndClose')}
+          </button>
         </footer>
       )}
       {!creating && !desktopConfirm && (
@@ -179,5 +191,23 @@ export function GlossaryAttributeValueDialog({
         </footer>
       )}
     </ActionDialog>
-  )
+    {mobile && confirmDiscard && (
+      <GlossaryAttributeMobileSheet title={t('glossary.attributes.unsaved')} onClose={closeMobileConfirmation} role="alertdialog">
+        {(closeSheet) => <>
+          <p>{t('glossary.attributes.discardPrompt')}</p>
+          <footer className="standardDialogFooter">
+            <button type="button" className="spaceButton dialogCancel" onClick={closeSheet}>
+              {t('glossary.attributes.keepEditing')}
+            </button>
+            <button type="button" className="spaceButton dialogSubmit danger" onClick={() => {
+              discardAfterSheetExit.current = true
+              closeSheet()
+            }}>
+              {t('glossary.attributes.closeWithoutSaving')}
+            </button>
+          </footer>
+        </>}
+      </GlossaryAttributeMobileSheet>
+    )}
+  </>
 }

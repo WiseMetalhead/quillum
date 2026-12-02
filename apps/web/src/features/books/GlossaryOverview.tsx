@@ -5,7 +5,7 @@ import { Icon } from '../../icons/Icon'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryAttributeEditor } from './GlossaryAttributeEditor'
 import { useGlossaryAttributeMobile, useGlossaryAttributeOnline } from './useGlossaryAttributeEnvironment'
-import { GlossaryAttributeCreateForm } from './GlossaryAttributeManager'
+import { GlossaryAttributeCreateForm, GlossaryAttributeMobileSheet } from './GlossaryAttributeManager'
 import { GlossaryAttributeValueDialog } from './GlossaryAttributeValueDialog'
 import {
   attributeError,
@@ -18,6 +18,7 @@ import {
   type GlossaryAttributeField,
   type GlossaryAttributeInput,
   type GlossaryAttributeLink,
+  type GlossaryAttributeValue,
   type GlossaryAttributes,
 } from './GlossaryAttributeTypes'
 import type { GlossaryArticleSummary } from './GlossaryTypes'
@@ -92,22 +93,41 @@ function inputForSave(kind: GlossaryAttributeField['kind'], value: GlossaryAttri
   return value
 }
 
+function previewAttributeInput(
+  field: GlossaryAttributeField,
+  input: GlossaryAttributeInput,
+  articles: GlossaryArticleSummary[],
+): GlossaryAttributeValue {
+  const value = inputForSave(field.kind, input)
+  const articleLink = (id: string): GlossaryAttributeLink => ({
+    id,
+    title: articles.find((article) => article.id === id)?.title ?? id,
+  })
+  if (value && typeof value === 'object' && 'articleId' in value) {
+    return { article: articleLink(value.articleId) }
+  }
+  if (field.kind === 'article' && typeof value === 'string') return articleLink(value)
+  if (field.kind === 'articleList' && Array.isArray(value)) return value.map(articleLink)
+  return value
+}
+
 function AttributeReadValue({ field, onOpenArticle }: {
   field: GlossaryAttributeField
-  onOpenArticle: (id: string) => void
+  onOpenArticle?: (id: string) => void
 }) {
   const { t, i18n } = useTranslation()
   const { value } = field
-  const link = (target: GlossaryAttributeLink) => (
+  const link = (target: GlossaryAttributeLink) => onOpenArticle ? (
     <button className="spaceButton glossaryAttributeLink" type="button" onClick={() => onOpenArticle(target.id)}>
       {target.title}
     </button>
-  )
+  ) : <span>{target.title}</span>
   if (value === null) return <span aria-label={t('glossary.attributes.unset')}>—</span>
   if (isGlossaryAttributeLink(value)) return link(value)
   if (Array.isArray(value)) {
     if (field.kind === 'articleList') {
       const targets = value.filter(isGlossaryAttributeLink)
+      if (!onOpenArticle) return <>{new Intl.ListFormat(i18n.language).format(targets.map((target) => target.title))}</>
       return <ul className="glossaryAttributeLinks">{targets.map((target) => (
         <li key={target.id}>{link(target)}</li>
       ))}</ul>
@@ -144,6 +164,10 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   const [data, setData] = useState<GlossaryAttributes | null>(null)
   const [draft, setDraft] = useState<AttributeDraft>({})
   const [addingField, setAddingField] = useState(false)
+  const [mobileValueDraft, setMobileValueDraft] = useState<{
+    fieldId: string
+    input: GlossaryAttributeInput
+  } | null>(null)
   const creatingOnDesktop = addingField && !mobile
   const [editorOpen, setEditorOpen] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -187,6 +211,10 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   function discard() {
     setSaveError('')
     setDraft({})
+  }
+
+  function restoreMobileSheetFocus(triggerId: string) {
+    requestAnimationFrame(() => document.getElementById(triggerId)?.focus({ preventScroll: true }))
   }
 
   function change(field: GlossaryAttributeField, value: GlossaryAttributeInput) {
@@ -246,7 +274,12 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
     }
   }
 
-  async function addOption(field: GlossaryAttributeField, name: string) {
+  async function addOption(
+    field: GlossaryAttributeField,
+    name: string,
+    input: GlossaryAttributeInput,
+    onChange: (input: GlossaryAttributeInput) => void,
+  ) {
     if (busyRef.current || !online) return
     busyRef.current = true
     setBusy(true)
@@ -259,8 +292,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
         ...current,
         fields: current.fields.map((item) => item.id === field.id ? { ...item, options: result.field.options } : item),
       })
-      const input = draft[field.id] === undefined ? attributeInput(field.value) : draft[field.id]
-      change(field, field.kind === 'multipleChoice' && Array.isArray(input) ? [...input, result.optionId] : (
+      onChange(field.kind === 'multipleChoice' && Array.isArray(input) ? [...input, result.optionId] : (
         field.kind === 'multipleChoice' ? [result.optionId] : result.optionId
       ))
     } catch (reason) {
@@ -283,25 +315,63 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   if (inspector && !displayed?.length) return null
   const label = (field: GlossaryAttributeDefinition) => field.systemKey
     ? t(`glossary.attributes.presets.${field.systemKey}`) : field.name
-  const renderEditor = (field: GlossaryAttributeField) => (
+  const fieldInput = (field: GlossaryAttributeField) => draft[field.id] === undefined
+    ? attributeInput(field.value) : draft[field.id]
+  const selectedArticleOptions = articleOptions.filter((article) => article.id !== articleId)
+  const renderEditor = (
+    field: GlossaryAttributeField,
+    input = fieldInput(field),
+    onChange = (value: GlossaryAttributeInput) => change(field, value),
+  ) => (
     <GlossaryAttributeEditor field={field} label={label(field)}
-      input={draft[field.id] === undefined ? attributeInput(field.value) : draft[field.id]}
-      disabled={!online || busy} onChange={(value) => change(field, value)}
-      onAddOption={(name) => addOption(field, name)}
-      articleOptions={articleOptions.filter((article) => article.id !== articleId)} raceCategoryId={raceCategoryId} />
+      input={input} disabled={!online || busy} onChange={onChange}
+      onAddOption={(name) => addOption(field, name, input, onChange)}
+      articleOptions={selectedArticleOptions} raceCategoryId={raceCategoryId} />
   )
 
   const presetFields = fields?.filter((field) => field.systemKey) ?? []
   const customFields = fields?.filter((field) => !field.systemKey) ?? []
+  const mobileField = mobileValueDraft && fields?.find((field) => field.id === mobileValueDraft.fieldId)
   const renderFieldGroup = (group: GlossaryAttributeField[]) => (
-    <div className="glossaryAttributeValueGrid">
-      {group.map((field) => (
+    <div className={mobile ? 'glossaryAttributeMobileRows' : 'glossaryAttributeValueGrid'}>
+      {group.map((field) => mobile ? (
+        <button key={field.id} id={`${bodyId}-field-${field.id}`} type="button" className="spaceButton glossaryAttributeMobileRow"
+          disabled={!online || busy} aria-haspopup="dialog"
+          onClick={() => {
+            setSaveError('')
+            setMobileValueDraft({ fieldId: field.id, input: fieldInput(field) })
+          }}>
+          <span>
+            <strong>{label(field)}</strong>
+            <span className="glossaryAttributeMobileRowValue">
+              <AttributeReadValue field={{
+                ...field,
+                value: draft[field.id] === undefined
+                  ? field.value : previewAttributeInput(field, draft[field.id], articleOptions),
+              }} />
+            </span>
+          </span>
+          <Icon name="edit-light" />
+        </button>
+      ) : (
         <div className="glossaryAttributeValueField" key={field.id}>
           <span>{label(field)}</span>
           {renderEditor(field)}
         </div>
       ))}
     </div>
+  )
+
+  const renderCreateField = (close: () => void) => (
+    <GlossaryAttributeCreateForm path={categoryPath} categoryName={categoryName}
+      mobile={mobile} disabled={busy} onClose={close} backToValues={!mobile}
+      onBusyChange={(pending) => {
+        busyRef.current = pending
+        setBusy(pending)
+      }}
+      onCreated={(field) => setData((current) => current && {
+        ...current, fields: [...current.fields, { ...field, value: null }],
+      })} />
   )
 
   return (
@@ -356,9 +426,11 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
       {editorOpen && editing && (
         <GlossaryAttributeValueDialog busy={busy} dirty={dirty} online={online} mobile={mobile}
           creating={creatingOnDesktop} onBackFromCreate={() => setAddingField(false)}
+          sheetOpen={mobile && (addingField || Boolean(mobileField))}
           onClose={() => {
             setEditorOpen(false)
             setAddingField(false)
+            setMobileValueDraft(null)
             setSaveError('')
             requestAnimationFrame(() => editTriggerRef.current?.focus({ preventScroll: true }))
           }}
@@ -369,25 +441,51 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
           feedback={(!online || saveError) && (
             <p className="fieldError" role="alert">{!online ? t('glossary.attributes.offline') : saveError}</p>
           )}
-          addFieldAction={!addingField && (
-            <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction" disabled={!online || busy}
-              onClick={() => setAddingField(true)}>
+          addFieldAction={
+            <button type="button" id={`${bodyId}-add-field`}
+              className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction" disabled={!online || busy}
+              onClick={() => {
+                setSaveError('')
+                setAddingField(true)
+              }} aria-haspopup={mobile ? 'dialog' : undefined}>
               <Icon name="add-square-light" />
               {t('glossary.attributes.addField')}
             </button>
-          )}
-          createField={addingField && (
-            <GlossaryAttributeCreateForm path={categoryPath} categoryName={categoryName}
-              disabled={busy} onClose={() => setAddingField(false)} backToValues={creatingOnDesktop}
-              onBusyChange={(pending) => {
-                busyRef.current = pending
-                setBusy(pending)
-              }}
-              onCreated={(field) => setData((current) => current && {
-                ...current, fields: [...current.fields, { ...field, value: null }],
-              })} />
-          )}
+          }
+          createField={creatingOnDesktop && renderCreateField(() => setAddingField(false))}
         />
+      )}
+      {mobile && editorOpen && editing && addingField && (
+        <GlossaryAttributeMobileSheet title={t('glossary.attributes.addField')} busy={busy}
+          onClose={() => { setAddingField(false); restoreMobileSheetFocus(`${bodyId}-add-field`) }}>
+          {renderCreateField}
+        </GlossaryAttributeMobileSheet>
+      )}
+      {mobile && editorOpen && editing && mobileField && mobileValueDraft && (
+        <GlossaryAttributeMobileSheet title={label(mobileField)} busy={busy}
+          onClose={() => {
+            setMobileValueDraft(null)
+            setSaveError('')
+            restoreMobileSheetFocus(`${bodyId}-field-${mobileField.id}`)
+          }}>
+          {(close) => <form className="glossaryAttributeForm" onSubmit={(event) => {
+            event.preventDefault()
+            if (!online || busy) return
+            change(mobileField, mobileValueDraft.input)
+            close()
+          }}>
+            {renderEditor(mobileField, mobileValueDraft.input, (input) => {
+              setMobileValueDraft((current) => current && { ...current, input })
+            })}
+            {(!online || saveError) && (
+              <p role="alert" className="fieldError">{!online ? t('glossary.attributes.offline') : saveError}</p>
+            )}
+            <footer className="standardDialogFooter">
+              <button type="button" className="spaceButton dialogCancel" disabled={busy} onClick={close}>{t('common.cancel')}</button>
+              <button type="submit" className="spaceButton dialogSubmit" disabled={!online || busy}>{t('glossary.attributes.applyValue')}</button>
+            </footer>
+          </form>}
+        </GlossaryAttributeMobileSheet>
       )}
     </section>
   )

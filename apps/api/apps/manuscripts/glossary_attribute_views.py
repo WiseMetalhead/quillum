@@ -24,19 +24,24 @@ from .glossary_attributes import (
 )
 from .models import GlossaryAttributeDefinition
 
-
 _PUBLIC_ERROR_CODES = {
     "authentication_required",
-    "manuscript_not_found",
-    "glossary_category_not_found",
-    "glossary_attribute_field_limit",
+    "glossary_article_not_found",
+    "glossary_attribute_delete_confirmation",
     "glossary_attribute_duplicate_name",
-    "glossary_attribute_invalid_definition",
-    "glossary_attribute_option_in_use",
-    "glossary_attribute_invalid_name",
     "glossary_attribute_duplicate_option",
-    "glossary_attribute_option_limit",
+    "glossary_attribute_field_limit",
+    "glossary_attribute_invalid_definition",
+    "glossary_attribute_invalid_name",
+    "glossary_attribute_invalid_target",
     "glossary_attribute_invalid_value",
+    "glossary_attribute_not_found",
+    "glossary_attribute_option_in_use",
+    "glossary_attribute_option_limit",
+    "glossary_attribute_option_not_found",
+    "glossary_attribute_system_immutable",
+    "glossary_category_not_found",
+    "manuscript_not_found",
 }
 
 

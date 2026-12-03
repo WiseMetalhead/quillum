@@ -308,6 +308,36 @@ button.saveStatusButton.error {
   color: currentColor;
 }
 
+.saveStatus button.saveStatusButton.withConnectionNotice {
+  width: auto;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 5px;
+  color: var(--color-text-secondary-strong);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.saveStatus button.saveStatusButton.withConnectionNotice.error {
+  color: var(--color-danger-text);
+}
+
+.saveStatus button.saveStatusButton.withConnectionNotice:hover {
+  background: var(--color-surface-hover);
+}
+
+.saveStatusButton.withConnectionNotice svg { flex: 0 0 auto; }
+.editorConnectionSpinner { display: flex; }
+.editorConnectionSpinner svg:last-child { display: none; }
+
+.editorConnectionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .saveStatusPopover {
   position: absolute;
   z-index: 12;
@@ -895,7 +925,10 @@ button.saveStatusButton.error {
   margin: 0;
   padding: 38px clamp(28px, 6vw, 76px) 72px;
   background: var(--color-surface);
+  transition: opacity 160ms ease;
 }
+
+.editorCanvasDimmed .editorPaper { opacity: 0.84; }
 
 .editorPanel.focusMode .editorPaper {
   min-height: 100%;
@@ -1088,8 +1121,12 @@ button.saveStatusButton.error {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .editorPaper,
   .editorPanel.focusMode.typewriterMode .tiptapEditor > *,
   .focusModeControls {
     transition: none;
   }
+
+  .editorConnectionSpinner svg:first-child { display: none; }
+  .editorConnectionSpinner svg:last-child { display: block; }
 }

@@ -24,35 +24,22 @@
     var(--inspector-rail-width);
 }
 
-.editorOfflineBanner {
+.editorLocalSaveWarning {
   position: absolute;
   z-index: 18;
   top: 10px;
   left: 50%;
   max-width: min(680px, calc(100% - 32px));
   padding: 10px 16px;
-  border: 1px solid var(--color-warning);
+  border: 1px solid var(--color-danger);
   border-radius: 8px;
-  color: var(--color-warning-text);
-  background: var(--color-warning-surface);
+  color: var(--color-danger-text);
+  background: var(--color-danger-surface);
   box-shadow: 0 8px 24px rgb(var(--color-shadow-rgb) / 14%);
   font-size: 14px;
   font-weight: 700;
   text-align: center;
   transform: translateX(-50%);
-}
-
-.editorOfflineBanner.syncing {
-  border-color: var(--color-info-300);
-  color: var(--color-info-700);
-  background: var(--color-info-50);
-}
-
-.editorOfflineBanner.conflict,
-.editorOfflineBanner.local-error {
-  border-color: var(--color-danger);
-  color: var(--color-danger-text);
-  background: var(--color-danger-surface);
 }
 
 .editorScaffold.offlineMode .contentsPanel,

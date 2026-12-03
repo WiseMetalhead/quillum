@@ -249,13 +249,6 @@ export function useLiveCollaboration({
         },
       })
       if (!navigator.onLine) enterOfflineMode()
-      setSession({
-        ydoc,
-        provider,
-        identity: initialTicket.user,
-        ready: false,
-        key: sessionKey,
-      })
     }
 
     void initialize().catch((error) => {

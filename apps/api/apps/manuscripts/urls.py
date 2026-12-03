@@ -65,6 +65,13 @@ from .glossary import (
     spellcheck_custom_words,
     spellcheck_lexicon,
 )
+from .glossary_attribute_views import (
+    glossary_article_attributes,
+    glossary_attribute_option,
+    glossary_attribute_options,
+    glossary_category_attribute,
+    glossary_category_attributes,
+)
 from .planner import (
     manuscript_planner,
     planner_item_detail,
@@ -250,6 +257,34 @@ urlpatterns = [
         "<manuscript:manuscript_id>/glossary/categories/<uuid:category_id>/",
         glossary_category_detail,
         name="glossary-category-detail",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/categories/<uuid:category_id>/attributes/",
+        glossary_category_attributes,
+        name="glossary-category-attributes",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/"
+        "categories/<uuid:category_id>/attributes/<uuid:field_id>/",
+        glossary_category_attribute,
+        name="glossary-category-attribute",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/"
+        "categories/<uuid:category_id>/attributes/<uuid:field_id>/options/",
+        glossary_attribute_options,
+        name="glossary-attribute-options",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/"
+        "categories/<uuid:category_id>/attributes/<uuid:field_id>/options/<uuid:option_id>/",
+        glossary_attribute_option,
+        name="glossary-attribute-option",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/attributes/",
+        glossary_article_attributes,
+        name="glossary-article-attributes",
     ),
     path(
         "<manuscript:manuscript_id>/glossary/articles/",

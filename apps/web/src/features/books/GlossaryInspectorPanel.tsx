@@ -6,6 +6,7 @@ import { Icon } from '../../icons/Icon'
 import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryArticleDocument } from './GlossaryArticleDocument'
+import { GlossaryOverview } from './GlossaryOverview'
 import type { GlossaryArticle, GlossaryArticleSummary, GlossaryCategory, GlossaryScope } from './GlossaryTypes'
 import type { Manuscript } from './ManuscriptTypes'
 import './GlossaryInspectorPanel.css'
@@ -175,7 +176,16 @@ export function GlossaryInspectorPanel({
             ))}
           </nav>
         )}
+        <GlossaryOverview
+          key={activeArticle.id}
+          articleId={activeArticle.id}
+          manuscriptId={manuscript.id}
+          categoryId={activeArticle.categoryId}
+          inspector
+          onOpenArticle={(id) => void openArticle(id)}
+        />
         <GlossaryArticleDocument
+          key={activeArticle.id}
           userId={userId}
           manuscriptId={manuscript.id}
           article={activeArticle}

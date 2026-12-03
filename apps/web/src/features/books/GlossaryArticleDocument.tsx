@@ -1,4 +1,4 @@
-import { forwardRef, type ChangeEvent, type FormEvent, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { forwardRef, type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { Editor, JSONContent } from '@tiptap/core'
 import { TableKit } from '@tiptap/extension-table'
 import { TextAlign } from '@tiptap/extension-text-align'
@@ -54,10 +54,9 @@ type Props = {
   onOpenArticle: (articleId: string) => void
   onOpenTableOfContents?: () => void
   onToggleMode?: () => void
-  onOpenDetails?: () => void
-  detailsOpen?: boolean
   onError: (error: string) => void
   saveStatusHost?: HTMLElement | null
+  overview?: ReactNode
 }
 
 type SaveState = 'saved' | 'dirty' | 'saving' | 'offline' | 'conflict' | 'local-error'
@@ -151,10 +150,9 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
   onOpenArticle,
   onOpenTableOfContents,
   onToggleMode,
-  onOpenDetails,
-  detailsOpen,
   onError,
   saveStatusHost,
+  overview,
 }, ref) {
   const { t } = useTranslation()
   const [saveState, setSaveState] = useState<SaveState>('saved')
@@ -739,8 +737,13 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
         </div>
       )}
 
-      <EditorContent className="glossaryEditorContent" editor={editor} />
-      {isMobile && onOpenTableOfContents && onToggleMode && onOpenDetails && <>
+      {overview ? (
+        <div className="glossaryDocumentFlow">
+          {overview}
+          <EditorContent className="glossaryEditorContent" editor={editor} />
+        </div>
+      ) : <EditorContent className="glossaryEditorContent" editor={editor} />}
+      {isMobile && onOpenTableOfContents && onToggleMode && <>
       <div className={`glossaryArticleMobileToolbar level-${editable ? mobileToolbarLevel : 'main'}`} aria-label={t('glossary.formattingToolbar')}>
         <div className="glossaryArticleMobileToolbarLevel">
           <div className="glossaryArticleMobileToolbarLeading">
@@ -785,8 +788,6 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
           </div>
           <div className="glossaryArticleMobileToolbarTrailing">
             {saveStatusNode}
-            <span className="glossaryArticleMobileToolbarDivider" />
-            <button type="button" className={`spaceButton ${detailsOpen ? 'active' : ''}`} aria-label={t('glossary.openArticleDetails')} aria-expanded={detailsOpen} onClick={onOpenDetails}><Icon name="sidebar-minimalistic-light" /></button>
           </div>
         </div>
       </div>

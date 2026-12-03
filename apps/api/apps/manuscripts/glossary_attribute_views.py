@@ -25,8 +25,29 @@ from .glossary_attributes import (
 from .models import GlossaryAttributeDefinition
 
 
+_PUBLIC_ERROR_CODES = {
+    "authentication_required",
+    "manuscript_not_found",
+    "glossary_category_not_found",
+    "glossary_attribute_field_limit",
+    "glossary_attribute_duplicate_name",
+    "glossary_attribute_invalid_definition",
+    "glossary_attribute_option_in_use",
+    "glossary_attribute_invalid_name",
+    "glossary_attribute_duplicate_option",
+    "glossary_attribute_option_limit",
+    "glossary_attribute_invalid_value",
+}
+
+
+def _safe_error_code(code):
+    if isinstance(code, str) and code in _PUBLIC_ERROR_CODES:
+        return code
+    return "invalid_request"
+
+
 def _error(code, status=400):
-    return JsonResponse({"error": code}, status=status)
+    return JsonResponse({"error": _safe_error_code(code)}, status=status)
 
 
 def _scope(request, manuscript_id):

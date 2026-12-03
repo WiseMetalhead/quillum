@@ -24,35 +24,23 @@ from .glossary_attributes import (
 )
 from .models import GlossaryAttributeDefinition
 
-_PUBLIC_ERROR_CODES = {
-    "authentication_required",
-    "glossary_article_not_found",
-    "glossary_attribute_delete_confirmation",
-    "glossary_attribute_duplicate_name",
-    "glossary_attribute_duplicate_option",
-    "glossary_attribute_field_limit",
-    "glossary_attribute_invalid_definition",
-    "glossary_attribute_invalid_name",
-    "glossary_attribute_invalid_target",
-    "glossary_attribute_invalid_value",
-    "glossary_attribute_not_found",
-    "glossary_attribute_option_in_use",
-    "glossary_attribute_option_limit",
-    "glossary_attribute_option_not_found",
-    "glossary_attribute_system_immutable",
-    "glossary_category_not_found",
-    "manuscript_not_found",
-}
-
-
-def _safe_error_code(code):
-    if isinstance(code, str) and code in _PUBLIC_ERROR_CODES:
-        return code
-    return "invalid_request"
-
 
 def _error(code, status=400):
-    return JsonResponse({"error": _safe_error_code(code)}, status=status)
+    return JsonResponse({"error": code}, status=status)
+
+
+def _validation_error(error: InvalidGlossaryAttribute):
+    match error.args:
+        case ("glossary_attribute_invalid_name",):
+            return _error("glossary_attribute_invalid_name")
+        case ("glossary_attribute_duplicate_name",):
+            return _error("glossary_attribute_duplicate_name")
+        case ("glossary_attribute_invalid_target",):
+            return _error("glossary_attribute_invalid_target")
+        case ("glossary_attribute_invalid_value",):
+            return _error("glossary_attribute_invalid_value")
+        case _:
+            return _error("invalid_request")
 
 
 def _scope(request, manuscript_id):
@@ -99,7 +87,7 @@ def glossary_category_attributes(request, manuscript_id, category_id):
         try:
             name, normalized = custom_name(category, payload["name"])
         except InvalidGlossaryAttribute as exc:
-            return _error(str(exc))
+            return _validation_error(exc)
         definitions = category.attribute_definitions
         if definitions.count() >= MAX_FIELDS:
             return _error("glossary_attribute_field_limit")
@@ -149,7 +137,7 @@ def glossary_category_attribute(request, manuscript_id, category_id, field_id):
             try:
                 name, normalized = custom_name(category, payload["name"])
             except InvalidGlossaryAttribute as exc:
-                return _error(str(exc))
+                return _validation_error(exc)
             siblings = category.attribute_definitions.exclude(id=field.id)
             if siblings.filter(normalized_name=normalized).exists():
                 return _error("glossary_attribute_duplicate_name", 409)
@@ -193,7 +181,7 @@ def _change_option(request, manuscript_id, category_id, field_id, option_id=None
         try:
             name, normalized = clean_name(payload["name"], 120)
         except InvalidGlossaryAttribute as exc:
-            return _error(str(exc))
+            return _validation_error(exc)
         matching = options.filter(normalized_name=normalized)
         if (matching.exclude(id=option.id) if option else matching).exists():
             return _error("glossary_attribute_duplicate_option", 409)
@@ -292,4 +280,4 @@ def glossary_article_attributes(request, manuscript_id, article_id):
                 _audit(request, f"glossary-article:{article_id}", "values_updated", submitted)
             return JsonResponse(article_attributes_payload(locked_article))
     except InvalidGlossaryAttribute as exc:
-        return _error(str(exc))
+        return _validation_error(exc)

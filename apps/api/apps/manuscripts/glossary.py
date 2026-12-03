@@ -1220,8 +1220,9 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
         if "categoryId" in payload:
             try:
                 category_id = _uuid(payload["categoryId"], "glossary_category_id_invalid")
-            except ValueError as exc:
-                return JsonResponse({"error": str(exc)}, status=400)
+            except ValueError:
+                logging.exception("Invalid glossary category id during article update.")
+                return JsonResponse({"error": "glossary_category_id_invalid"}, status=400)
             category = _category_queryset(glossary).filter(public_id=category_id).first()
             if category is None:
                 return JsonResponse({"error": "glossary_category_not_found"}, status=404)

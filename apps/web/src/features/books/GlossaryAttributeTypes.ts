@@ -1,4 +1,5 @@
 import { ApiError, apiRequest } from '../../api/client'
+import type { SystemGlossaryCategory } from './GlossaryTypes'
 
 export const glossaryAttributeKinds = [
   'text', 'number', 'date', 'boolean', 'choice', 'multipleChoice', 'article', 'articleList',
@@ -11,11 +12,18 @@ export type GlossaryAttributeOption = { id: string; name: string }
 
 export type GlossaryAttributeDefinition = {
   id: string
-  systemKey: 'age' | 'race' | 'gender' | 'status' | 'occupation' | null
+  systemKey:
+    | 'age' | 'race' | 'gender' | 'status' | 'occupation'
+    | 'placeType' | 'world' | 'parentPlace'
+    | 'raceType' | 'placeOfOrigin' | 'range'
+    | 'organizationType' | 'organizationStatus' | 'leader' | 'headquarters'
+    | 'floraType' | 'growingLocations' | 'faunaType' | 'distribution'
+    | 'itemType' | 'owner' | null
   name: string
   kind: GlossaryAttributeKind
   hidden: boolean
   options: GlossaryAttributeOption[]
+  targetCategoryKeys?: SystemGlossaryCategory[]
 }
 
 export type GlossaryAttributeValue =

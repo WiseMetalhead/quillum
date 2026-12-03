@@ -113,6 +113,106 @@ def test_character_fields_are_optional_shared_and_hide_preserves_values(client, 
     assert "Private role" not in str(event.payload)
 
 
+@pytest.mark.parametrize(
+    ("category", "expected"),
+    [
+        ("places", [
+            ("placeType", "text"), ("world", "textOrArticle"), ("parentPlace", "textOrArticle"),
+        ]),
+        ("races", [
+            ("raceType", "text"), ("placeOfOrigin", "article"), ("range", "articleList"),
+        ]),
+        ("organizations", [
+            ("organizationType", "text"), ("organizationStatus", "text"),
+            ("leader", "article"), ("headquarters", "article"),
+        ]),
+        ("flora", [("floraType", "text"), ("growingLocations", "articleList")]),
+        ("fauna", [("faunaType", "text"), ("distribution", "articleList")]),
+        ("items", [("itemType", "text"), ("owner", "article")]),
+    ],
+)
+def test_system_categories_offer_optional_presets(client, glossary, category, expected):
+    _owner, manuscript, groups = glossary
+    article = create_article(client, manuscript, groups[category], "Entry").json()["article"]
+    fields = client.get(f"{article_path(manuscript, article['id'])}attributes/").json()["fields"]
+    assert [(field["systemKey"], field["kind"]) for field in fields] == expected
+    assert all(not field["hidden"] and field["value"] is None for field in fields)
+
+
+def test_place_presets_allow_text_and_world_links_to_custom_categories(client, glossary):
+    _owner, manuscript, groups = glossary
+    region = create_article(client, manuscript, groups["places"], "Region").json()["article"]
+    town = create_article(client, manuscript, groups["places"], "Town").json()["article"]
+    custom_category = create_custom_category(client, manuscript)
+    world = create_article(client, manuscript, custom_category, "Atlas").json()["article"]
+    url = article_path(manuscript, town["id"])
+    fields = {
+        field["systemKey"]: field for field in client.get(f"{url}attributes/").json()["fields"]
+    }
+    parent_field = fields["parentPlace"]
+    world_field = fields["world"]
+    assert parent_field["targetCategoryKeys"] == ["places"]
+    assert "targetCategoryKeys" not in world_field
+
+    text = save_values(client, url, {
+        parent_field["id"]: {"text": "The Valley"},
+        world_field["id"]: {"text": "A world without an article"},
+    })
+    assert text.status_code == 200
+    wrong_parent = save_values(
+        client, url, {parent_field["id"]: {"articleId": world["id"]}}, revision=1,
+    )
+    assert wrong_parent.json()["error"] == "glossary_attribute_invalid_target"
+    linked = save_values(client, url, {
+        parent_field["id"]: {"articleId": region["id"]},
+        world_field["id"]: {"articleId": world["id"]},
+    }, revision=1)
+    assert linked.status_code == 200
+    values = {field["systemKey"]: field["value"] for field in linked.json()["fields"]}
+    assert values["parentPlace"] == {"article": {"id": region["id"], "title": "Region"}}
+    assert values["world"] == {"article": {"id": world["id"], "title": "Atlas"}}
+
+    parent_url = article_path(manuscript, region["id"])
+    base = definitions_path(manuscript, groups["places"])
+    hidden = client.patch(
+        f"{base}{parent_field['id']}/", {"hidden": True}, content_type="application/json",
+    )
+    assert hidden.status_code == 200
+    blocked = client.patch(
+        parent_url, {"categoryId": custom_category}, content_type="application/json",
+    )
+    assert blocked.status_code == 409
+    assert blocked.json()["error"] == "glossary_attribute_category_referenced"
+    assert blocked.json()["references"] == [{"id": town["id"], "title": "Town"}]
+    moved = client.patch(
+        article_path(manuscript, world["id"]),
+        {"categoryId": groups["places"]},
+        content_type="application/json",
+    )
+    assert moved.status_code == 200
+
+
+def test_owner_accepts_characters_and_organizations(client, glossary):
+    _owner, manuscript, groups = glossary
+    item = create_article(client, manuscript, groups["items"], "Key").json()["article"]
+    holder = create_article(client, manuscript, groups["organizations"], "Guild").json()["article"]
+    person = create_article(client, manuscript, groups["characters"], "Keeper").json()["article"]
+    url = article_path(manuscript, item["id"])
+    field = next(
+        field for field in client.get(f"{url}attributes/").json()["fields"]
+        if field["systemKey"] == "owner"
+    )
+    assert field["targetCategoryKeys"] == ["characters", "organizations"]
+    assert save_values(client, url, {field["id"]: person["id"]}).status_code == 200
+    assert save_values(client, url, {field["id"]: holder["id"]}, revision=1).status_code == 200
+    moved = client.patch(
+        article_path(manuscript, holder["id"]),
+        {"categoryId": groups["characters"]},
+        content_type="application/json",
+    )
+    assert moved.status_code == 200
+
+
 def test_typed_values_validate_as_a_batch_and_choices_keep_stable_ids(client, glossary):
     _owner, manuscript, _groups = glossary
     category = create_custom_category(client, manuscript)

@@ -22,7 +22,7 @@ import {
   type GlossaryAttributeValue,
   type GlossaryAttributes,
 } from './GlossaryAttributeTypes'
-import type { GlossaryArticleSummary } from './GlossaryTypes'
+import type { GlossaryArticleSummary, GlossaryCategory } from './GlossaryTypes'
 import { setGlossaryOverviewCollapsed, useGlossaryOverviewCollapsed } from './useGlossaryOverviewCollapsed'
 import './GlossaryAttributes.css'
 
@@ -31,7 +31,7 @@ type Props = {
   manuscriptId: string
   categoryId: string
   categoryName?: string
-  raceCategoryId?: string | null
+  categories?: GlossaryCategory[]
   articleOptions?: GlossaryArticleSummary[]
   editing?: boolean
   inspector?: boolean
@@ -120,7 +120,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   manuscriptId,
   categoryId,
   categoryName = '',
-  raceCategoryId = null,
+  categories = [],
   articleOptions = [],
   editing = false,
   inspector = false,
@@ -290,16 +290,22 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   const fieldInput = (field: GlossaryAttributeField) => draft[field.id] === undefined
     ? attributeInput(field.value) : draft[field.id]
   const selectedArticleOptions = articleOptions.filter((article) => article.id !== articleId)
+  const categoryKeys = new Map(categories.map((category) => [category.id, category.systemKey]))
   const renderEditor = (
     field: GlossaryAttributeField,
     input = fieldInput(field),
     onChange = (value: GlossaryAttributeInput) => change(field, value),
-  ) => (
-    <GlossaryAttributeEditor field={field} label={label(field)}
+  ) => {
+    const allowedCategories = field.targetCategoryKeys
+    const options = allowedCategories ? selectedArticleOptions.filter((article) => {
+      const key = categoryKeys.get(article.categoryId)
+      return key && allowedCategories.includes(key)
+    }) : selectedArticleOptions
+
+    return <GlossaryAttributeEditor field={field} label={label(field)}
       input={input} disabled={!online || busy} onChange={onChange}
-      onAddOption={(name) => addOption(field, name, input, onChange)}
-      articleOptions={selectedArticleOptions} raceCategoryId={raceCategoryId} />
-  )
+      onAddOption={(name) => addOption(field, name, input, onChange)} articleOptions={options} />
+  }
 
   const presetFields = fields?.filter((field) => field.systemKey) ?? []
   const customFields = fields?.filter((field) => !field.systemKey) ?? []

@@ -29,7 +29,11 @@ from config.media_responses import private_media_response
 
 from .assets import InvalidAsset
 from .download_names import content_disposition
-from .glossary_attributes import article_reference_sources, seed_character_attributes
+from .glossary_attributes import (
+    article_reference_sources,
+    incompatible_reference_fields,
+    seed_standard_attributes,
+)
 from .glossary_exports import GlossaryExportError, build_glossary_export
 from .glossary_import import InvalidGlossaryImport, imported_glossary_content
 from .glossary_schema import (
@@ -282,6 +286,9 @@ def _seed_system_categories(glossary: Glossary) -> None:
         .exclude(system_key="")
         .values_list("system_key", flat=True)
     )
+    missing = {key for key, _ in SYSTEM_CATEGORIES} - existing
+    if not missing:
+        return
     GlossaryCategory.objects.bulk_create(
         [
             GlossaryCategory(
@@ -293,13 +300,12 @@ def _seed_system_categories(glossary: Glossary) -> None:
                 position=(index + 1) * 1024,
             )
             for index, (key, icon) in enumerate(SYSTEM_CATEGORIES)
-            if key not in existing
+            if key in missing
         ],
         ignore_conflicts=True,
     )
 
-    if "characters" not in existing:
-        seed_character_attributes(glossary.categories.get(system_key="characters"))
+    seed_standard_attributes(glossary.categories.filter(system_key__in=missing))
 
 
 def resolve_glossary(manuscript_id: int, user, *, create: bool = True):
@@ -1233,11 +1239,16 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
             if old_value != new_value
         ]
         if "category" in changed_fields:
-            if article.category.system_key == "races":
-                incoming = article_reference_sources(article, race_only=True)
+            incompatible = incompatible_reference_fields(
+                article.category.system_key, category.system_key
+            )
+            if incompatible:
+                incoming = article_reference_sources(article, system_keys=incompatible)
                 if incoming:
                     return _article_reference_response(
-                        "glossary_attribute_race_referenced", incoming
+                        "glossary_attribute_race_referenced" if incompatible == ["race"]
+                        else "glossary_attribute_category_referenced",
+                        incoming,
                     )
             if article.attribute_values.exists():
                 if payload.get("confirmAttributesRevision") != article.attributes_revision:

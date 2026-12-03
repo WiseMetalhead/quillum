@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import unicodedata
 import uuid
+from collections.abc import Iterable
 from datetime import date
+from typing import NamedTuple
 
 from django.db.models import Prefetch
 
@@ -17,13 +19,61 @@ from .models import (
 Kind = GlossaryAttributeDefinition.Kind
 CHOICE_KINDS = {Kind.CHOICE, Kind.MULTIPLE_CHOICE}
 CUSTOM_KINDS = set(Kind.values) - {Kind.TEXT_OR_ARTICLE}
-CHARACTER_FIELDS = (
-    ("age", Kind.TEXT, "Age", "Возраст"),
-    ("race", Kind.TEXT_OR_ARTICLE, "Race", "Раса"),
-    ("gender", Kind.TEXT, "Gender", "Пол"),
-    ("status", Kind.TEXT, "Status", "Статус"),
-    ("occupation", Kind.TEXT, "Occupation", "Род занятий"),
-)
+
+
+class StandardField(NamedTuple):
+    key: str
+    kind: Kind
+    en: str
+    ru: str
+    target_categories: tuple[str, ...] = ()
+
+
+STANDARD_FIELDS = {
+    "characters": (
+        StandardField("age", Kind.TEXT, "Age", "Возраст"),
+        StandardField("race", Kind.TEXT_OR_ARTICLE, "Race", "Раса", ("races",)),
+        StandardField("gender", Kind.TEXT, "Gender", "Пол"),
+        StandardField("status", Kind.TEXT, "Status", "Статус"),
+        StandardField("occupation", Kind.TEXT, "Occupation", "Род занятий"),
+    ),
+    "places": (
+        StandardField("placeType", Kind.TEXT, "Place type", "Тип места"),
+        StandardField("world", Kind.TEXT_OR_ARTICLE, "World", "Мир"),
+        StandardField("parentPlace", Kind.TEXT_OR_ARTICLE, "Parent place", "Родительское место",
+                      ("places",)),
+    ),
+    "races": (
+        StandardField("raceType", Kind.TEXT, "Race type", "Тип расы"),
+        StandardField("placeOfOrigin", Kind.ARTICLE, "Place of origin", "Место происхождения",
+                      ("places",)),
+        StandardField("range", Kind.ARTICLE_LIST, "Range", "Ареал", ("places",)),
+    ),
+    "organizations": (
+        StandardField("organizationType", Kind.TEXT, "Organization type", "Тип организации"),
+        StandardField("organizationStatus", Kind.TEXT, "Status", "Статус"),
+        StandardField("leader", Kind.ARTICLE, "Leader", "Руководитель", ("characters",)),
+        StandardField("headquarters", Kind.ARTICLE, "Headquarters or capital",
+                      "Штаб-квартира или столица", ("places",)),
+    ),
+    "flora": (
+        StandardField("floraType", Kind.TEXT, "Type", "Тип"),
+        StandardField("growingLocations", Kind.ARTICLE_LIST, "Growing locations",
+                      "Места произрастания", ("places",)),
+    ),
+    "fauna": (
+        StandardField("faunaType", Kind.TEXT, "Type", "Тип"),
+        StandardField("distribution", Kind.ARTICLE_LIST, "Distribution", "Распространённость",
+                      ("places",)),
+    ),
+    "items": (
+        StandardField("itemType", Kind.TEXT, "Item type", "Тип предмета"),
+        StandardField("owner", Kind.ARTICLE, "Owner", "Владелец", ("characters", "organizations")),
+    ),
+}
+STANDARD_FIELDS_BY_KEY = {
+    field.key: field for fields in STANDARD_FIELDS.values() for field in fields
+}
 
 MAX_FIELDS = 100
 MAX_OPTIONS = 100
@@ -35,23 +85,23 @@ class InvalidGlossaryAttribute(ValueError):
     pass
 
 
-def seed_character_attributes(category: GlossaryCategory) -> None:
+def seed_standard_attributes(categories: Iterable[GlossaryCategory]) -> None:
     GlossaryAttributeDefinition.objects.bulk_create(
         [
             GlossaryAttributeDefinition(
-                category=category, system_key=key, kind=kind, position=position
+                category=category, system_key=field.key, kind=field.kind, position=position
             )
-            for position, (key, kind, _, _) in enumerate(CHARACTER_FIELDS)
+            for category in categories
+            for position, field in enumerate(STANDARD_FIELDS.get(category.system_key, ()))
         ],
         ignore_conflicts=True,
     )
 
 
 def attribute_name(definition, language):
-    if definition.system_key:
-        for key, _, en, ru in CHARACTER_FIELDS:
-            if key == definition.system_key:
-                return ru if language == "ru" else en
+    field = STANDARD_FIELDS_BY_KEY.get(definition.system_key)
+    if field is not None:
+        return field.ru if language == "ru" else field.en
     return definition.name
 
 
@@ -76,15 +126,16 @@ def clean_name(value, limit):
 
 def custom_name(category, value):
     name, normalized = clean_name(value, 80)
-    if category.system_key == "characters" and any(
-        normalized in {en.casefold(), ru.casefold()} for _, _, en, ru in CHARACTER_FIELDS
+    if any(
+        normalized in {field.en.casefold(), field.ru.casefold()}
+        for field in STANDARD_FIELDS.get(category.system_key, ())
     ):
         raise InvalidGlossaryAttribute("glossary_attribute_duplicate_name")
     return name, normalized
 
 
 def definition_payload(definition):
-    return {
+    payload = {
         "id": str(definition.public_id),
         "systemKey": definition.system_key or None,
         "name": definition.name,
@@ -95,6 +146,15 @@ def definition_payload(definition):
             for option in definition.options.all()
         ],
     }
+    categories = target_categories(definition.system_key)
+    if categories:
+        payload["targetCategoryKeys"] = list(categories)
+    return payload
+
+
+def target_categories(system_key):
+    field = STANDARD_FIELDS_BY_KEY.get(system_key)
+    return field.target_categories if field is not None else ()
 
 
 def attribute_values(queryset):
@@ -145,15 +205,23 @@ def article_attributes_payload(article):
     }
 
 
-def article_reference_sources(article, *, race_only=False):
+def article_reference_sources(article, *, system_keys=None):
     references = article.incoming_attribute_references
-    if race_only:
-        references = references.filter(value__definition__system_key="race")
+    if system_keys is not None:
+        references = references.filter(value__definition__system_key__in=system_keys)
     return list(
         references.order_by("value__article__title", "value__article__public_id")
         .values_list("value__article__public_id", "value__article__title")
         .distinct()
     )
+
+
+def incompatible_reference_fields(from_category, to_category):
+    return [
+        key
+        for key, field in STANDARD_FIELDS_BY_KEY.items()
+        if from_category in field.target_categories and to_category not in field.target_categories
+    ]
 
 
 def parse_uuid(value):
@@ -221,10 +289,11 @@ def validate_value(definition, value, references, article, targets):
     elif kind in (Kind.ARTICLE, Kind.ARTICLE_LIST, Kind.TEXT_OR_ARTICLE):
         if kind == Kind.ARTICLE_LIST and not references:
             return None, []
+        categories = target_categories(definition.system_key)
         if references and all(
             item in targets
             and targets[item].id != article.id
-            and (kind != Kind.TEXT_OR_ARTICLE or targets[item].category.system_key == "races")
+            and (not categories or targets[item].category.system_key in categories)
             for item in references
         ):
             return None, [targets[item] for item in references]

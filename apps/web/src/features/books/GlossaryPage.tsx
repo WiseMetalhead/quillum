@@ -943,6 +943,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   function showArticleReferences(error: unknown) {
     if (!(error instanceof ApiError) || ![
       'glossary_article_referenced', 'glossary_attribute_race_referenced',
+      'glossary_attribute_category_referenced',
     ].includes(error.code)) return false
     setArticleReferenceError(t(`errors.${error.code}`))
     setArticleReferences(error.details.references ?? [])
@@ -1137,7 +1138,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
 
   if (activeArticle) {
     const currentCategory = scope.categories.find((category) => category.id === activeArticle.categoryId)
-    const raceCategory = scope.categories.find((category) => category.systemKey === 'races')
     const pinOverview = articleEditing && wideArticle
     const overview = (
       <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
@@ -1153,7 +1153,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
           articleId={activeArticle.id}
           categoryId={activeArticle.categoryId}
           categoryName={currentCategory ? categoryLabel(currentCategory) : undefined}
-          raceCategoryId={raceCategory?.id}
+          categories={scope.categories}
           articleOptions={articleOptions}
           editing={articleEditing}
           coverUrl={activeArticle.coverUrl}

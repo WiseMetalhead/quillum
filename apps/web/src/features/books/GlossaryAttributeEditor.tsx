@@ -13,7 +13,6 @@ type EditorProps = {
   onChange: (input: GlossaryAttributeInput) => void
   onAddOption: (name: string) => Promise<void>
   articleOptions: GlossaryArticleSummary[]
-  raceCategoryId: string | null
 }
 
 function AttributeArticlePicker({ label, input, onChange, articleOptions, disabled, field }: EditorProps) {
@@ -131,21 +130,21 @@ function AttributeOptionsEditor({ field, label, input, disabled, onChange, onAdd
 }
 
 export function GlossaryAttributeEditor(props: EditorProps) {
-  const { field, label, input, disabled, onChange, raceCategoryId, articleOptions } = props
+  const { field, label, input, disabled, onChange } = props
   const { t } = useTranslation()
   const inputId = useId()
   if (field.kind === 'textOrArticle') {
     const linkMode = Boolean(input && typeof input === 'object' && 'articleId' in input)
     return (
       <div className="glossaryAttributePicker">
-        <CustomSelect aria-label={t('glossary.attributes.raceInputType')} disabled={disabled}
+        <CustomSelect aria-label={t('glossary.attributes.valueInputType', { name: label })} disabled={disabled}
           value={linkMode ? 'article' : 'text'}
           onChange={(event) => onChange(event.target.value === 'article' ? { articleId: '' } : { text: '' })}>
           <option value="text">{t('glossary.attributes.kinds.text')}</option>
           <option value="article">{t('glossary.attributes.kinds.article')}</option>
         </CustomSelect>
         {linkMode ? (
-          <AttributeArticlePicker {...props} articleOptions={articleOptions.filter((article) => article.categoryId === raceCategoryId)} />
+          <AttributeArticlePicker {...props} />
         ) : (
           <input aria-label={label} value={input && typeof input === 'object' && 'text' in input ? input.text : ''}
             maxLength={2000} disabled={disabled} onChange={(event) => onChange({ text: event.target.value })} />

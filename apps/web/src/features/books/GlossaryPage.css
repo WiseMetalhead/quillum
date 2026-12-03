@@ -606,8 +606,7 @@
 }
 
 .glossaryArticleMobileHeader,
-.glossaryArticleMobileToolbar,
-.glossaryArticleMobileInfoBackdrop {
+.glossaryArticleMobileToolbar {
   display: none;
 }
 
@@ -650,13 +649,12 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 300px;
+  grid-template-columns: 260px minmax(0, 1fr);
   overflow: hidden;
 }
 
 .glossaryArticleContents,
-.glossaryArticleMain,
-.glossaryLinkedPanel {
+.glossaryArticleMain {
   min-width: 0;
   min-height: 0;
 }
@@ -1541,76 +1539,6 @@
   text-decoration: underline;
   text-decoration-style: dotted;
 }
-
-.glossaryLinkedPanel {
-  overflow: hidden;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 10px;
-  padding: 14px 12px 24px 16px;
-  border-left: 1px solid var(--glossary-border, var(--color-border));
-  background: var(--color-surface);
-}
-
-.glossaryArticleInfoPanel {
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.glossaryArticleInfoPanel > img,
-.glossaryArticleCoverPlaceholder {
-  justify-self: center;
-  width: min(100%, 176px);
-  max-height: 220px;
-  border-radius: 10px;
-  object-fit: contain;
-}
-
-.glossaryArticleInfoPanel > img {
-  height: auto;
-}
-
-.glossaryArticleCoverPlaceholder {
-  aspect-ratio: 3 / 4;
-  display: grid;
-  place-items: center;
-  color: var(--color-action-primary);
-  background: var(--color-action-surface);
-}
-
-.glossaryArticleCoverPlaceholder svg {
-  width: 30px;
-  height: 30px;
-}
-
-.glossaryArticleSynopsisPanel {
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  gap: 7px;
-}
-
-.glossaryArticleSynopsisPanel h2 {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.glossaryArticleSynopsisPanel p {
-  max-height: 132px;
-  margin: 0;
-  overflow-y: auto;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-}
-
 .glossaryIconPicker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
@@ -2300,7 +2228,7 @@ button.glossaryImageRemoveButton {
   }
 
   .glossaryArticleColumns {
-    grid-template-columns: 220px minmax(0, 1fr) 260px;
+    grid-template-columns: 220px minmax(0, 1fr);
   }
 }
 
@@ -2359,12 +2287,6 @@ button.glossaryImageRemoveButton {
 
   .glossaryDocument {
     overflow: visible;
-  }
-
-  .glossaryLinkedPanel {
-    overflow: visible;
-    border-top: 1px solid var(--glossary-border, var(--color-border));
-    border-left: 0;
   }
 
   .glossaryArticleIntro {
@@ -2443,8 +2365,7 @@ button.glossaryImageRemoveButton {
   }
 
   .glossaryArticlePage .glossaryArticleContents,
-  .glossaryArticlePage .glossaryArticleIntro,
-  .glossaryArticlePage .glossaryLinkedPanel {
+  .glossaryArticlePage .glossaryArticleIntro {
     display: none;
   }
 
@@ -2656,62 +2577,6 @@ button.glossaryImageRemoveButton {
   .glossaryMobileContextTray .glossaryCalloutOption { min-width: 38px; padding: 5px 8px; }
   .glossaryMobileContextTray .glossaryCalloutOption span { display: none; }
 
-  .glossaryArticleMobileInfoBackdrop {
-    position: absolute;
-    z-index: 42;
-    inset: 0;
-    display: block;
-    background: rgb(var(--color-shadow-rgb) / 36%);
-    animation: glossaryArticleInfoBackdropIn 180ms ease-out both;
-  }
-
-  .glossaryArticleMobileInfoBackdrop.closing {
-    pointer-events: none;
-    animation: glossaryArticleInfoBackdropOut 180ms ease-in both;
-  }
-
-  .glossaryArticleMobileInfoDrawer {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: min(88vw, 360px);
-    min-height: 0;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    overflow: hidden;
-    border-left: 1px solid var(--color-border);
-    background: var(--color-surface);
-    box-shadow: -12px 0 30px rgb(var(--color-shadow-rgb) / 18%);
-    animation: glossaryArticleInfoDrawerIn 180ms ease-out both;
-  }
-
-  .glossaryArticleMobileInfoDrawer.closing { animation: glossaryArticleInfoDrawerOut 180ms ease-in both; }
-
-  .glossaryArticleMobileInfoContent {
-    min-height: 0;
-    display: block;
-    padding: 14px 12px 18px 16px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .glossaryArticleMobileInfoClose {
-    width: 100%;
-    min-height: 56px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 22px calc(14px + env(safe-area-inset-bottom, 0px));
-    border: 0;
-    border-top: 1px solid var(--color-border-subtle);
-    border-radius: 0;
-    color: var(--color-text-secondary-strong);
-    background: transparent;
-    font-size: 13px;
-    font-weight: 650;
-    cursor: pointer;
-  }
-
-  .glossaryArticleMobileInfoClose svg { width: 19px; height: 19px; }
   .glossaryArticleMobileQuickActions { display: grid; padding: 0 4px 4px; }
   .glossaryArticleMobileQuickActions button {
     min-height: 44px;
@@ -3050,35 +2915,13 @@ button.glossaryImageRemoveButton {
 
 @media (max-width: 520px) and (prefers-reduced-motion: reduce) {
   .glossarySidebar { transition: none; }
-  .glossaryArticleMobileToolbarLevel,
-  .glossaryArticleMobileInfoBackdrop,
-  .glossaryArticleMobileInfoDrawer { animation: none; }
+  .glossaryArticleMobileToolbarLevel { animation: none; }
   .glossaryMobileContextTray { transition: none; }
 }
 
 @keyframes glossaryArticleMobileToolbarIn {
   from { opacity: 0; transform: translateX(14px); }
   to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes glossaryArticleInfoBackdropIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes glossaryArticleInfoBackdropOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes glossaryArticleInfoDrawerIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes glossaryArticleInfoDrawerOut {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
 }
 
 @media (max-width: 520px) {

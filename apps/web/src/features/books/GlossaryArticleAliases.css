@@ -1,0 +1,116 @@
+.glossaryArticleAliases {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.glossaryAliasesOffline {
+  margin: 0;
+  color: var(--color-warning-strong);
+  font-size: 13px;
+}
+
+.glossaryAliasList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glossaryAliasRow {
+  display: flex;
+  max-width: 100%;
+  align-items: stretch;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+}
+
+.glossaryAliasRow > button {
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.glossaryAliasRow > button.glossaryAliasEdit {
+  min-width: 0;
+  padding: 6px 10px;
+  color: var(--color-text-secondary-strong);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.glossaryAliasRow > button.glossaryAliasDelete {
+  display: grid;
+  width: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  padding: 0;
+  color: var(--color-danger);
+}
+
+.glossaryAliasDelete > svg {
+  width: 17px;
+  height: 17px;
+}
+
+.glossaryAliasRow > button.glossaryAliasDelete:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--color-danger-strong);
+  background: var(--color-danger-surface);
+}
+
+.glossaryAliasRow > button:focus-visible {
+  outline: 2px solid var(--color-action-border);
+  outline-offset: -2px;
+}
+
+.glossaryAliasRow > button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.glossaryAliasDialog { width: min(560px, calc(100vw - 32px)); }
+.glossaryAliasDialog .standardDialogClose { display: none; }
+.glossaryAliasDialog > header { padding: 18px 20px 14px; }
+.glossaryAliasDialog header h2 { margin-bottom: 4px; font-size: 18px; }
+.glossaryAliasDialog header p { font-size: 13px; }
+.standardDialogContent > .glossaryAliasForm { display: grid; gap: 14px; padding: 16px 20px 18px; }
+.glossaryAliasForm .dialogField { padding: 0; }
+.standardDialogContent .glossaryAliasForm input { height: 40px; min-height: 40px; box-sizing: border-box; padding: 8px 10px; border-radius: 7px; }
+.glossaryAliasForm input:focus { border-color: var(--color-action-border); outline: 2px solid var(--color-action-border); outline-offset: 1px; }
+.glossaryAliasForm .standardDialogFooter { margin: 0 -20px -18px; padding: 12px 20px 16px; }
+
+@media (max-width: 520px) {
+  .glossaryArticleAliases {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .glossaryAliasList {
+    justify-content: center;
+  }
+
+  .glossaryAliasRow > button {
+    min-height: 44px;
+  }
+
+  .glossaryAliasMobileForm { display: grid; gap: 16px; padding: 16px 16px 0; }
+  .glossaryAliasMobileForm .dialogField { display: grid; gap: 7px; }
+  .glossaryAliasMobileForm .dialogField > span { color: var(--color-text-secondary-strong); font-size: 13px; font-weight: 700; }
+  .glossaryAliasMobileForm input { width: 100%; height: 42px; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--color-border-strong); border-radius: 8px; color: var(--color-text-primary); background: var(--color-surface); font: inherit; }
+  .glossaryAliasMobileForm .standardDialogFooter { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 -16px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-border); }
+  .glossaryAliasMobileForm .dialogCancel,
+  .glossaryAliasMobileForm .dialogSubmit { width: 100%; min-width: 0; min-height: 42px; padding: 9px 12px; border-radius: 8px; font: inherit; font-weight: 700; }
+  .glossaryAliasMobileForm .dialogCancel { border: 1px solid var(--color-border-strong); color: var(--color-text-secondary-strong); background: var(--color-surface); }
+  .glossaryAliasMobileForm .dialogSubmit { border: 1px solid var(--color-action-primary); color: var(--color-text-on-accent); background: var(--color-action-primary); }
+  .glossaryAliasMobileForm .dialogCancel:disabled,
+  .glossaryAliasMobileForm .dialogSubmit:disabled { opacity: .6; cursor: wait; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glossaryAliasDialog { transition: none !important; }
+}

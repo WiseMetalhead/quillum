@@ -20,7 +20,7 @@ import {
   type GlossaryArticleExportFormat,
 } from './GlossaryArticleExportDialog'
 import { GlossaryArticleImportStep } from './GlossaryArticleImportStep'
-import { GlossaryArticleSidebar } from './GlossaryArticleSidebar'
+import { GlossaryArticleDetails, type GlossaryArticleTab } from './GlossaryArticleDetails'
 import { GlossaryAttributeDialog, GlossaryAttributeManager } from './GlossaryAttributeManager'
 import { GlossaryCategoryDialogFrame } from './GlossaryCategoryDialogFrame'
 import type { GlossaryAttributeLink } from './GlossaryAttributeTypes'
@@ -332,6 +332,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   const [articleOptions, setArticleOptions] = useState<GlossaryArticleSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [activeArticle, setActiveArticle] = useState<GlossaryArticle | null>(null)
+  const [articleTab, setArticleTab] = useState<GlossaryArticleTab>('overview')
   const [articleEditing, setArticleEditing] = useState(false)
   const wideArticle = useGlossaryWideArticle()
   const [articleLoading, setArticleLoading] = useState(false)
@@ -382,8 +383,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   const [attributeTransitionBusy, setAttributeTransitionBusy] = useState(false)
   const [articleMenuOpen, setArticleMenuOpen] = useState(false)
   const [mobileArticleTocOpen, setMobileArticleTocOpen] = useState(false)
-  const [mobileArticleInfoOpen, setMobileArticleInfoOpen] = useState(false)
-  const [mobileArticleInfoClosing, setMobileArticleInfoClosing] = useState(false)
   const [saveStatusHost, setSaveStatusHost] = useState<HTMLSpanElement | null>(null)
   const articleDocumentRef = useRef<GlossaryArticleDocumentHandle>(null)
   const overviewRef = useRef<GlossaryOverviewHandle>(null)
@@ -397,10 +396,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   const mainScrollRef = useRef<HTMLElement>(null)
   const mobileBottomBarRef = useRef<HTMLElement>(null)
   const mobileSearchInputRef = useRef<HTMLInputElement>(null)
-  const mobileArticleInfoTimerRef = useRef<number | null>(null)
-  const mobileArticleInfoDrawerRef = useRef<HTMLElement>(null)
-  const mobileArticleInfoCloseRef = useRef<HTMLButtonElement>(null)
-  const mobileArticleInfoReturnFocusRef = useRef<HTMLElement | null>(null)
   const routeArticleRef = useRef<string | null>(null)
   const viewStateRef = useRef({ view, search: '', sort, initial, page: 1, scrollY: 0 })
 
@@ -424,17 +419,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       ? t(`glossary.systemCategories.${category.systemKey}.description`)
       : category.description
   ), [t])
-
-  const closeMobileArticleInfo = useCallback(() => {
-    if (!mobileArticleInfoOpen || mobileArticleInfoClosing) return
-    setMobileArticleInfoClosing(true)
-    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180
-    mobileArticleInfoTimerRef.current = window.setTimeout(() => {
-      mobileArticleInfoTimerRef.current = null
-      setMobileArticleInfoOpen(false)
-      setMobileArticleInfoClosing(false)
-    }, delay)
-  }, [mobileArticleInfoClosing, mobileArticleInfoOpen])
 
   const selectedCategory = view.startsWith('category:')
     ? categoryById.get(view.slice('category:'.length)) ?? null
@@ -589,48 +573,15 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   }, [articleMenuOpen])
 
   useEffect(() => {
-    if (!mobileSidebarOpen && !mobilePanel && !mobileArticleInfoOpen) return
+    if (!mobileSidebarOpen && !mobilePanel) return
     function closeMobileControlsOnEscape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       setMobileSidebarOpen(false)
       setMobilePanel(null)
-      closeMobileArticleInfo()
     }
     document.addEventListener('keydown', closeMobileControlsOnEscape)
     return () => document.removeEventListener('keydown', closeMobileControlsOnEscape)
-  }, [closeMobileArticleInfo, mobileArticleInfoOpen, mobilePanel, mobileSidebarOpen])
-
-  useEffect(() => () => {
-    if (mobileArticleInfoTimerRef.current !== null) window.clearTimeout(mobileArticleInfoTimerRef.current)
-  }, [])
-
-  useEffect(() => {
-    if (!mobileArticleInfoOpen) return
-    const focusFrame = window.requestAnimationFrame(() => mobileArticleInfoCloseRef.current?.focus({ preventScroll: true }))
-    function trapArticleInfoFocus(event: KeyboardEvent) {
-      if (event.key !== 'Tab' || !mobileArticleInfoDrawerRef.current) return
-      const focusable = Array.from(mobileArticleInfoDrawerRef.current.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])',
-      ))
-      if (!focusable.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', trapArticleInfoFocus)
-    return () => {
-      window.cancelAnimationFrame(focusFrame)
-      document.removeEventListener('keydown', trapArticleInfoFocus)
-      mobileArticleInfoReturnFocusRef.current?.focus({ preventScroll: true })
-      mobileArticleInfoReturnFocusRef.current = null
-    }
-  }, [mobileArticleInfoOpen])
+  }, [mobilePanel, mobileSidebarOpen])
 
   useEffect(() => {
     if (!mobilePanel) return
@@ -686,14 +637,13 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     if (!articleId || await articleDocumentRef.current?.flush() === false) return
     setArticleMenuOpen(false)
     setMobileArticleTocOpen(false)
-    setMobileArticleInfoOpen(false)
-    setMobileArticleInfoClosing(false)
     setArticleLoading(true)
     try {
       const payload = await apiRequest<{ article: GlossaryArticle }>(
         `/api/manuscripts/${manuscript.id}/glossary/articles/${articleId}/`,
       )
       setActiveArticle(payload.article)
+      setArticleTab('overview')
       setArticleEditing(false)
     } catch (error) {
       onError(error instanceof Error ? error.message : t('glossary.openFailed'))
@@ -734,7 +684,8 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   }, [articlePage.total, contextualSearchResults, publishContextualSearchResults])
 
   function articleChanged(article: GlossaryArticle) {
-    setActiveArticle(article)
+    // Article autosaves and alias edits use separate requests.
+    setActiveArticle((current) => current?.id === article.id ? { ...article, aliases: current.aliases } : current)
     setArticlePage((current) => ({
       ...current,
       items: current.items.map((item) => item.id === article.id ? article : item),
@@ -745,11 +696,13 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   }
 
   function applyArticleMetadataUpdate(article: GlossaryArticle) {
-    setActiveArticle((current) => (
-      current?.id === article.id && articleEditing
-        ? { ...article, title: current.title, synopsis: current.synopsis, content: current.content }
-        : article
-    ))
+    setActiveArticle((current) => {
+      if (current?.id !== article.id) return current
+      const updated = { ...article, aliases: current.aliases }
+      return articleEditing
+        ? { ...updated, title: current.title, synopsis: current.synopsis, content: current.content }
+        : updated
+    })
   }
 
   function closeArticle() {
@@ -762,8 +715,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   function finishCloseArticle() {
     setArticleMenuOpen(false)
     setMobileArticleTocOpen(false)
-    setMobileArticleInfoOpen(false)
-    setMobileArticleInfoClosing(false)
     setActiveArticle(null)
     setArticleEditing(false)
     const previous = viewStateRef.current
@@ -785,16 +736,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       const saved = await articleDocumentRef.current?.flush()
       if (saved !== false) setArticleEditing(false)
     })
-  }
-
-  function toggleMobileArticleInfo() {
-    if (mobileArticleInfoOpen) {
-      closeMobileArticleInfo()
-      return
-    }
-    setMobileArticleInfoClosing(false)
-    mobileArticleInfoReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    setMobileArticleInfoOpen(true)
   }
 
   function startArticleCreation() {
@@ -1199,18 +1140,27 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     const raceCategory = scope.categories.find((category) => category.systemKey === 'races')
     const pinOverview = articleEditing && wideArticle
     const overview = (
-      <GlossaryOverview
-        ref={overviewRef}
-        key={`${activeArticle.id}:${activeArticle.categoryId}`}
-        manuscriptId={manuscript.id}
-        articleId={activeArticle.id}
-        categoryId={activeArticle.categoryId}
-        categoryName={currentCategory ? categoryLabel(currentCategory) : undefined}
-        raceCategoryId={raceCategory?.id}
-        articleOptions={articleOptions}
-        editing={articleEditing}
-        onOpenArticle={openArticle}
-      />
+      <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
+        tab={articleTab} onTabChange={setArticleTab}
+        onAliasesChange={(aliases) => setActiveArticle((current) => (
+          current?.id === activeArticle.id ? { ...current, aliases } : current
+        ))}
+        onError={onError}>
+        <GlossaryOverview
+          ref={overviewRef}
+          key={activeArticle.categoryId}
+          manuscriptId={manuscript.id}
+          articleId={activeArticle.id}
+          categoryId={activeArticle.categoryId}
+          categoryName={currentCategory ? categoryLabel(currentCategory) : undefined}
+          raceCategoryId={raceCategory?.id}
+          articleOptions={articleOptions}
+          editing={articleEditing}
+          coverUrl={activeArticle.coverUrl}
+          synopsis={activeArticle.synopsis}
+          onOpenArticle={openArticle}
+        />
+      </GlossaryArticleDetails>
     )
     const headings = (activeArticle.content.content ?? [])
       .filter((node) => node.type === 'heading')
@@ -1306,43 +1256,12 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
               onOpenArticle={(id) => void openArticle(id)}
               onOpenTableOfContents={() => setMobileArticleTocOpen(true)}
               onToggleMode={() => void toggleArticleMode()}
-              onOpenDetails={toggleMobileArticleInfo}
-              detailsOpen={mobileArticleInfoOpen}
               onError={onError}
               saveStatusHost={saveStatusHost}
               overview={pinOverview ? undefined : overview}
             />
           </main>
-          <aside className="glossaryLinkedPanel">
-            <GlossaryArticleSidebar
-              key={`desktop:${activeArticle.id}`}
-              article={activeArticle}
-              manuscriptId={manuscript.id}
-              categories={scope.categories}
-              categoryLabel={categoryLabel}
-              onArticleChange={articleChanged}
-              onOpenArticle={(articleId) => void openArticle(articleId)}
-              onError={onError}
-            />
-          </aside>
         </div>
-        {mobileArticleInfoOpen && <div className={`glossaryArticleMobileInfoBackdrop ${mobileArticleInfoClosing ? 'closing' : ''}`} role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) closeMobileArticleInfo() }}>
-          <aside className={`glossaryArticleMobileInfoDrawer ${mobileArticleInfoClosing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label={t('glossary.articleDetails')} ref={mobileArticleInfoDrawerRef}>
-            <div className="glossaryArticleMobileInfoContent">
-              <GlossaryArticleSidebar
-                key={`mobile:${activeArticle.id}`}
-                article={activeArticle}
-                manuscriptId={manuscript.id}
-                categories={scope.categories}
-                categoryLabel={categoryLabel}
-                onArticleChange={articleChanged}
-                onOpenArticle={(articleId) => void openArticle(articleId)}
-                onError={onError}
-              />
-            </div>
-            <button type="button" className="glossaryArticleMobileInfoClose spaceButton" aria-label={t('glossary.closeArticleDetails')} ref={mobileArticleInfoCloseRef} onClick={closeMobileArticleInfo}><Icon name="arrow-right-1" /> <span>{t('glossary.collapseSidebar')}</span></button>
-          </aside>
-        </div>}
         <MobileLibraryActionSheet
           open={mobileArticleTocOpen}
           title={t('glossary.tableOfContents')}
@@ -1644,6 +1563,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
               createdArticleRef.current = null
               if (createdArticle) {
                 setActiveArticle(createdArticle)
+                setArticleTab('overview')
                 setArticleEditing(true)
               }
             }}

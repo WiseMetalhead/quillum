@@ -1,7 +1,8 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from 'react'
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, apiRequest } from '../../api/client'
+import { API_BASE, ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
+import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryAttributeEditor } from './GlossaryAttributeEditor'
 import { useGlossaryAttributeMobile, useGlossaryAttributeOnline } from './useGlossaryAttributeEnvironment'
@@ -22,41 +23,8 @@ import {
   type GlossaryAttributes,
 } from './GlossaryAttributeTypes'
 import type { GlossaryArticleSummary } from './GlossaryTypes'
+import { setGlossaryOverviewCollapsed, useGlossaryOverviewCollapsed } from './useGlossaryOverviewCollapsed'
 import './GlossaryAttributes.css'
-
-const collapsedKey = 'quillum.glossary-overview-collapsed'
-const collapsedEvent = 'quillum:glossary-overview-collapsed'
-let inMemoryCollapsed = false
-
-function getCollapsed() {
-  try {
-    return window.localStorage.getItem(collapsedKey) === 'true'
-  } catch {
-    return inMemoryCollapsed
-  }
-}
-
-function subscribeCollapsed(notify: () => void) {
-  function fromStorage(event: StorageEvent) {
-    if (event.key === collapsedKey || event.key === null) notify()
-  }
-  window.addEventListener('storage', fromStorage)
-  window.addEventListener(collapsedEvent, notify)
-  return () => {
-    window.removeEventListener('storage', fromStorage)
-    window.removeEventListener(collapsedEvent, notify)
-  }
-}
-
-function toggleCollapsed() {
-  inMemoryCollapsed = !getCollapsed()
-  try {
-    window.localStorage.setItem(collapsedKey, String(inMemoryCollapsed))
-  } catch {
-    // The preference remains available for the current page session.
-  }
-  window.dispatchEvent(new Event(collapsedEvent))
-}
 
 type Props = {
   articleId: string
@@ -67,6 +35,8 @@ type Props = {
   articleOptions?: GlossaryArticleSummary[]
   editing?: boolean
   inspector?: boolean
+  coverUrl?: string
+  synopsis?: string
   onOpenArticle: (id: string) => void
 }
 
@@ -154,11 +124,13 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   articleOptions = [],
   editing = false,
   inspector = false,
+  coverUrl = '',
+  synopsis = '',
   onOpenArticle,
 }, ref) {
   const { t } = useTranslation()
   const bodyId = useId()
-  const collapsed = useSyncExternalStore(subscribeCollapsed, getCollapsed)
+  const collapsed = useGlossaryOverviewCollapsed()
   const online = useGlossaryAttributeOnline()
   const mobile = useGlossaryAttributeMobile()
   const [data, setData] = useState<GlossaryAttributes | null>(null)
@@ -374,13 +346,24 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
       })} />
   )
 
-  return (
-    <section className={`glossaryOverview${inspector ? ' compact' : ''}`}>
-      <header className="glossaryOverviewHeader">
-        <div className="glossaryOverviewHeadings">
-          <h2>{t('glossary.attributes.overview')}</h2>
+  const hasFields = Boolean(displayed?.length)
+  const fieldList = hasFields && (
+    <dl className="glossaryOverviewFields">
+      {displayed?.map((field) => (
+        <div className="glossaryOverviewField" key={field.id}>
+          <dt>{label(field)}</dt>
+          <dd><AttributeReadValue field={field} onOpenArticle={onOpenArticle} /></dd>
         </div>
-        <button type="button" className="spaceButton glossaryOverviewToggle" onClick={toggleCollapsed}
+      ))}
+    </dl>
+  )
+
+  if (inspector) return (
+    <section className="glossaryOverview compact">
+      <header className="glossaryOverviewHeader">
+        <h2 className="glossaryOverviewHeading">{t('glossary.attributes.overview')}</h2>
+        <button type="button" className="spaceButton glossaryOverviewToggle"
+          onClick={() => setGlossaryOverviewCollapsed(!collapsed)}
           aria-label={t(collapsed ? 'glossary.attributes.expandOverview' : 'glossary.attributes.collapseOverview')}
           aria-expanded={!collapsed} aria-controls={bodyId}>
           <Icon name={collapsed ? 'arrow-down-2' : 'arrow-up-2'} />
@@ -388,41 +371,56 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
       </header>
       <div id={bodyId} className={`glossaryOverviewDisclosure${collapsed ? ' collapsed' : ''}`} inert={collapsed}>
         <div className="glossaryOverviewClip">
-          <div className="glossaryOverviewContent">
-            {!fields && (loadError || !online ? (
-              <div className="glossaryAttributeNotice">
-                <p role="status">{!online ? t('glossary.attributes.offline') : loadError}</p>
-                {online && <button className="spaceButton glossaryAttributeAction" type="button" onClick={() => {
-                  setLoadError('')
-                  setAttempt((value) => value + 1)
-                }}>{t('glossary.attributes.retry')}</button>}
-              </div>
-            ) : <TadpoleLoadingState label={t('glossary.attributes.loading')} />)}
-            {Boolean(displayed?.length) && (
-              <dl className="glossaryOverviewFields">
-                {displayed?.map((field) => (
-                  <div className="glossaryOverviewField" key={field.id}>
-                    <dt>{label(field)}</dt>
-                    <dd><AttributeReadValue field={field} onOpenArticle={onOpenArticle} /></dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {fields && displayed?.length === 0 && (
-              <p className="glossaryAttributeEmpty">{t('glossary.attributes.empty')}</p>
-            )}
-            {editing && fields && (
-              <div className="glossaryOverviewActions">
-                <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction" ref={editTriggerRef}
-                  onClick={() => setEditorOpen(true)} disabled={!online || busy} aria-haspopup="dialog">
-                  <Icon name="edit-light" />
-                  {t('glossary.attributes.editAttributes')}
-                </button>
-              </div>
-            )}
-          </div>
+          <div className="glossaryOverviewContent">{fieldList}</div>
         </div>
       </div>
+    </section>
+  )
+
+  const hasSynopsis = Boolean(synopsis.trim())
+  const showAttributes = !fields || hasFields || editing
+  const showSummary = Boolean(coverUrl || showAttributes)
+
+  return (
+    <>
+      {showSummary && (
+        <div className={`glossaryOverviewSummary${coverUrl && showAttributes ? ' withCoverAndAttributes' : ''}`}>
+          {coverUrl && <PrivateImage className="glossaryOverviewCover" src={`${API_BASE}${coverUrl}`} alt="" decoding="async" />}
+          {showAttributes && (
+            <div className="glossaryOverviewAttributes">
+              {!fields && (loadError || !online ? (
+                <div className="glossaryAttributeNotice">
+                  <p role="status">{!online ? t('glossary.attributes.offline') : loadError}</p>
+                  {online && <button className="spaceButton glossaryAttributeAction" type="button" onClick={() => {
+                    setLoadError('')
+                    setAttempt((value) => value + 1)
+                  }}>{t('glossary.attributes.retry')}</button>}
+                </div>
+              ) : <TadpoleLoadingState label={t('glossary.attributes.loading')} />)}
+              {fieldList}
+              {editing && (
+                <div className="glossaryOverviewActions">
+                  <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
+                    ref={editTriggerRef} onClick={() => setEditorOpen(true)} disabled={!fields || !online || busy}
+                    aria-haspopup="dialog">
+                    <Icon name="edit-light" />
+                    {t('glossary.attributes.editAttributes')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {hasSynopsis && (
+        <div className="glossaryOverviewSynopsis">
+          <h3>{t('glossary.description')}</h3>
+          <p>{synopsis}</p>
+        </div>
+      )}
+      {!showSummary && !hasSynopsis && (
+        <p className="glossaryAttributeEmpty">{t('glossary.attributes.empty')}</p>
+      )}
       {editorOpen && editing && (
         <GlossaryAttributeValueDialog busy={busy} dirty={dirty} online={online} mobile={mobile}
           creating={creatingOnDesktop} onBackFromCreate={() => setAddingField(false)}
@@ -487,6 +485,6 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
           </form>}
         </GlossaryAttributeMobileSheet>
       )}
-    </section>
+    </>
   )
 })

@@ -1,153 +1,83 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import TadpoleIcon from '~icons/svg-spinners/tadpole'
 import { API_BASE, apiRequest } from '../../api/client'
-import { Icon } from '../../icons/Icon'
 import { PrivateImage } from '../shared/PrivateImage'
-import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
-import type { GlossaryAsset } from './GlossaryTypes'
+import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
+import { GlossaryImageLightbox } from './GlossaryImageLightbox'
+import type { GlossaryArticle, GlossaryAsset } from './GlossaryTypes'
+import { useGlossaryAttributeOnline } from './useGlossaryAttributeEnvironment'
 import './GlossaryArticleMediaGallery.css'
 
 type Props = {
+  article: GlossaryArticle
   manuscriptId: string
-  articleId: string
-  onClose: () => void
+  active: boolean
 }
 
-export function GlossaryArticleMediaGallery({ manuscriptId, articleId, onClose }: Props) {
+export function GlossaryArticleMediaGallery({ article, manuscriptId, active }: Props) {
   const { t } = useTranslation()
-  const titleId = useId()
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(
-    document.activeElement instanceof HTMLElement ? document.activeElement : null,
-  )
-  const [assets, setAssets] = useState<GlossaryAsset[]>([])
+  const online = useGlossaryAttributeOnline()
   const [selected, setSelected] = useState<GlossaryAsset | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-  const { backdropStateClass, close, closing, setDialogRef } = useMobileDialogTransition({
-    onClose,
-    initialFocusRef: closeRef,
-  })
+  const [result, setResult] = useState<{ key: string; assets: GlossaryAsset[] | null } | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const key = JSON.stringify([article.id, article.saveGeneration, article.thumbnailUrl, article.coverUrl, attempt])
+  const loaded = result?.key === key
+  const assets = loaded ? result.assets : null
+  const closeLightbox = useCallback(() => setSelected(null), [])
 
   useEffect(() => {
-    const previousFocus = previousFocusRef.current
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previousOverflow
-      previousFocus?.focus({ preventScroll: true })
-    }
-  }, [])
-
-  useEffect(() => {
-    let active = true
+    if (!active || !online || loaded) return
+    const request = new AbortController()
     void apiRequest<{ assets: GlossaryAsset[] }>(
-      `/api/manuscripts/${manuscriptId}/glossary/articles/${articleId}/assets/`,
+      `/api/manuscripts/${manuscriptId}/glossary/articles/${article.id}/assets/`,
+      { signal: request.signal },
+    ).then((payload) => {
+      if (!request.signal.aborted) setResult({ key, assets: payload.assets })
+    }).catch(() => {
+      if (!request.signal.aborted) setResult({ key, assets: null })
+    })
+    return () => request.abort()
+  }, [active, article.id, key, loaded, manuscriptId, online])
+
+  let gallery: ReactNode = null
+  if (!online) {
+    gallery = <p className="glossaryAttributeEmpty" role="status">{t('glossary.mediaOffline')}</p>
+  } else if (!loaded) {
+    if (active) gallery = <TadpoleLoadingState label={t('glossary.mediaLoading')} />
+  } else if (!assets) {
+    gallery = (
+      <div className="glossaryArticleMediaState">
+        <p className="glossaryAttributeEmpty" role="status">{t('glossary.mediaLoadFailed')}</p>
+        <button type="button" className="spaceButton glossaryAttributeAction" onClick={() => setAttempt((value) => value + 1)}>
+          {t('glossary.attributes.retry')}
+        </button>
+      </div>
     )
-      .then((payload) => {
-        if (!active) return
-        setAssets(payload.assets)
-        setSelected(payload.assets[0] ?? null)
-      })
-      .catch(() => {
-        if (active) setFailed(true)
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [articleId, manuscriptId])
+  } else if (!assets.length) {
+    gallery = <p className="glossaryAttributeEmpty">{t('glossary.noMedia')}</p>
+  } else {
+    gallery = (
+      <ul className="glossaryArticleMediaStrip" aria-label={t('glossary.mediaItems')}>
+        {assets.map((asset, index) => (
+          <li key={asset.id}>
+            <button type="button" className="spaceButton glossaryArticleMediaTile" aria-haspopup="dialog"
+              aria-label={t('glossary.openMediaItem', { type: t(`glossary.mediaTypes.${asset.kind}`), number: index + 1 })}
+              onClick={() => setSelected(asset)}>
+              <PrivateImage src={`${API_BASE}${asset.mediumUrl}`} alt="" loading="lazy" decoding="async" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 
-  useEffect(() => {
-    function handleKeyboard(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopImmediatePropagation()
-        close()
-        return
-      }
-      if (event.key !== 'Tab') return
-      const dialog = document.querySelector<HTMLElement>(`[data-gallery-dialog="${titleId}"]`)
-      if (!dialog) return
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
-      ))
-      if (!focusable.length) return
-      const first = focusable[0]
-      const last = focusable.at(-1) ?? first
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', handleKeyboard, true)
-    return () => document.removeEventListener('keydown', handleKeyboard, true)
-  }, [close, titleId])
-
-  return createPortal(
-    <div
-      className={`glossaryMediaGalleryBackdrop mobileFullViewBackdrop ${backdropStateClass}`}
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !closing) close()
-      }}
-    >
-      <section
-        className="glossaryMediaGalleryDialog mobileFullView"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        data-gallery-dialog={titleId}
-        ref={setDialogRef}
-      >
-        <header>
-          <button ref={closeRef} type="button" className="mobileDialogBack spaceButton" aria-label={t('common.back')} disabled={closing} onClick={close}>
-            <Icon name="arrow-left-1" />
-          </button>
-          <div className="mobileDialogHeaderCopy">
-            <h2 id={titleId}>{t('glossary.mediaGallery')}</h2>
-          </div>
-          <button type="button" className="glossaryMediaGalleryClose spaceButton" aria-label={t('common.close')} disabled={closing} onClick={close}>
-            <Icon name="close-square-light" />
-          </button>
-        </header>
-        <div className="glossaryMediaGalleryBody" aria-busy={loading}>
-          {loading && <div className="glossaryMediaGalleryState" role="status" aria-label={t('glossary.mediaLoading')}><TadpoleIcon /><span>{t('glossary.mediaLoading')}</span></div>}
-          {!loading && failed && <div className="glossaryMediaGalleryState"><Icon name="danger-light" /><span>{t('glossary.mediaLoadFailed')}</span></div>}
-          {!loading && !failed && assets.length === 0 && <div className="glossaryMediaGalleryState"><Icon name="gallery-light" /><span>{t('glossary.noMedia')}</span></div>}
-          {!loading && !failed && assets.length > 0 && <>
-            <div className="glossaryMediaGalleryGrid" aria-label={t('glossary.mediaItems')}>
-              {assets.map((asset, index) => (
-                <button
-                  key={asset.id}
-                  type="button"
-                  className={`glossaryMediaGalleryTile spaceButton ${selected?.id === asset.id ? 'active' : ''}`}
-                  aria-label={t('glossary.openMediaItem', { type: t(`glossary.mediaTypes.${asset.kind}`), number: index + 1 })}
-                  aria-pressed={selected?.id === asset.id}
-                  onClick={() => setSelected(asset)}
-                >
-                  <PrivateImage src={`${API_BASE}${asset.mediumUrl}`} alt="" loading="lazy" decoding="async" />
-                </button>
-              ))}
-            </div>
-            {selected && (
-              <div className="glossaryMediaGalleryPreview">
-                <div className="glossaryMediaGalleryPreviewImage">
-                  <PrivateImage src={`${API_BASE}${selected.largeUrl}`} alt={selected.alt} decoding="async" />
-                </div>
-              </div>
-            )}
-          </>}
-        </div>
-      </section>
-    </div>,
-    document.body,
+  return (
+    <>
+      {gallery}
+      {selected && <GlossaryImageLightbox
+        image={{ assetId: selected.id, alt: selected.alt, caption: selected.caption }}
+        mobileTitle={t(`glossary.mediaTypes.${selected.kind}`)}
+        manuscriptId={manuscriptId} onClose={closeLightbox} />}
+    </>
   )
 }

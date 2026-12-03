@@ -13,32 +13,11 @@
   padding: 3px 14px 3px 18px;
 }
 
-.glossaryOverviewHeadings {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
-}
-
-.glossaryOverviewHeadings h2 {
+.glossaryOverviewHeading {
   margin: 0;
   color: var(--color-text-primary);
   font-size: 15px;
   font-weight: 700;
-}
-
-.glossaryOverview:not(.compact) .glossaryOverviewHeadings > h2 {
-  position: relative;
-}
-
-.glossaryOverview:not(.compact) .glossaryOverviewHeadings > h2::after {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: -6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-action-primary);
-  content: '';
 }
 
 .glossaryOverviewHeader > button.glossaryOverviewToggle {
@@ -183,10 +162,6 @@
 .glossaryAttributeOptionEntry > input,
 .glossaryAttributeManageRow > input {
   flex: 1 1 135px;
-}
-
-.glossaryOverviewActions {
-  margin-top: 12px;
 }
 
 .glossaryAttributeLink {
@@ -599,16 +574,7 @@ button.glossaryAttributeAction svg {
     font-size: 13px;
   }
 
-  .glossaryOverview:not(.compact) .glossaryOverviewFields {
-    padding-block-start: 10px;
-  }
-
-  .glossaryOverviewFields + .glossaryOverviewActions {
-    padding-block-start: 10px;
-    border-block-start: 1px solid var(--color-border-subtle);
-  }
-
-  .glossaryOverviewActions > button.glossaryAttributePrimaryAction,
+  .glossaryArticleDetails button.glossaryAttributePrimaryAction,
   .glossaryAttributeValueBody button.glossaryAttributePrimaryAction {
     min-height: 42px;
     padding: 9px 14px;
@@ -809,15 +775,6 @@ button.glossaryAttributeAction svg {
     padding: 12px 24px;
   }
 
-  .glossaryOverview:not(.compact) .glossaryOverviewFields {
-    padding-block-start: 10px;
-  }
-
-  .glossaryOverviewFields + .glossaryOverviewActions {
-    padding-block-start: 10px;
-    border-block-start: 1px solid var(--color-border-subtle);
-  }
-
   .glossaryAttributeValueField {
     gap: 7px;
   }
@@ -839,7 +796,7 @@ button.glossaryAttributeAction svg {
     line-height: 1.45;
   }
 
-  .glossaryOverviewActions > button.glossaryAttributePrimaryAction,
+  .glossaryArticleDetails button.glossaryAttributePrimaryAction,
   .glossaryAttributeValueBody button.glossaryAttributePrimaryAction {
     height: 34px;
     min-height: 34px;
@@ -855,7 +812,7 @@ button.glossaryAttributeAction svg {
     white-space: nowrap;
   }
 
-  .glossaryOverviewActions > button.glossaryAttributePrimaryAction:hover:not(:disabled),
+  .glossaryArticleDetails button.glossaryAttributePrimaryAction:hover:not(:disabled),
   .glossaryAttributeValueBody button.glossaryAttributePrimaryAction:hover:not(:disabled) {
     border-color: var(--color-action-primary-hover);
     background: var(--color-action-primary-hover);

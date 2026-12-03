@@ -54,8 +54,6 @@ type Props = {
   onOpenArticle: (articleId: string) => void
   onOpenTableOfContents?: () => void
   onToggleMode?: () => void
-  onOpenDetails?: () => void
-  detailsOpen?: boolean
   onError: (error: string) => void
   saveStatusHost?: HTMLElement | null
   overview?: ReactNode
@@ -152,8 +150,6 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
   onOpenArticle,
   onOpenTableOfContents,
   onToggleMode,
-  onOpenDetails,
-  detailsOpen,
   onError,
   saveStatusHost,
   overview,
@@ -747,7 +743,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
           <EditorContent className="glossaryEditorContent" editor={editor} />
         </div>
       ) : <EditorContent className="glossaryEditorContent" editor={editor} />}
-      {isMobile && onOpenTableOfContents && onToggleMode && onOpenDetails && <>
+      {isMobile && onOpenTableOfContents && onToggleMode && <>
       <div className={`glossaryArticleMobileToolbar level-${editable ? mobileToolbarLevel : 'main'}`} aria-label={t('glossary.formattingToolbar')}>
         <div className="glossaryArticleMobileToolbarLevel">
           <div className="glossaryArticleMobileToolbarLeading">
@@ -792,8 +788,6 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
           </div>
           <div className="glossaryArticleMobileToolbarTrailing">
             {saveStatusNode}
-            <span className="glossaryArticleMobileToolbarDivider" />
-            <button type="button" className={`spaceButton ${detailsOpen ? 'active' : ''}`} aria-label={t('glossary.openArticleDetails')} aria-expanded={detailsOpen} onClick={onOpenDetails}><Icon name="sidebar-minimalistic-light" /></button>
           </div>
         </div>
       </div>

@@ -111,11 +111,6 @@
     align-items: flex-start;
   }
 
-  .toastRegion {
-    right: 16px;
-    width: calc(100vw - 32px);
-  }
-
   .cookieConsent button {
     margin-top: 2px;
   }

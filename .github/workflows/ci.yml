@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.12.16
-      - run: python -m pip install uv==0.13.4
+      - run: python -m pip install uv==0.13.13
       - run: uv --directory apps/api sync --frozen
       - run: uv --directory apps/api run ruff check .
       - run: uv --directory apps/api run python manage.py check

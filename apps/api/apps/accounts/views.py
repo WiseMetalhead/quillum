@@ -447,7 +447,7 @@ def send_email_change_code(new_email: str, code: str, *, language: str) -> None:
             "code": code,
             "expires_in": format_email_minutes(
                 runtime_setting("email_change_code_ttl_minutes"),
-                "ru" if language == "ru" else "en",
+                language,
             ),
         },
     )
@@ -462,7 +462,7 @@ def send_password_change_code(email: str, code: str, *, language: str) -> None:
             "code": code,
             "expires_in": format_email_minutes(
                 runtime_setting("email_change_code_ttl_minutes"),
-                "ru" if language == "ru" else "en",
+                language,
             ),
         },
     )
@@ -477,7 +477,7 @@ def send_password_reset_code(email: str, code: str, *, language: str) -> None:
             "code": code,
             "expires_in": format_email_minutes(
                 runtime_setting("email_change_code_ttl_minutes"),
-                "ru" if language == "ru" else "en",
+                language,
             ),
         },
     )
@@ -492,7 +492,7 @@ def send_email_two_factor_setup_code(email: str, code: str, *, language: str) ->
             "code": code,
             "expires_in": format_email_minutes(
                 runtime_setting("two_factor_challenge_ttl_seconds") // 60,
-                "ru" if language == "ru" else "en",
+                language,
             ),
         },
     )
@@ -507,7 +507,7 @@ def send_email_two_factor_login_code(email: str, code: str, *, language: str) ->
             "code": code,
             "expires_in": format_email_minutes(
                 runtime_setting("two_factor_challenge_ttl_seconds") // 60,
-                "ru" if language == "ru" else "en",
+                language,
             ),
         },
     )

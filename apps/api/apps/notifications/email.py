@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from django.conf import settings
 
-from apps.accounts.email import send_notification_runtime_email
+from apps.accounts.email import normalize_email_language, send_notification_runtime_email
 
 COPY = {
     "service.password_stale": {
@@ -16,6 +16,11 @@ COPY = {
             "Рекомендуется обновить пароль",
             "Ваш локальный пароль Quillum не менялся более 90 дней.",
         ),
+        "be": (
+            "Абнавіце пароль Quillum",
+            "Рэкамендуем абнавіць пароль",
+            "Ваш лакальны пароль Quillum не мяняўся больш за 90 дзён.",
+        ),
     },
     "service.two_factor_missing": {
         "en": (
@@ -27,6 +32,11 @@ COPY = {
             "Защитите аккаунт Quillum",
             "Включите двухфакторную аутентификацию",
             "Для локального входа в Quillum не включена двухфакторная аутентификация.",
+        ),
+        "be": (
+            "Абараніце ўліковы запіс Quillum",
+            "Уключыце двухфактарную аўтэнтыфікацыю",
+            "Для лакальнага ўваходу ў Quillum не ўключана двухфактарная аўтэнтыфікацыя.",
         ),
     },
     "service.storage_near_limit": {
@@ -40,6 +50,11 @@ COPY = {
             "Использовано 90% хранилища",
             "Сохранённые медиа приближаются к лимиту текущего уровня.",
         ),
+        "be": (
+            "Сховішча Quillum амаль запоўнена",
+            "Выкарыстана 90% сховішча",
+            "Захаваныя медыяфайлы набліжаюцца да ліміту бягучага ўзроўню.",
+        ),
     },
     "service.tier_changed": {
         "en": (
@@ -51,6 +66,11 @@ COPY = {
             "Уровень Quillum изменён",
             "Уровень аккаунта обновлён",
             "Уровень вашего аккаунта был изменён.",
+        ),
+        "be": (
+            "Ваш узровень Quillum змяніўся",
+            "Узровень уліковага запісу абноўлены",
+            "Узровень вашага ўліковага запісу змяніўся.",
         ),
     },
     "service.new_login": {
@@ -64,6 +84,11 @@ COPY = {
             "Новый вход в аккаунт",
             "Зафиксирован новый успешный вход в ваш аккаунт Quillum.",
         ),
+        "be": (
+            "Новы ўваход у Quillum",
+            "Новы ўваход ва ўліковы запіс",
+            "Зафіксаваны новы паспяховы ўваход у ваш уліковы запіс Quillum.",
+        ),
     },
     "service.account_export_ready": {
         "en": (
@@ -75,6 +100,11 @@ COPY = {
             "Экспорт аккаунта Quillum готов",
             "Экспорт аккаунта готов",
             "Архив с содержимым аккаунта готов и доступен для скачивания 7 дней.",
+        ),
+        "be": (
+            "Экспарт уліковага запісу Quillum гатовы",
+            "Экспарт уліковага запісу гатовы",
+            "Архіў з данымі ўліковага запісу можна спампаваць на працягу 7 дзён.",
         ),
     },
     "service.editor_manuscript_access_granted": {
@@ -88,6 +118,11 @@ COPY = {
             "Открыт редакторский доступ",
             "Автор открыл вам доступ к рукописи.",
         ),
+        "be": (
+            "Рукапіс даступны ў Quillum",
+            "Доступ для рэдагавання адкрыты",
+            "Аўтар адкрыў вам доступ да рукапісу.",
+        ),
     },
     "service.editor_manuscript_access_revoked": {
         "en": (
@@ -99,6 +134,11 @@ COPY = {
             "Доступ к рукописи изменён в Quillum",
             "Редакторский доступ отозван",
             "Автор отозвал ваш доступ к рукописи.",
+        ),
+        "be": (
+            "Доступ да рукапісу ў Quillum змяніўся",
+            "Доступ для рэдагавання адкліканы",
+            "Аўтар адклікаў ваш доступ да рукапісу.",
         ),
     },
     "user.manuscript_deadline": {
@@ -112,6 +152,11 @@ COPY = {
             "Приближается дедлайн рукописи",
             "Приближается финальный срок выбранной рукописи.",
         ),
+        "be": (
+            "Тэрмін рукапісу",
+            "Набліжаецца тэрмін рукапісу",
+            "Набліжаецца канчатковы тэрмін выбранага рукапісу.",
+        ),
     },
     "user.item_deadline": {
         "en": (
@@ -123,6 +168,11 @@ COPY = {
             "Дедлайн части",
             "Приближается дедлайн части рукописи",
             "Приближается срок выбранной части рукописи.",
+        ),
+        "be": (
+            "Тэрмін часткі рукапісу",
+            "Набліжаецца тэрмін часткі рукапісу",
+            "Набліжаецца тэрмін выбранай часткі рукапісу.",
         ),
     },
     "user.task_deadline": {
@@ -136,6 +186,11 @@ COPY = {
             "Приближается срок задачи",
             "Приближается срок незавершённой задачи Планировщика.",
         ),
+        "be": (
+            "Тэрмін задачы",
+            "Хутка заканчваецца тэрмін задачы",
+            "Набліжаецца тэрмін незавершанай задачы ў планавальніку.",
+        ),
     },
     "user.review_comment": {
         "en": (
@@ -147,6 +202,11 @@ COPY = {
             "Новый комментарий Public Review",
             "Гость оставил комментарий",
             "Гость добавил комментарий или ответ через Public Review.",
+        ),
+        "be": (
+            "Новы каментарый да публічнага рэцэнзавання",
+            "Госць пакінуў каментарый",
+            "Госць дадаў каментарый або адказ падчас публічнага рэцэнзавання.",
         ),
     },
     "user.daily_goal": {
@@ -160,6 +220,11 @@ COPY = {
             "Прогресс дневной цели",
             "Обновлён прогресс дневной цели выбранной рукописи.",
         ),
+        "be": (
+            "Дзённая мэта",
+            "Прагрэс дзённай мэты",
+            "Абнавіўся прагрэс дзённай мэты для выбранага рукапісу.",
+        ),
     },
     "user.manuscript_digest": {
         "en": (
@@ -171,6 +236,11 @@ COPY = {
             "Сводка по рукописи",
             "Сводка по выбранной рукописи",
             "Готова запланированная сводка по выбранной рукописи.",
+        ),
+        "be": (
+            "Зводка па рукапісе",
+            "Зводка па выбраным рукапісе",
+            "Запланаваная зводка па выбраным рукапісе гатовая.",
         ),
     },
 }
@@ -188,15 +258,72 @@ TIER_NAMES = {
         "believer": "Сторонник",
         "god": "God",
     },
+    "be": {
+        "novice": "Пачатковец",
+        "author": "Аўтар",
+        "believer": "Прыхільнік",
+        "god": "God",
+    },
+}
+
+DETAILS = {
+    "en": {
+        "author_manuscript": "{author}: “{manuscript}”.",
+        "guest": "Guest",
+        "daily_goal": "{written} of {goal} words written.",
+        "digest": "Total words: {total}. Upcoming deadlines: {deadlines}. Tasks: {tasks}.",
+        "user_footer": (
+            "Quillum sent this notification because it is enabled in your notification settings."
+        ),
+        "service_footer": "Quillum sent this service notification for your account.",
+    },
+    "ru": {
+        "author_manuscript": "{author}: «{manuscript}».",
+        "guest": "Гость",
+        "daily_goal": "Написано {written} из {goal} слов.",
+        "digest": "Всего слов: {total}. Ближайших дедлайнов: {deadlines}. Задач: {tasks}.",
+        "user_footer": "Quillum отправил это уведомление согласно вашим настройкам уведомлений.",
+        "service_footer": "Quillum отправил это сервисное уведомление для вашего аккаунта.",
+    },
+    "be": {
+        "author_manuscript": "{author}: «{manuscript}».",
+        "guest": "Госць",
+        "daily_goal": "Напісана {written} з {goal} слоў.",
+        "digest": "Усяго слоў: {total}. Бліжэйшыя тэрміны: {deadlines}. Задачы: {tasks}.",
+        "user_footer": "Quillum даслаў гэта апавяшчэнне згодна з вашымі наладамі апавяшчэнняў.",
+        "service_footer": "Quillum даслаў гэта службовае апавяшчэнне для вашага ўліковага запісу.",
+    },
+}
+
+ACTION_LABELS = {
+    "en": {
+        "service.account_export_ready": "Open account export",
+        "service.editor_manuscript_access_granted": "Open manuscript",
+        "service.editor_manuscript_access_revoked": "Open available manuscripts",
+        "default": "Open Quillum",
+    },
+    "ru": {
+        "service.account_export_ready": "Открыть экспорт аккаунта",
+        "service.editor_manuscript_access_granted": "Открыть рукопись",
+        "service.editor_manuscript_access_revoked": "Открыть доступные рукописи",
+        "default": "Открыть Quillum",
+    },
+    "be": {
+        "service.account_export_ready": "Адкрыць экспарт уліковага запісу",
+        "service.editor_manuscript_access_granted": "Адкрыць рукапіс",
+        "service.editor_manuscript_access_revoked": "Адкрыць даступныя рукапісы",
+        "default": "Адкрыць Quillum",
+    },
 }
 
 
 def send_notification_email(notification) -> int:
-    language = "ru" if notification.recipient.language == "ru" else "en"
+    language = normalize_email_language(notification.recipient.language)
+    details = DETAILS[language]
     subject, title, intro = COPY[notification.kind][language]
     payload = notification.payload
     if notification.kind == "service.new_login" and payload.get("ipAddress"):
-        intro += (" IP: " if language == "en" else " IP: ") + str(payload["ipAddress"])
+        intro += f" IP: {payload['ipAddress']}"
     elif notification.kind == "service.tier_changed":
         names = TIER_NAMES[language]
         previous = names.get(str(payload.get("previousTier", "")), "")
@@ -217,10 +344,9 @@ def send_notification_email(notification) -> int:
         author_name = str(payload.get("authorName", "")).strip()
         manuscript_title = str(payload.get("manuscriptTitle", "")).strip()
         if author_name and manuscript_title:
-            if language == "ru":
-                intro += f" {author_name}: «{manuscript_title}»."
-            else:
-                intro += f" {author_name}: “{manuscript_title}”."
+            intro += " " + details["author_manuscript"].format(
+                author=author_name, manuscript=manuscript_title
+            )
     elif notification.kind in {
         "user.manuscript_deadline",
         "user.item_deadline",
@@ -233,59 +359,29 @@ def send_notification_email(notification) -> int:
     elif notification.kind == "user.review_comment":
         guest_name = str(payload.get("guestName", "")).strip()
         if not guest_name:
-            guest_name = "Гость" if language == "ru" else "Guest"
+            guest_name = details["guest"]
         intro += f" {guest_name}: {payload.get('excerpt', '')}"
     elif notification.kind == "user.daily_goal":
         written = int(payload.get("writtenWords", 0))
         goal = int(payload.get("goalWords", 0))
-        if language == "ru":
-            intro += f" Написано {written} из {goal} слов."
-        else:
-            intro += f" {written} of {goal} words written."
+        intro += " " + details["daily_goal"].format(written=written, goal=goal)
     elif notification.kind == "user.manuscript_digest":
         total = int(payload.get("totalWords", 0))
         deadlines = len(payload.get("deadlines", [])) + int(payload.get("remainingDeadlines", 0))
         tasks = len(payload.get("tasks", [])) + int(payload.get("remainingTasks", 0))
-        if language == "ru":
-            intro += f" Всего слов: {total}. Ближайших дедлайнов: {deadlines}. Задач: {tasks}."
-        else:
-            intro += f" Total words: {total}. Upcoming deadlines: {deadlines}. Tasks: {tasks}."
+        intro += " " + details["digest"].format(total=total, deadlines=deadlines, tasks=tasks)
     action_path = str(payload.get("actionPath", ""))
     action_url = (
         f"{settings.QUILLUM_PUBLIC_ORIGIN}{action_path}" if action_path.startswith("/") else ""
     )
-    if notification.kind == "service.account_export_ready":
-        action_label = "Open account export" if language == "en" else "Открыть экспорт аккаунта"
-    elif notification.kind == "service.editor_manuscript_access_granted":
-        action_label = "Open manuscript" if language == "en" else "Открыть рукопись"
-    elif notification.kind == "service.editor_manuscript_access_revoked":
-        action_label = (
-            "Open available manuscripts"
-            if language == "en"
-            else "Открыть доступные рукописи"
-        )
-    else:
-        action_label = "Open Quillum" if language == "en" else "Открыть Quillum"
+    action_labels = ACTION_LABELS[language]
     return send_notification_runtime_email(
         subject=subject,
         title=title,
         intro=intro,
-        footer=(
-            (
-                "Quillum sent this notification because it is enabled "
-                "in your notification settings."
-                if language == "en"
-                else "Quillum отправил это уведомление согласно вашим настройкам уведомлений."
-            )
-            if notification.category == "user"
-            else (
-                "Quillum sent this service notification for your account."
-                if language == "en"
-                else "Quillum отправил это сервисное уведомление для вашего аккаунта."
-            )
-        ),
+        footer=details["user_footer" if notification.category == "user" else "service_footer"],
         recipient_list=[notification.recipient.email],
         language=language,
-        action_label=action_label,
+        action_label=action_labels.get(notification.kind, action_labels["default"]),
         action_url=action_url,
     )

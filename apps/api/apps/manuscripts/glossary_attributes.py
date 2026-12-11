@@ -26,49 +26,62 @@ class StandardField(NamedTuple):
     kind: Kind
     en: str
     ru: str
+    be: str
     target_categories: tuple[str, ...] = ()
 
 
 STANDARD_FIELDS = {
     "characters": (
-        StandardField("age", Kind.TEXT, "Age", "Возраст"),
-        StandardField("race", Kind.TEXT_OR_ARTICLE, "Race", "Раса", ("races",)),
-        StandardField("gender", Kind.TEXT, "Gender", "Пол"),
-        StandardField("status", Kind.TEXT, "Status", "Статус"),
-        StandardField("occupation", Kind.TEXT, "Occupation", "Род занятий"),
+        StandardField("age", Kind.TEXT, "Age", "Возраст", "Узрост"),
+        StandardField("race", Kind.TEXT_OR_ARTICLE, "Race", "Раса", "Раса", ("races",)),
+        StandardField("gender", Kind.TEXT, "Gender", "Пол", "Пол"),
+        StandardField("status", Kind.TEXT, "Status", "Статус", "Статус"),
+        StandardField("occupation", Kind.TEXT, "Occupation", "Род занятий", "Род заняткаў"),
     ),
     "places": (
-        StandardField("placeType", Kind.TEXT, "Place type", "Тип места"),
-        StandardField("world", Kind.TEXT_OR_ARTICLE, "World", "Мир"),
-        StandardField("parentPlace", Kind.TEXT_OR_ARTICLE, "Parent place", "Родительское место",
-                      ("places",)),
+        StandardField("placeType", Kind.TEXT, "Place type", "Тип места", "Тып месца"),
+        StandardField("world", Kind.TEXT_OR_ARTICLE, "World", "Мир", "Свет"),
+        StandardField(
+            "parentPlace", Kind.TEXT_OR_ARTICLE, "Parent place", "Родительское место",
+            "Месца вышэйшага ўзроўню", ("places",),
+        ),
     ),
     "races": (
-        StandardField("raceType", Kind.TEXT, "Race type", "Тип расы"),
-        StandardField("placeOfOrigin", Kind.ARTICLE, "Place of origin", "Место происхождения",
-                      ("places",)),
-        StandardField("range", Kind.ARTICLE_LIST, "Range", "Ареал", ("places",)),
+        StandardField("raceType", Kind.TEXT, "Race type", "Тип расы", "Тып расы"),
+        StandardField(
+            "placeOfOrigin", Kind.ARTICLE, "Place of origin", "Место происхождения",
+            "Месца паходжання", ("places",),
+        ),
+        StandardField("range", Kind.ARTICLE_LIST, "Range", "Ареал", "Арэал", ("places",)),
     ),
     "organizations": (
-        StandardField("organizationType", Kind.TEXT, "Organization type", "Тип организации"),
-        StandardField("organizationStatus", Kind.TEXT, "Status", "Статус"),
-        StandardField("leader", Kind.ARTICLE, "Leader", "Руководитель", ("characters",)),
+        StandardField(
+            "organizationType", Kind.TEXT, "Organization type", "Тип организации", "Тып арганізацыі"
+        ),
+        StandardField("organizationStatus", Kind.TEXT, "Status", "Статус", "Статус"),
+        StandardField(
+            "leader", Kind.ARTICLE, "Leader", "Руководитель", "Кіраўнік", ("characters",)
+        ),
         StandardField("headquarters", Kind.ARTICLE, "Headquarters or capital",
-                      "Штаб-квартира или столица", ("places",)),
+                      "Штаб-квартира или столица", "Штаб-кватэра або сталіца", ("places",)),
     ),
     "flora": (
-        StandardField("floraType", Kind.TEXT, "Type", "Тип"),
+        StandardField("floraType", Kind.TEXT, "Type", "Тип", "Тып"),
         StandardField("growingLocations", Kind.ARTICLE_LIST, "Growing locations",
-                      "Места произрастания", ("places",)),
+                      "Места произрастания", "Месцы росту", ("places",)),
     ),
     "fauna": (
-        StandardField("faunaType", Kind.TEXT, "Type", "Тип"),
-        StandardField("distribution", Kind.ARTICLE_LIST, "Distribution", "Распространённость",
-                      ("places",)),
+        StandardField("faunaType", Kind.TEXT, "Type", "Тип", "Тып"),
+        StandardField(
+            "distribution", Kind.ARTICLE_LIST, "Distribution", "Распространённость",
+            "Пашырэнне", ("places",),
+        ),
     ),
     "items": (
-        StandardField("itemType", Kind.TEXT, "Item type", "Тип предмета"),
-        StandardField("owner", Kind.ARTICLE, "Owner", "Владелец", ("characters", "organizations")),
+        StandardField("itemType", Kind.TEXT, "Item type", "Тип предмета", "Тып прадмета"),
+        StandardField(
+            "owner", Kind.ARTICLE, "Owner", "Владелец", "Уладальнік", ("characters", "organizations")
+        ),
     ),
 }
 STANDARD_FIELDS_BY_KEY = {
@@ -101,7 +114,7 @@ def seed_standard_attributes(categories: Iterable[GlossaryCategory]) -> None:
 def attribute_name(definition, language):
     field = STANDARD_FIELDS_BY_KEY.get(definition.system_key)
     if field is not None:
-        return field.ru if language == "ru" else field.en
+        return {"ru": field.ru, "be": field.be}.get(language, field.en)
     return definition.name
 
 
@@ -127,7 +140,7 @@ def clean_name(value, limit):
 def custom_name(category, value):
     name, normalized = clean_name(value, 80)
     if any(
-        normalized in {field.en.casefold(), field.ru.casefold()}
+        normalized in {field.en.casefold(), field.ru.casefold(), field.be.casefold()}
         for field in STANDARD_FIELDS.get(category.system_key, ())
     ):
         raise InvalidGlossaryAttribute("glossary_attribute_duplicate_name")

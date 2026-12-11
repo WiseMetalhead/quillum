@@ -20,6 +20,11 @@ from .models import (
 from .text_import import ImportPlan
 
 MAX_FOLDER_DEPTH = 3
+BOOK_TEMPLATE_TITLES = {
+    "en": ("Chapter 1", "Scene 1"),
+    "ru": ("Глава 1", "Сцена 1"),
+    "be": ("Раздзел 1", "Сцэна 1"),
+}
 
 
 class InvalidStructure(ValueError):
@@ -274,8 +279,7 @@ def create_book(
     series: Series | None = None,
     series_position: int | None = None,
 ) -> Manuscript:
-    chapter_title = "Глава 1" if language == "ru" else "Chapter 1"
-    scene_title = "Сцена 1" if language == "ru" else "Scene 1"
+    chapter_title, scene_title = BOOK_TEMPLATE_TITLES.get(language, BOOK_TEMPLATE_TITLES["en"])
     with transaction.atomic():
         workspace = Workspace.objects.create(owner=user)
         manuscript = Manuscript.objects.create(

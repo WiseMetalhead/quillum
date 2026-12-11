@@ -48,6 +48,13 @@ DEFAULT_STATUSES_RU = (
     ("Завершено", "green", True),
     ("Нужна доработка", "purple", False),
 )
+DEFAULT_STATUSES_BE = (
+    ("Чарнавік", "amber", False),
+    ("У працы", "blue", False),
+    ("Завершана", "green", True),
+    ("Патрабуе дапрацоўкі", "purple", False),
+)
+DEFAULT_STATUSES_BY_LANGUAGE = {"ru": DEFAULT_STATUSES_RU, "be": DEFAULT_STATUSES_BE}
 
 
 def local_date(timezone_name: str) -> date:
@@ -89,10 +96,8 @@ def _ensure_default_statuses(manuscript: Manuscript) -> list[ManuscriptPlanStatu
         )
         statuses = list(locked.plan_statuses.all())
         if not statuses and not locked.plan_statuses_initialized:
-            defaults = (
-                DEFAULT_STATUSES_RU
-                if locked.workspace.owner.language == "ru"
-                else DEFAULT_STATUSES
+            defaults = DEFAULT_STATUSES_BY_LANGUAGE.get(
+                locked.workspace.owner.language, DEFAULT_STATUSES
             )
             for position, (name, color, complete) in enumerate(defaults, start=1):
                 status = ManuscriptPlanStatus(

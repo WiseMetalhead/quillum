@@ -56,7 +56,8 @@ def test_oidc_rejects_username_and_verified_email_matching_different_users(djang
 
 
 @pytest.mark.django_db
-def test_oidc_creates_user_without_a_local_password(django_user_model):
+@pytest.mark.parametrize("language", ["ru", "be"])
+def test_oidc_creates_user_without_a_local_password(django_user_model, language):
     resolved = resolve_oidc_user(
         {
             "iss": "https://idp.example.test/oidc",
@@ -66,7 +67,7 @@ def test_oidc_creates_user_without_a_local_password(django_user_model):
             "email_verified": True,
             "name": "New Writer",
         },
-        language="ru",
+        language=language,
         theme="dark",
     )
 
@@ -74,7 +75,7 @@ def test_oidc_creates_user_without_a_local_password(django_user_model):
     assert resolved.user.has_usable_password() is False
     assert resolved.user.email == "new@example.test"
     assert resolved.user.display_name == "New Writer"
-    assert resolved.user.language == "ru"
+    assert resolved.user.language == language
     assert resolved.user.theme == "dark"
     assert resolved.user.onboarding_completed_at is None
 

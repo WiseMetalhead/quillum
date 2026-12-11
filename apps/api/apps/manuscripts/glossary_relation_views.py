@@ -142,14 +142,16 @@ def _reverse_color_override(payload, primary_color, primary_type, reverse_type):
     return None if primary_type == reverse_type or color == primary_color else color
 
 
-def _lock_articles(glossary, source, target):
-    locked = list(
-        glossary.articles.select_related("category").filter(pk__in=(source.pk, target.pk))
+def _lock_articles(glossary, *articles):
+    article_ids = {article.pk for article in articles}
+    locked = {
+        article.pk: article
+        for article in glossary.articles.select_related("category").filter(pk__in=article_ids)
         .order_by("pk").select_for_update(of=("self",), no_key=True)
-    )
-    if len(locked) != 2:
+    }
+    if locked.keys() != article_ids:
         raise InvalidRelation("glossary_article_not_found", 404)
-    return (locked[0], locked[1]) if locked[0].pk == source.pk else (locked[1], locked[0])
+    return tuple(locked[article.pk] for article in articles)
 
 
 def _write_direction(relation, source, target, relation_type, existing=None, color_override=None):
@@ -159,10 +161,12 @@ def _write_direction(relation, source, target, relation_type, existing=None, col
             source=source, target=target, type_key=type_key, custom_type=custom_type,
             color_override=color_override,
         )
+    existing.source = source
+    existing.target = target
     existing.type_key = type_key
     existing.custom_type = custom_type
     existing.color_override = color_override
-    existing.save(update_fields=["type_key", "custom_type", "color_override"])
+    existing.save(update_fields=["source", "target", "type_key", "custom_type", "color_override"])
     return existing
 
 
@@ -312,37 +316,54 @@ def glossary_article_relation(request, manuscript_id, article_id, relation_id):
             raise InvalidRelation("glossary_relation_not_found", 404)
         payload = _read_json(request)
         allowed = {"revision"} if request.method == "DELETE" else {
-            "revision", "type", "reverseType", "description", "color", "reverseColor",
+            "revision", "type", "reverseType", "description", "color", "reverseColor", "targetId",
         }
         if (
             not isinstance(payload, dict) or set(payload) - allowed
             or type(payload.get("revision")) is not int
         ):
             raise InvalidRelation()
+        previous_target = existing.target
+        target = (
+            _target(glossary, _public_id(payload["targetId"]))
+            if "targetId" in payload else previous_target
+        )
+        _check_distinct(source, target)
         with transaction.atomic():
-            source, target = _lock_articles(glossary, source, existing.target)
+            source, previous_target, target = _lock_articles(
+                glossary, source, previous_target, target,
+            )
             relation = GlossaryRelation.objects.filter(pk=existing.relation_id).first()
             if relation is None:
                 raise InvalidRelation("glossary_relation_not_found", 404)
-            if relation.revision != payload["revision"]:
+            directions = {
+                row.source_id: row for row in relation.directions.select_related("custom_type")
+            }
+            primary = directions.get(source.pk)
+            if (
+                relation.revision != payload["revision"]
+                or primary is None
+                or primary.target_id != previous_target.pk
+            ):
                 raise InvalidRelation("glossary_relation_conflict", 409)
             if request.method == "DELETE":
                 relation.delete()
                 _audit(request, manuscript, [relation_id], "deleted")
                 return JsonResponse({"deleted": True})
-            directions = {
-                row.source_id: row for row in relation.directions.select_related("custom_type")
-            }
-            primary = directions[source.pk]
+            moving = target.pk != previous_target.pk
             description, color = _appearance(payload)
-            primary_type = _type_for(glossary, source, target, payload.get("type"), primary)
+            primary_type = _type_for(
+                glossary, source, target, payload.get("type"), None if moving else primary,
+            )
             direction = _write_direction(relation, source, target, primary_type, primary)
-            reverse = directions.get(target.pk)
+            reverse = directions.get(previous_target.pk)
             reverse_value = payload.get("reverseType")
             if reverse_value is None and "reverseColor" in payload:
                 raise InvalidRelation()
             if reverse_value is not None:
-                reverse_type = _type_for(glossary, target, source, reverse_value, reverse)
+                reverse_type = _type_for(
+                    glossary, target, source, reverse_value, None if moving else reverse,
+                )
                 reverse_override = _reverse_color_override(
                     payload, color, primary_type[0], reverse_type[0],
                 )
@@ -356,7 +377,13 @@ def glossary_article_relation(request, manuscript_id, article_id, relation_id):
             relation.description = description
             relation.color = color
             relation.revision += 1
-            relation.save(update_fields=["description", "color", "revision"])
+            update_fields = ["description", "color", "revision"]
+            if moving:
+                # The editor may have opened either direction of the shared relation.
+                endpoint = "source" if relation.source_id == previous_target.pk else "target"
+                setattr(relation, endpoint, target)
+                update_fields.append(endpoint)
+            relation.save(update_fields=update_fields)
             direction.relation = relation
             if reverse is not None:
                 reverse.relation = relation

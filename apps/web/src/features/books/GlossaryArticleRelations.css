@@ -104,6 +104,35 @@
   flex: 0 0 auto;
 }
 
+.glossaryRelationMore {
+  display: grid;
+  width: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.glossaryRelationMore > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.glossaryRelationMore:is(:focus-visible, [aria-expanded='true']) {
+  color: var(--color-action-primary);
+  background: var(--color-action-surface);
+}
+
+.glossaryRelationMore:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
 .glossaryRelationSwatch {
   display: inline-block;
   flex: 0 0 auto;
@@ -345,9 +374,12 @@ button.glossaryRelationPreset:is(:hover, :focus-visible, [aria-pressed='true']) 
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .glossaryRelationRow > button.glossaryRelationIconAction {
-    width: 44px;
-    min-height: 44px;
+  .glossaryRelationRow {
+    align-items: center;
+  }
+
+  .glossaryRelationRowHeading {
+    min-height: 0;
   }
 
   .glossaryRelationActions {
@@ -362,13 +394,56 @@ button.glossaryRelationPreset:is(:hover, :focus-visible, [aria-pressed='true']) 
     padding: 16px;
   }
 
-  .glossaryRelationPreview {
-    margin: 8px 16px 0;
+  .glossaryRelationFields.glossaryRelationMobileRows {
+    gap: 0;
+    border-block: 1px solid var(--color-border-subtle);
   }
 
-  .glossaryRelationFixed > .standardDialogFooter {
+  .glossaryRelationMobileRows > .glossaryRelationReverseToggle {
+    width: 100%;
+    min-height: 48px;
+    padding: 8px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationMobileRows > .glossaryRelationReverseToggle ~ button.glossaryAttributeMobileRow {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationMobileRows > .glossaryRelationReverse {
+    width: auto;
+    margin: 4px 8px 8px;
+    padding-inline: 8px;
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationKeepTarget {
+    justify-self: start;
+  }
+
+  .glossaryRelationMobileColorSwatch {
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+  }
+
+  .glossaryRelationMobileFieldForm .dialogField {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    min-width: 0;
+    gap: 7px;
+  }
+
+  .glossaryRelationMobileFieldForm .dialogField > span {
+    color: var(--color-text-secondary-strong);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .glossaryRelationFixed {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .glossaryRelationPreview {
+    margin: 8px 16px 0;
   }
 }

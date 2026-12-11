@@ -1171,6 +1171,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     const pinOverview = articleEditing && wideArticle
     const overview = (
       <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
+        editing={articleEditing}
         categories={scope.categories.map((category) => ({ ...category, label: categoryLabel(category) }))}
         articleOptions={articleOptions}
         onOpenRelatedArticle={(id) => void openArticle(id, 'relations')}

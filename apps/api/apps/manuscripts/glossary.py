@@ -35,8 +35,8 @@ from .glossary_attributes import (
     seed_standard_attributes,
 )
 from .glossary_exports import GlossaryExportError, build_glossary_export
-from .glossary_relations import relation_count
 from .glossary_import import InvalidGlossaryImport, imported_glossary_content
+from .glossary_relations import relation_count
 from .glossary_schema import (
     InvalidGlossaryContent,
     glossary_article_links,

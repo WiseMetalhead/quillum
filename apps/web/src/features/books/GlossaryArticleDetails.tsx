@@ -23,6 +23,7 @@ type Props = {
   manuscriptId: string
   categories: RelationCategory[]
   articleOptions: GlossaryArticleSummary[]
+  editing: boolean
   onOpenRelatedArticle: (id: string) => void
   tab: GlossaryArticleTab
   onTabChange: (tab: GlossaryArticleTab) => void
@@ -32,7 +33,7 @@ type Props = {
 }
 
 export function GlossaryArticleDetails({
-  article, manuscriptId, categories, articleOptions, onOpenRelatedArticle, tab, onTabChange, onAliasesChange, onError, children,
+  article, manuscriptId, categories, articleOptions, editing, onOpenRelatedArticle, tab, onTabChange, onAliasesChange, onError, children,
 }: Props) {
   const { t } = useTranslation()
   const id = useId()
@@ -73,7 +74,7 @@ export function GlossaryArticleDetails({
           categoryPosition: sourceCategory?.position ?? 0,
         }}
         manuscriptId={manuscriptId} categories={categories} articleOptions={articleOptions}
-        active={!collapsed && tab === 'relations'} onOpenArticle={onOpenRelatedArticle} />
+        active={!collapsed && tab === 'relations'} editable={editing} onOpenArticle={onOpenRelatedArticle} />
     ),
     media: (
       <GlossaryArticleMediaGallery article={article} manuscriptId={manuscriptId} active={!collapsed && tab === 'media'} />

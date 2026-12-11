@@ -4,8 +4,11 @@ import { ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import type { GlossaryRelation, GlossaryRelationTarget } from '../../types'
 import { ActionDialog } from '../shared/ActionDialog'
+import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
+import { useMobileViewport } from '../shared/useMobileViewport'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryArticleLink } from './GlossaryArticleLink'
+import { GlossaryAttributeMobileSheet } from './GlossaryAttributeManager'
 import { GlossaryRelationDialog } from './GlossaryRelationDialog'
 import type { RelationCategory } from './GlossaryRelationTargetPicker'
 import type { GlossaryArticleSummary } from './GlossaryTypes'
@@ -18,21 +21,24 @@ type Props = {
   articleOptions: GlossaryArticleSummary[]
   manuscriptId: string
   active: boolean
+  editable: boolean
   onOpenArticle: (id: string) => void
 }
 
-export function GlossaryArticleRelations({ source, categories, articleOptions, manuscriptId, active, onOpenArticle }: Props) {
+export function GlossaryArticleRelations({ source, categories, articleOptions, manuscriptId, active, editable, onOpenArticle }: Props) {
   const { t, i18n } = useTranslation()
   const articlePreviews = useMemo(
     () => new Map(articleOptions.map((article) => [article.id, article])),
     [articleOptions],
   )
   const online = useGlossaryAttributeOnline()
+  const mobile = useMobileViewport()
   const base = '/api/manuscripts/' + manuscriptId + '/glossary/articles/' + source.id + '/'
   const [relations, setRelations] = useState<GlossaryRelation[] | null>(null)
   const [refresh, setRefresh] = useState(0)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState<GlossaryRelation | 'new' | null>(null)
+  const [menuId, setMenuId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<GlossaryRelation | null>(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -68,6 +74,14 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
     first[0].target.categoryPosition - second[0].target.categoryPosition
   ))
 
+  const menuRelation = relations?.find((row) => row.id === menuId)
+  const menuOpen = active && editable && mobile && Boolean(menuRelation)
+
+  function askDelete(row: GlossaryRelation) {
+    setDeleteError('')
+    setDeleting(row)
+  }
+
   async function deleteRelation() {
     if (!deleting || !online || deleteBusy) return
     setDeleteBusy(true)
@@ -87,6 +101,26 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
     } finally {
       setDeleteBusy(false)
     }
+  }
+
+  const deleteContent = deleting && (
+    <>
+      <p>{t(deleting.reverseType ? 'glossary.relations.deleteShared' : 'glossary.relations.deleteOne', {
+        source: source.title, target: deleting.target.title,
+      })}</p>
+      {deleteError && <p className="glossaryRelationError" role="alert">{deleteError}</p>}
+    </>
+  )
+
+  function deleteActions(close: () => void) {
+    return (
+      <footer className="standardDialogFooter">
+        <button type="button" className="dialogCancel spaceButton" disabled={deleteBusy}
+          onClick={close}>{t('common.cancel')}</button>
+        <button type="button" className="dialogSubmit danger spaceButton" disabled={!online || deleteBusy}
+          onClick={() => void deleteRelation()}>{t(deleteBusy ? 'account.deleting' : 'common.delete')}</button>
+      </footer>
+    )
   }
 
   return (
@@ -120,24 +154,52 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
                     </div>
                     {row.description && <p>{row.description}</p>}
                   </div>
-                  <button type="button" className="spaceButton glossaryAttributeAction glossaryRelationIconAction" aria-label={t('glossary.relations.editFor', { title: row.target.title })}
-                    disabled={!online} onClick={() => setEditing(row)}><Icon name="pen-light" /></button>
-                  <button type="button" className="spaceButton glossaryAttributeAction glossaryRelationIconAction danger" aria-label={t('glossary.relations.deleteFor', { title: row.target.title })}
-                    disabled={!online} onClick={() => { setDeleteError(''); setDeleting(row) }}><Icon name="trash-bin-trash-light" /></button>
+                  {editable && (mobile ? (
+                    <button type="button" className="spaceButton glossaryRelationMore"
+                      aria-label={t('manuscripts.actionsFor', { title: row.target.title })}
+                      aria-haspopup="dialog" aria-expanded={menuOpen && menuId === row.id}
+                      disabled={!online} onClick={() => setMenuId(row.id)}>
+                      <Icon name="menu-dots-light" />
+                    </button>
+                  ) : (
+                    <>
+                      <button type="button" className="spaceButton glossaryAttributeAction glossaryRelationIconAction"
+                        aria-label={t('glossary.relations.editFor', { title: row.target.title })}
+                        disabled={!online} onClick={() => setEditing(row)}><Icon name="pen-light" /></button>
+                      <button type="button" className="spaceButton glossaryAttributeAction glossaryRelationIconAction danger"
+                        aria-label={t('glossary.relations.deleteFor', { title: row.target.title })}
+                        disabled={!online} onClick={() => askDelete(row)}><Icon name="trash-bin-trash-light" /></button>
+                    </>
+                  ))}
                 </li>
               ))}
             </ul>
           </section>
         )
       })}
-      <div className="glossaryRelationActions">
-        <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
-          disabled={!online} aria-haspopup="dialog" onClick={() => setEditing('new')}>
-          <Icon name="add-square-light" />
-          {t('glossary.relations.add')}
-        </button>
-      </div>
-      {editing && (
+      {editable && (
+        <div className="glossaryRelationActions">
+          <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
+            disabled={!online} aria-haspopup="dialog" onClick={() => setEditing('new')}>
+            <Icon name="add-square-light" />
+            {t('glossary.relations.add')}
+          </button>
+        </div>
+      )}
+      {menuRelation && (
+        <MobileLibraryActionSheet open={menuOpen} title={menuRelation.target.title}
+          dismissOnSelect onClose={() => setMenuId(null)} actions={[
+            {
+              key: 'edit', label: t('glossary.relations.edit'), icon: <Icon name="edit-light" />,
+              disabled: !online, onSelect: () => setEditing(menuRelation),
+            },
+            {
+              key: 'delete', label: t('glossary.relations.delete'), icon: <Icon name="trash-bin-trash-light" />,
+              danger: true, disabled: !online, onSelect: () => askDelete(menuRelation),
+            },
+          ]} />
+      )}
+      {editable && active && editing && (
         <GlossaryRelationDialog source={source} categories={categories} base={base} online={online}
           relation={editing === 'new' ? null : editing} onClose={() => {
             setEditing(null)
@@ -147,23 +209,20 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
             setRelations((rows) => [...(rows ?? []).filter((row) => row.id !== item.id), item])
           }} />
       )}
-      {deleting && (
+      {editable && active && deleting && (mobile ? (
+        <GlossaryAttributeMobileSheet role="alertdialog" busy={deleteBusy}
+          title={t('glossary.relations.delete')} onClose={() => setDeleting(null)}>
+          {(close) => <>{deleteContent}{deleteActions(close)}</>}
+        </GlossaryAttributeMobileSheet>
+      ) : (
         <ActionDialog variant="structured" role="alertdialog" busy={deleteBusy}
           title={t('glossary.relations.delete')} closeLabel={t('common.close')} onClose={() => setDeleting(null)}>
           <div className="standardDialogSection">
-            <p>{t(deleting.reverseType ? 'glossary.relations.deleteShared' : 'glossary.relations.deleteOne', {
-              source: source.title, target: deleting.target.title,
-            })}</p>
-            {deleteError && <p className="glossaryRelationError" role="alert">{deleteError}</p>}
-            <footer className="standardDialogFooter">
-              <button type="button" className="dialogCancel spaceButton" disabled={deleteBusy}
-                onClick={() => setDeleting(null)}>{t('common.cancel')}</button>
-              <button type="button" className="dialogSubmit danger spaceButton" disabled={!online || deleteBusy}
-                onClick={() => void deleteRelation()}>{t(deleteBusy ? 'account.deleting' : 'common.delete')}</button>
-            </footer>
+            {deleteContent}
+            {deleteActions(() => setDeleting(null))}
           </div>
         </ActionDialog>
-      )}
+      ))}
     </div>
   )
 }

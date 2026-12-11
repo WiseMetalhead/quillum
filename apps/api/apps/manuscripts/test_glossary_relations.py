@@ -129,6 +129,89 @@ def test_shared_relation_edits_and_deletes_from_either_side(client, entries, for
     assert relation_list(client, second_url) == []
 
 
+@pytest.mark.parametrize("from_reverse", [False, True])
+def test_retargeting_a_shared_relation_moves_both_directions(client, entries, from_reverse):
+    _owner, manuscript, groups, first, second, _place = entries
+    replacement = create_article(
+        client, manuscript, groups["characters"], "Morgan",
+    ).json()["article"]
+    first_url = article_path(manuscript, first)
+    created = save_relation(
+        client, first_url, second, "mentor_of", reverseType={"key": "student_of"},
+        description="Shared note", color="#dc2626", reverseColor="#2563eb",
+    ).json()["item"]
+    source, former = (second, first) if from_reverse else (first, second)
+    source_url = article_path(manuscript, source)
+    former_url = article_path(manuscript, former)
+    replacement_url = article_path(manuscript, replacement)
+    previous, = relation_list(client, source_url)
+    response = client.patch(
+        f"{source_url}relations/{created['id']}/",
+        {
+            "targetId": replacement["id"],
+            "revision": previous["revision"],
+            "type": {"key": previous["type"]["key"]},
+            "reverseType": {"key": previous["reverseType"]["key"]},
+            "description": previous["description"],
+            "color": previous["color"],
+            "reverseColor": previous["reverseColor"],
+        },
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+    updated = response.json()["item"]
+    assert updated["id"] == created["id"]
+    assert updated["target"]["id"] == replacement["id"]
+    assert updated["color"] == previous["color"]
+    assert updated["reverseColor"] == previous["reverseColor"]
+    assert updated["description"] == "Shared note"
+    assert updated["revision"] == 1
+    assert relation_list(client, former_url) == []
+    assert client.get(f"{former_url}relations/?countOnly=1").json() == {"count": 0}
+    inverse, = relation_list(client, replacement_url)
+    assert inverse["id"] == updated["id"]
+    assert inverse["target"]["id"] == source["id"]
+    assert inverse["type"] == previous["reverseType"]
+
+    assert client.delete(f"{former_url}?confirmRelationCount=0").status_code == 200
+    assert relation_list(client, source_url) == [updated]
+
+
+def test_retargeting_revalidates_types_scope_and_duplicates(client, entries):
+    _owner, manuscript, groups, first, second, place = entries
+    first_url = article_path(manuscript, first)
+    entered = save_relation(
+        client, first_url, second, "friend", description="Keeps the original link",
+    ).json()["item"]
+    endpoint = f"{first_url}relations/{entered['id']}/"
+    patch = {"revision": 0, "type": {"key": "friend"}, "targetId": place["id"]}
+    assert client.patch(endpoint, patch, content_type="application/json").json()["error"] == (
+        "glossary_relation_type_invalid"
+    )
+    assert client.patch(
+        endpoint, {**patch, "targetId": first["id"]}, content_type="application/json",
+    ).json()["error"] == "glossary_relation_self"
+
+    other = create_oneshot(client, "Different glossary")["id"]
+    unrelated = create_article(
+        client, other, categories(client, other)["characters"], "Other character",
+    ).json()["article"]
+    assert client.patch(
+        endpoint, {**patch, "targetId": unrelated["id"]}, content_type="application/json",
+    ).status_code == 404
+
+    duplicate = create_article(
+        client, manuscript, groups["characters"], "Already linked",
+    ).json()["article"]
+    assert save_relation(client, first_url, duplicate, "friend").status_code == 201
+    conflict = client.patch(
+        endpoint, {**patch, "targetId": duplicate["id"]}, content_type="application/json",
+    )
+    assert conflict.status_code == 409
+    assert conflict.json()["error"] == "glossary_relation_duplicate"
+    assert entered in relation_list(client, first_url)
+
+
 def test_type_catalog_filters_each_category_direction_and_validates_writes(client, entries):
     _owner, manuscript, _groups, first, second, place = entries
     first_url = article_path(manuscript, first)

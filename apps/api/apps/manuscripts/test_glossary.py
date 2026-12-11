@@ -724,7 +724,7 @@ def test_glossary_metadata_uploads_are_added_to_media_library(client, django_use
 
 
 @pytest.mark.django_db
-def test_article_media_gallery_returns_only_current_assets_in_document_order(
+def test_article_media_gallery_returns_unique_current_images_in_document_order(
     client,
     django_user_model,
 ):
@@ -753,6 +753,10 @@ def test_article_media_gallery_returns_only_current_assets_in_document_order(
         ).json()["asset"]
         for index in range(3)
     ]
+    cover_illustration = client.post(
+        f"/api/manuscripts/{manuscript['id']}/glossary/articles/{article['id']}/assets/",
+        {"image": image_upload("cover-in-text.png", "#8f4f32")},
+    ).json()["asset"]
 
     def illustration(asset):
         return {
@@ -769,6 +773,8 @@ def test_article_media_gallery_returns_only_current_assets_in_document_order(
     content = {
         "type": "doc",
         "content": [
+            illustration(cover_illustration),
+            {"type": "paragraph"},
             illustration(illustrations[1]),
             {"type": "paragraph"},
             illustration(illustrations[0]),
@@ -793,6 +799,9 @@ def test_article_media_gallery_returns_only_current_assets_in_document_order(
 
     assert saved.status_code == 200
     assert saved.json()["article"]["mediaCount"] == 4
+    assert saved.json()["article"]["content"]["content"][0]["attrs"]["assetId"] == (
+        cover_illustration["id"]
+    )
     assert gallery.status_code == 200
     assert [asset["kind"] for asset in gallery.json()["assets"]] == [
         "thumbnail",

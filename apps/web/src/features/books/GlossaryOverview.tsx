@@ -35,6 +35,7 @@ type Props = {
   categories?: GlossaryCategory[]
   articleOptions?: GlossaryArticleSummary[]
   editing?: boolean
+  definitionsRefresh?: number
   inspector?: boolean
   coverUrl?: string
   synopsis?: string
@@ -124,6 +125,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   categories = [],
   articleOptions = [],
   editing = false,
+  definitionsRefresh = 0,
   inspector = false,
   coverUrl = '',
   synopsis = '',
@@ -170,7 +172,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
       })
       .catch((reason) => { if (!request.signal.aborted) setLoadError(attributeError(reason, t)) })
     return () => request.abort()
-  }, [path, online, t, attempt])
+  }, [path, online, t, attempt, definitionsRefresh])
 
   useEffect(() => {
     if (!dirty) {

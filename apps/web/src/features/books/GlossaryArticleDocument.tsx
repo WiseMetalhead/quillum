@@ -21,6 +21,7 @@ import {
   GlossaryTableHeader,
   type GlossaryCalloutKind,
 } from './GlossaryExtensions'
+import { GlossaryArticleToc, type GlossaryArticleHeading } from './GlossaryArticleToc'
 import {
   GLOSSARY_SCHEMA_VERSION,
   GlossaryGalleryInteractions,
@@ -52,6 +53,8 @@ type Props = {
   editable: boolean
   onChange: (article: GlossaryArticle) => void
   onOpenArticle: (articleId: string) => void
+  headings?: GlossaryArticleHeading[]
+  onSelectHeading?: (index: number) => void
   onOpenTableOfContents?: () => void
   onToggleMode?: () => void
   onError: (error: string) => void
@@ -148,6 +151,8 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
   editable,
   onChange,
   onOpenArticle,
+  headings,
+  onSelectHeading,
   onOpenTableOfContents,
   onToggleMode,
   onError,
@@ -613,6 +618,15 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
           ? 'table'
           : null
 
+  const editorContent = (
+    <>
+      {!isMobile && headings && onSelectHeading && (
+        <GlossaryArticleToc headings={headings} onSelect={onSelectHeading} />
+      )}
+      <EditorContent className="glossaryEditorContent" editor={editor} />
+    </>
+  )
+
   return (
     <div
       className={`glossaryDocument ${editable ? 'editable' : 'readonly'}`}
@@ -625,107 +639,109 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
       }}
     >
       {editable && saveStatusHost && !isMobile && createPortal(saveStatusNode, saveStatusHost)}
-      {editable && (
-        <div className="glossaryToolbar" aria-label={t('glossary.formattingToolbar')}>
-          <div className="glossaryFormatSelector" ref={formatMenuRef}>
-            <button type="button" className="glossaryFormatSelectorButton spaceButton" aria-haspopup="menu" aria-expanded={formatMenuOpen} onClick={() => setFormatMenuOpen((open) => !open)}>
-              {activeBlockLabel}<Icon name={formatMenuOpen ? 'arrow-up-2' : 'arrow-down-2'} />
-            </button>
-            {formatMenuOpen && (
-              <div className="glossaryFormatDropdown" role="menu">
-                <button type="button" className={`spaceButton ${editor.isActive('paragraph') ? 'active' : ''}`} role="menuitem" onClick={() => { editor.chain().focus().setParagraph().run(); setFormatMenuOpen(false) }}>{t('glossary.paragraph')}</button>
-                {[1, 2, 3, 4, 5].map((level) => (
-                  <button key={level} type="button" className={`spaceButton headingOption heading${level} ${editor.isActive('heading', { level }) ? 'active' : ''}`} role="menuitem" onClick={() => { editor.chain().focus().toggleHeading({ level: level as 1 | 2 | 3 | 4 | 5 }).run(); setFormatMenuOpen(false) }}>{t('documentEditor.heading', { level })}</button>
-                ))}
-              </div>
-            )}
-          </div>
-          <span className="glossaryToolbarDivider" />
-            <button type="button" className={`spaceButton ${editor.isActive('bold') ? 'active' : ''}`} aria-label={t('glossary.bold')} onClick={() => editor.chain().focus().toggleBold().run()}><Icon name="text-bold-light" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive('italic') ? 'active' : ''}`} aria-label={t('glossary.italic')} onClick={() => editor.chain().focus().toggleItalic().run()}><Icon name="text-italic-light" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive('strike') ? 'active' : ''}`} aria-label={t('glossary.strike')} onClick={() => editor.chain().focus().toggleStrike().run()}><Icon name="text-cross-light" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive('underline') ? 'active' : ''}`} aria-label={t('glossary.underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}><Icon name="text-underline-light" /></button>
-          <span className="glossaryToolbarDivider" />
-            <button type="button" className={`spaceButton ${editor.isActive({ textAlign: 'left' }) ? 'active' : ''}`} aria-label={t('glossary.alignLeft')} onClick={() => editor.chain().focus().setTextAlign('left').run()}><Icon name="mingcute-align-left-line" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive({ textAlign: 'center' }) ? 'active' : ''}`} aria-label={t('glossary.alignCenter')} onClick={() => editor.chain().focus().setTextAlign('center').run()}><Icon name="mingcute-align-center-line" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive({ textAlign: 'right' }) ? 'active' : ''}`} aria-label={t('glossary.alignRight')} onClick={() => editor.chain().focus().setTextAlign('right').run()}><Icon name="mingcute-align-right-line" /></button>
-          <span className="glossaryToolbarDivider" />
-            <button type="button" className={`spaceButton ${editor.isActive('bulletList') ? 'active' : ''}`} aria-label={t('glossary.bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}><Icon name="mingcute-list-check-line" className="mingcuteToolbarIcon" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive('orderedList') ? 'active' : ''}`} aria-label={t('glossary.orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}><Icon name="mingcute-list-ordered-line" className="mingcuteToolbarIcon" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive('blockquote') ? 'active' : ''}`} aria-label={t('glossary.blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()}><Icon name="mingcute-blockquote-line" className="mingcuteToolbarIcon" /></button>
-            <button type="button" className={`spaceButton ${editor.isActive('callout') ? 'active' : ''}`} aria-label={t('glossary.callout')} onClick={() => editor.chain().focus().toggleWrap('callout').run()}><Icon name="information-circle-light" /></button>
-            <button type="button" className="spaceButton" aria-label={t('glossary.horizontalRule')} onClick={() => editor.chain().focus().setHorizontalRule().run()}>―</button>
-          <span className="glossaryToolbarDivider" />
-            <button type="button" className="spaceButton" aria-label={t('glossary.externalLink')} onClick={() => { setLinkDialog('external'); setLinkValue(''); setLinkSearch('') }}><Icon name="link-minimalistic-light" /></button>
-            <button type="button" className="spaceButton" aria-label={t('glossary.internalLink')} onClick={() => { setLinkDialog('internal'); setLinkValue(''); setLinkSearch('') }}><Icon name="notebook-bookmark-light" /></button>
-            <button type="button" className="spaceButton" disabled={activeTable} aria-label={t('glossary.insertTable')} title={activeTable ? t('glossary.insertTableUnavailable') : undefined} onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Icon name="mingcute-table-line" className="mingcuteToolbarIcon" /></button>
-            <button type="button" className="spaceButton" disabled={!navigator.onLine || imageUploading} aria-label={t('glossary.insertImage')} onClick={() => setImagePickerOpen(true)}><Icon name="gallery-light" /></button>
-          <span className="glossaryToolbarDivider" />
-            <button type="button" className="spaceButton" disabled={!editor.can().chain().focus().undo().run()} aria-label={t('glossary.undo')} onClick={() => editor.chain().focus().undo().run()}><Icon name="mingcute-back-2-line" /></button>
-            <button type="button" className="spaceButton" disabled={!editor.can().chain().focus().redo().run()} aria-label={t('glossary.redo')} onClick={() => editor.chain().focus().redo().run()}><Icon name="mingcute-forward-2-line" /></button>
-          <span className="glossaryToolbarSpacer" />
-          {!saveStatusHost && saveStatusNode}
-            <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={imageUploading} hidden onChange={(event) => void uploadImage(event)} />
-            <StorageImagePickerDialog open={imagePickerOpen} onClose={() => setImagePickerOpen(false)} onSelect={(item) => void selectStoredImage(item)} onUpload={() => { setImagePickerOpen(false); imageInputRef.current?.click() }} />
-        </div>
-      )}
-
-      <div className={`glossaryMobileContextTray ${contextKey ? 'open' : ''}`} aria-hidden={!contextKey}>
-      {editable && linkDialog ? (
-        <form className="glossaryContextToolbar glossaryLinkToolbar" onSubmit={applyLink}>
-          {linkDialog === 'external' ? (
-            <input autoFocus type="url" value={linkValue} placeholder="https://" aria-label={t('glossary.externalLink')} onChange={(event) => setLinkValue(event.target.value)} />
-          ) : (
-            <div className="glossaryArticleSearch">
-              <input autoFocus type="search" value={linkSearch} placeholder={t('glossary.searchArticle')} aria-label={t('glossary.internalLink')} onChange={(event) => { setLinkSearch(event.target.value); setLinkValue('') }} />
-              {normalizedLinkSearch && !linkValue && (
-                <div className="glossaryArticleSearchResults" role="listbox" aria-label={t('glossary.articleSearchResults')}>
-                  {matchingArticles.length ? matchingArticles.map((item) => (
-                    <button key={item.id} type="button" role="option" aria-selected={false} className="spaceButton" onClick={() => { setLinkValue(item.id); setLinkSearch(item.title) }}>{item.title}</button>
-                  )) : <span>{t('glossary.noArticlesFound')}</span>}
+      <div className="glossaryArticleEditorControls">
+        {editable && (
+          <div className="glossaryToolbar" aria-label={t('glossary.formattingToolbar')}>
+            <div className="glossaryFormatSelector" ref={formatMenuRef}>
+              <button type="button" className="glossaryFormatSelectorButton spaceButton" aria-haspopup="menu" aria-expanded={formatMenuOpen} onClick={() => setFormatMenuOpen((open) => !open)}>
+                {activeBlockLabel}<Icon name={formatMenuOpen ? 'arrow-up-2' : 'arrow-down-2'} />
+              </button>
+              {formatMenuOpen && (
+                <div className="glossaryFormatDropdown" role="menu">
+                  <button type="button" className={`spaceButton ${editor.isActive('paragraph') ? 'active' : ''}`} role="menuitem" onClick={() => { editor.chain().focus().setParagraph().run(); setFormatMenuOpen(false) }}>{t('glossary.paragraph')}</button>
+                  {[1, 2, 3, 4, 5].map((level) => (
+                    <button key={level} type="button" className={`spaceButton headingOption heading${level} ${editor.isActive('heading', { level }) ? 'active' : ''}`} role="menuitem" onClick={() => { editor.chain().focus().toggleHeading({ level: level as 1 | 2 | 3 | 4 | 5 }).run(); setFormatMenuOpen(false) }}>{t('documentEditor.heading', { level })}</button>
+                  ))}
                 </div>
               )}
             </div>
-          )}
-          <button type="submit" className="spaceButton" disabled={!linkValue}>{t('common.confirm')}</button>
-          <button type="button" className="spaceButton" onClick={() => { setLinkDialog(null); setLinkValue(''); setLinkSearch('') }}>{t('common.cancel')}</button>
-        </form>
-      ) : editable && activeCalloutKind ? (
-        <div className="glossaryContextToolbar glossaryCalloutToolbar" aria-label={t('glossary.calloutTools')}>
-          <div className="glossaryContextButtons glossaryCalloutOptions">
-            {GLOSSARY_CALLOUT_KINDS.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                className={`spaceButton glossaryCalloutOption ${kind} ${activeCalloutKind === kind ? 'active' : ''}`}
-                aria-label={t(`glossary.callout${kind[0].toUpperCase()}${kind.slice(1)}`)}
-                onClick={() => editor.chain().focus().updateAttributes('callout', { kind }).run()}
-              >
-                <Icon name={CALLOUT_ICONS[kind]} />
-                <span>{t(`glossary.callout${kind[0].toUpperCase()}${kind.slice(1)}`)}</span>
-              </button>
-            ))}
+            <span className="glossaryToolbarDivider" />
+              <button type="button" className={`spaceButton ${editor.isActive('bold') ? 'active' : ''}`} aria-label={t('glossary.bold')} onClick={() => editor.chain().focus().toggleBold().run()}><Icon name="text-bold-light" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive('italic') ? 'active' : ''}`} aria-label={t('glossary.italic')} onClick={() => editor.chain().focus().toggleItalic().run()}><Icon name="text-italic-light" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive('strike') ? 'active' : ''}`} aria-label={t('glossary.strike')} onClick={() => editor.chain().focus().toggleStrike().run()}><Icon name="text-cross-light" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive('underline') ? 'active' : ''}`} aria-label={t('glossary.underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}><Icon name="text-underline-light" /></button>
+            <span className="glossaryToolbarDivider" />
+              <button type="button" className={`spaceButton ${editor.isActive({ textAlign: 'left' }) ? 'active' : ''}`} aria-label={t('glossary.alignLeft')} onClick={() => editor.chain().focus().setTextAlign('left').run()}><Icon name="mingcute-align-left-line" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive({ textAlign: 'center' }) ? 'active' : ''}`} aria-label={t('glossary.alignCenter')} onClick={() => editor.chain().focus().setTextAlign('center').run()}><Icon name="mingcute-align-center-line" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive({ textAlign: 'right' }) ? 'active' : ''}`} aria-label={t('glossary.alignRight')} onClick={() => editor.chain().focus().setTextAlign('right').run()}><Icon name="mingcute-align-right-line" /></button>
+            <span className="glossaryToolbarDivider" />
+              <button type="button" className={`spaceButton ${editor.isActive('bulletList') ? 'active' : ''}`} aria-label={t('glossary.bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}><Icon name="mingcute-list-check-line" className="mingcuteToolbarIcon" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive('orderedList') ? 'active' : ''}`} aria-label={t('glossary.orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}><Icon name="mingcute-list-ordered-line" className="mingcuteToolbarIcon" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive('blockquote') ? 'active' : ''}`} aria-label={t('glossary.blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()}><Icon name="mingcute-blockquote-line" className="mingcuteToolbarIcon" /></button>
+              <button type="button" className={`spaceButton ${editor.isActive('callout') ? 'active' : ''}`} aria-label={t('glossary.callout')} onClick={() => editor.chain().focus().toggleWrap('callout').run()}><Icon name="information-circle-light" /></button>
+              <button type="button" className="spaceButton" aria-label={t('glossary.horizontalRule')} onClick={() => editor.chain().focus().setHorizontalRule().run()}>―</button>
+            <span className="glossaryToolbarDivider" />
+              <button type="button" className="spaceButton" aria-label={t('glossary.externalLink')} onClick={() => { setLinkDialog('external'); setLinkValue(''); setLinkSearch('') }}><Icon name="link-minimalistic-light" /></button>
+              <button type="button" className="spaceButton" aria-label={t('glossary.internalLink')} onClick={() => { setLinkDialog('internal'); setLinkValue(''); setLinkSearch('') }}><Icon name="notebook-bookmark-light" /></button>
+              <button type="button" className="spaceButton" disabled={activeTable} aria-label={t('glossary.insertTable')} title={activeTable ? t('glossary.insertTableUnavailable') : undefined} onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Icon name="mingcute-table-line" className="mingcuteToolbarIcon" /></button>
+              <button type="button" className="spaceButton" disabled={!navigator.onLine || imageUploading} aria-label={t('glossary.insertImage')} onClick={() => setImagePickerOpen(true)}><Icon name="gallery-light" /></button>
+            <span className="glossaryToolbarDivider" />
+              <button type="button" className="spaceButton" disabled={!editor.can().chain().focus().undo().run()} aria-label={t('glossary.undo')} onClick={() => editor.chain().focus().undo().run()}><Icon name="mingcute-back-2-line" /></button>
+              <button type="button" className="spaceButton" disabled={!editor.can().chain().focus().redo().run()} aria-label={t('glossary.redo')} onClick={() => editor.chain().focus().redo().run()}><Icon name="mingcute-forward-2-line" /></button>
+            <span className="glossaryToolbarSpacer" />
+            {!saveStatusHost && saveStatusNode}
+              <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={imageUploading} hidden onChange={(event) => void uploadImage(event)} />
+              <StorageImagePickerDialog open={imagePickerOpen} onClose={() => setImagePickerOpen(false)} onSelect={(item) => void selectStoredImage(item)} onUpload={() => { setImagePickerOpen(false); imageInputRef.current?.click() }} />
           </div>
-        </div>
-      ) : editable && activeIllustration ? (
-        <div className="glossaryContextToolbar glossaryIllustrationToolbar" aria-label={t('glossary.illustrationSettings')}>
-          <label><span>{t('glossary.imageAltPrompt')}</span><input value={activeIllustration.alt} maxLength={500} onChange={(event) => updateIllustration({ alt: event.target.value })} onBlur={() => void saveIllustrationMetadata()} /></label>
-          <label><span>{t('glossary.imageCaptionPrompt')}</span><input value={activeIllustration.caption} maxLength={2000} onChange={(event) => updateIllustration({ caption: event.target.value })} onBlur={() => void saveIllustrationMetadata()} /></label>
-          <div className="glossaryContextButtons" aria-label={t('glossary.illustrationAlignment')}>
-            {(['left', 'center', 'right'] as const).map((alignment) => <button key={alignment} type="button" className={`spaceButton ${activeIllustration.alignment === alignment ? 'active' : ''}`} aria-label={t(`glossary.imageAlign${alignment[0].toUpperCase()}${alignment.slice(1)}`)} onClick={() => updateIllustration({ alignment })}>{alignment === 'left' ? <Icon name="mingcute-align-left-line" /> : alignment === 'center' ? <Icon name="mingcute-align-center-line" /> : <Icon name="mingcute-align-right-line" />}</button>)}
+        )}
+
+        <div className={`glossaryMobileContextTray ${contextKey ? 'open' : ''}`} aria-hidden={!contextKey}>
+        {editable && linkDialog ? (
+          <form className="glossaryContextToolbar glossaryLinkToolbar" onSubmit={applyLink}>
+            {linkDialog === 'external' ? (
+              <input autoFocus type="url" value={linkValue} placeholder="https://" aria-label={t('glossary.externalLink')} onChange={(event) => setLinkValue(event.target.value)} />
+            ) : (
+              <div className="glossaryArticleSearch">
+                <input autoFocus type="search" value={linkSearch} placeholder={t('glossary.searchArticle')} aria-label={t('glossary.internalLink')} onChange={(event) => { setLinkSearch(event.target.value); setLinkValue('') }} />
+                {normalizedLinkSearch && !linkValue && (
+                  <div className="glossaryArticleSearchResults" role="listbox" aria-label={t('glossary.articleSearchResults')}>
+                    {matchingArticles.length ? matchingArticles.map((item) => (
+                      <button key={item.id} type="button" role="option" aria-selected={false} className="spaceButton" onClick={() => { setLinkValue(item.id); setLinkSearch(item.title) }}>{item.title}</button>
+                    )) : <span>{t('glossary.noArticlesFound')}</span>}
+                  </div>
+                )}
+              </div>
+            )}
+            <button type="submit" className="spaceButton" disabled={!linkValue}>{t('common.confirm')}</button>
+            <button type="button" className="spaceButton" onClick={() => { setLinkDialog(null); setLinkValue(''); setLinkSearch('') }}>{t('common.cancel')}</button>
+          </form>
+        ) : editable && activeCalloutKind ? (
+          <div className="glossaryContextToolbar glossaryCalloutToolbar" aria-label={t('glossary.calloutTools')}>
+            <div className="glossaryContextButtons glossaryCalloutOptions">
+              {GLOSSARY_CALLOUT_KINDS.map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  className={`spaceButton glossaryCalloutOption ${kind} ${activeCalloutKind === kind ? 'active' : ''}`}
+                  aria-label={t(`glossary.callout${kind[0].toUpperCase()}${kind.slice(1)}`)}
+                  onClick={() => editor.chain().focus().updateAttributes('callout', { kind }).run()}
+                >
+                  <Icon name={CALLOUT_ICONS[kind]} />
+                  <span>{t(`glossary.callout${kind[0].toUpperCase()}${kind.slice(1)}`)}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      ) : editable && activeTable ? (
-        <div className="glossaryContextToolbar glossaryTableToolbar" aria-label={t('glossary.tableTools')}>
-          <div className="glossaryContextButtons">
-            <button type="button" className="spaceButton" aria-label={t('glossary.addTableRow')} onClick={() => editor.chain().focus().addRowAfter().run()}>+↕</button>
-            <button type="button" className="spaceButton" aria-label={t('glossary.deleteTableRow')} onClick={() => editor.chain().focus().deleteRow().run()}>−↕</button>
-            <button type="button" className="spaceButton" aria-label={t('glossary.addTableColumn')} onClick={() => editor.chain().focus().addColumnAfter().run()}>+↔</button>
-            <button type="button" className="spaceButton" aria-label={t('glossary.deleteTableColumn')} onClick={() => editor.chain().focus().deleteColumn().run()}>−↔</button>
-            <button type="button" className="spaceButton" aria-label={t('glossary.deleteTable')} onClick={() => editor.chain().focus().deleteTable().run()}>×▦</button>
+        ) : editable && activeIllustration ? (
+          <div className="glossaryContextToolbar glossaryIllustrationToolbar" aria-label={t('glossary.illustrationSettings')}>
+            <label><span>{t('glossary.imageAltPrompt')}</span><input value={activeIllustration.alt} maxLength={500} onChange={(event) => updateIllustration({ alt: event.target.value })} onBlur={() => void saveIllustrationMetadata()} /></label>
+            <label><span>{t('glossary.imageCaptionPrompt')}</span><input value={activeIllustration.caption} maxLength={2000} onChange={(event) => updateIllustration({ caption: event.target.value })} onBlur={() => void saveIllustrationMetadata()} /></label>
+            <div className="glossaryContextButtons" aria-label={t('glossary.illustrationAlignment')}>
+              {(['left', 'center', 'right'] as const).map((alignment) => <button key={alignment} type="button" className={`spaceButton ${activeIllustration.alignment === alignment ? 'active' : ''}`} aria-label={t(`glossary.imageAlign${alignment[0].toUpperCase()}${alignment.slice(1)}`)} onClick={() => updateIllustration({ alignment })}>{alignment === 'left' ? <Icon name="mingcute-align-left-line" /> : alignment === 'center' ? <Icon name="mingcute-align-center-line" /> : <Icon name="mingcute-align-right-line" />}</button>)}
+            </div>
           </div>
+        ) : editable && activeTable ? (
+          <div className="glossaryContextToolbar glossaryTableToolbar" aria-label={t('glossary.tableTools')}>
+            <div className="glossaryContextButtons">
+              <button type="button" className="spaceButton" aria-label={t('glossary.addTableRow')} onClick={() => editor.chain().focus().addRowAfter().run()}>+↕</button>
+              <button type="button" className="spaceButton" aria-label={t('glossary.deleteTableRow')} onClick={() => editor.chain().focus().deleteRow().run()}>−↕</button>
+              <button type="button" className="spaceButton" aria-label={t('glossary.addTableColumn')} onClick={() => editor.chain().focus().addColumnAfter().run()}>+↔</button>
+              <button type="button" className="spaceButton" aria-label={t('glossary.deleteTableColumn')} onClick={() => editor.chain().focus().deleteColumn().run()}>−↔</button>
+              <button type="button" className="spaceButton" aria-label={t('glossary.deleteTable')} onClick={() => editor.chain().focus().deleteTable().run()}>×▦</button>
+            </div>
+          </div>
+        ) : null}
         </div>
-      ) : null}
       </div>
 
       {offlineConflict && (
@@ -740,9 +756,9 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
       {overview ? (
         <div className="glossaryDocumentFlow">
           {overview}
-          <EditorContent className="glossaryEditorContent" editor={editor} />
+          {editorContent}
         </div>
-      ) : <EditorContent className="glossaryEditorContent" editor={editor} />}
+      ) : editorContent}
       {isMobile && onOpenTableOfContents && onToggleMode && <>
       <div className={`glossaryArticleMobileToolbar level-${editable ? mobileToolbarLevel : 'main'}`} aria-label={t('glossary.formattingToolbar')}>
         <div className="glossaryArticleMobileToolbarLevel">

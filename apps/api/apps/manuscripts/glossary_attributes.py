@@ -80,7 +80,8 @@ STANDARD_FIELDS = {
     "items": (
         StandardField("itemType", Kind.TEXT, "Item type", "Тип предмета", "Тып прадмета"),
         StandardField(
-            "owner", Kind.ARTICLE, "Owner", "Владелец", "Уладальнік", ("characters", "organizations")
+            "owner", Kind.ARTICLE, "Owner", "Владелец", "Уладальнік",
+            ("characters", "organizations"),
         ),
     ),
 }

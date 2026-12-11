@@ -1172,6 +1172,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     const overview = (
       <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
         categories={scope.categories.map((category) => ({ ...category, label: categoryLabel(category) }))}
+        articleOptions={articleOptions}
         onOpenRelatedArticle={(id) => void openArticle(id, 'relations')}
         tab={articleTab} onTabChange={setArticleTab}
         onAliasesChange={(aliases) => setActiveArticle((current) => (

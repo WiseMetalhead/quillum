@@ -182,6 +182,7 @@ export function GlossaryInspectorPanel({
           manuscriptId={manuscript.id}
           categoryId={activeArticle.categoryId}
           inspector
+          articleOptions={articles}
           onOpenArticle={(id) => void openArticle(id)}
         />
         <GlossaryArticleDocument

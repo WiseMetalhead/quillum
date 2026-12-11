@@ -5,7 +5,7 @@ import { GlossaryArticleAliases } from './GlossaryArticleAliases'
 import { GlossaryArticleMediaGallery } from './GlossaryArticleMediaGallery'
 import { GlossaryArticleRelations } from './GlossaryArticleRelations'
 import type { RelationCategory } from './GlossaryRelationTargetPicker'
-import type { GlossaryArticle, GlossaryArticleAlias } from './GlossaryTypes'
+import type { GlossaryArticle, GlossaryArticleAlias, GlossaryArticleSummary } from './GlossaryTypes'
 import { setGlossaryOverviewCollapsed, useGlossaryOverviewCollapsed } from './useGlossaryOverviewCollapsed'
 import './GlossaryArticleDetails.css'
 
@@ -22,6 +22,7 @@ type Props = {
   article: GlossaryArticle
   manuscriptId: string
   categories: RelationCategory[]
+  articleOptions: GlossaryArticleSummary[]
   onOpenRelatedArticle: (id: string) => void
   tab: GlossaryArticleTab
   onTabChange: (tab: GlossaryArticleTab) => void
@@ -31,7 +32,7 @@ type Props = {
 }
 
 export function GlossaryArticleDetails({
-  article, manuscriptId, categories, onOpenRelatedArticle, tab, onTabChange, onAliasesChange, onError, children,
+  article, manuscriptId, categories, articleOptions, onOpenRelatedArticle, tab, onTabChange, onAliasesChange, onError, children,
 }: Props) {
   const { t } = useTranslation()
   const id = useId()
@@ -71,7 +72,7 @@ export function GlossaryArticleDetails({
           categoryName: sourceCategory?.name ?? '',
           categoryPosition: sourceCategory?.position ?? 0,
         }}
-        manuscriptId={manuscriptId} categories={categories}
+        manuscriptId={manuscriptId} categories={categories} articleOptions={articleOptions}
         active={!collapsed && tab === 'relations'} onOpenArticle={onOpenRelatedArticle} />
     ),
     media: (

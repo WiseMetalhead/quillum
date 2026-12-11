@@ -1,25 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import type { GlossaryRelation, GlossaryRelationTarget } from '../../types'
 import { ActionDialog } from '../shared/ActionDialog'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
+import { GlossaryArticleLink } from './GlossaryArticleLink'
 import { GlossaryRelationDialog } from './GlossaryRelationDialog'
 import type { RelationCategory } from './GlossaryRelationTargetPicker'
+import type { GlossaryArticleSummary } from './GlossaryTypes'
 import { useGlossaryAttributeOnline } from './useGlossaryAttributeEnvironment'
 import './GlossaryArticleRelations.css'
 
 type Props = {
   source: GlossaryRelationTarget
   categories: RelationCategory[]
+  articleOptions: GlossaryArticleSummary[]
   manuscriptId: string
   active: boolean
   onOpenArticle: (id: string) => void
 }
 
-export function GlossaryArticleRelations({ source, categories, manuscriptId, active, onOpenArticle }: Props) {
+export function GlossaryArticleRelations({ source, categories, articleOptions, manuscriptId, active, onOpenArticle }: Props) {
   const { t, i18n } = useTranslation()
+  const articlePreviews = useMemo(
+    () => new Map(articleOptions.map((article) => [article.id, article])),
+    [articleOptions],
+  )
   const online = useGlossaryAttributeOnline()
   const base = '/api/manuscripts/' + manuscriptId + '/glossary/articles/' + source.id + '/'
   const [relations, setRelations] = useState<GlossaryRelation[] | null>(null)
@@ -107,9 +114,9 @@ export function GlossaryArticleRelations({ source, categories, manuscriptId, act
                   <div className="glossaryRelationRowContent">
                     <div className="glossaryRelationRowHeading">
                       {row.color && <span className="glossaryRelationSwatch" style={{ backgroundColor: row.color }} aria-hidden="true" />}
-                      <span>{row.type.name ?? t('glossary.relations.types.' + row.type.key)}</span>
-                      <button type="button" className="spaceButton glossaryRelationLink" disabled={!online}
-                        onClick={() => onOpenArticle(row.target.id)}>{row.target.title}</button>
+                      <span className="glossaryRelationType">{row.type.name ?? t('glossary.relations.types.' + row.type.key)}</span>
+                      <GlossaryArticleLink title={row.target.title} article={articlePreviews.get(row.target.id)}
+                        disabled={!online} onOpen={() => onOpenArticle(row.target.id)} />
                     </div>
                     {row.description && <p>{row.description}</p>}
                   </div>

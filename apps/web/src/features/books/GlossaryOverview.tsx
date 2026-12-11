@@ -1,9 +1,10 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { API_BASE, ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
+import { GlossaryArticleLink } from './GlossaryArticleLink'
 import { GlossaryAttributeEditor } from './GlossaryAttributeEditor'
 import { useGlossaryAttributeMobile, useGlossaryAttributeOnline } from './useGlossaryAttributeEnvironment'
 import { GlossaryAttributeCreateForm, GlossaryAttributeMobileSheet } from './GlossaryAttributeManager'
@@ -81,16 +82,16 @@ function previewAttributeInput(
   return value
 }
 
-function AttributeReadValue({ field, onOpenArticle }: {
+function AttributeReadValue({ field, previews, onOpenArticle }: {
   field: GlossaryAttributeField
+  previews?: ReadonlyMap<string, GlossaryArticleSummary>
   onOpenArticle?: (id: string) => void
 }) {
   const { t, i18n } = useTranslation()
   const { value } = field
   const link = (target: GlossaryAttributeLink) => onOpenArticle ? (
-    <button className="spaceButton glossaryAttributeLink" type="button" onClick={() => onOpenArticle(target.id)}>
-      {target.title}
-    </button>
+    <GlossaryArticleLink title={target.title} article={previews?.get(target.id)}
+      onOpen={() => onOpenArticle(target.id)} />
   ) : <span>{target.title}</span>
   if (value === null) return <span aria-label={t('glossary.attributes.unset')}>—</span>
   if (isGlossaryAttributeLink(value)) return link(value)
@@ -129,6 +130,10 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   onOpenArticle,
 }, ref) {
   const { t } = useTranslation()
+  const articlePreviews = useMemo(
+    () => new Map(articleOptions.map((article) => [article.id, article])),
+    [articleOptions],
+  )
   const bodyId = useId()
   const collapsed = useGlossaryOverviewCollapsed()
   const online = useGlossaryAttributeOnline()
@@ -358,7 +363,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
       {displayed?.map((field) => (
         <div className="glossaryOverviewField" key={field.id}>
           <dt>{label(field)}</dt>
-          <dd><AttributeReadValue field={field} onOpenArticle={onOpenArticle} /></dd>
+          <dd><AttributeReadValue field={field} previews={articlePreviews} onOpenArticle={onOpenArticle} /></dd>
         </div>
       ))}
     </dl>

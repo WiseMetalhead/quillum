@@ -77,6 +77,8 @@
 .glossaryRelationRowContent {
   flex: 1 1 auto;
   min-width: 0;
+  color: var(--color-text-primary);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
@@ -86,21 +88,13 @@
 
 .glossaryRelationRowContent p {
   white-space: pre-wrap;
-  font-size: 13px;
   line-height: 1.5;
 }
 
-.glossaryRelationLink {
-  padding: 0;
-  border: 0;
-  color: var(--color-action-primary);
-  background: transparent;
-  cursor: pointer;
-  text-align: start;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+.glossaryRelationType {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .glossaryRelationRow > button.glossaryRelationIconAction {

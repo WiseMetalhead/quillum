@@ -164,25 +164,6 @@
   flex: 1 1 135px;
 }
 
-.glossaryAttributeLink {
-  color: var(--color-action-primary);
-}
-
-.glossaryAttributeLink {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: start;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  overflow-wrap: anywhere;
-}
-
-.glossaryOverview .glossaryOverviewField button.glossaryAttributeLink {
-  font-size: inherit;
-  line-height: inherit;
-}
-
 .glossaryAttributeSelected,
 .glossaryAttributeLinks {
   padding: 0;

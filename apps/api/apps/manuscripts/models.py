@@ -1320,3 +1320,80 @@ class EditorPreference(models.Model):
         default=SPELLCHECK_DICTIONARY_RU,
     )
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class GlossaryRelationType(models.Model):
+    glossary = models.ForeignKey(
+        Glossary, on_delete=models.CASCADE, related_name="custom_relation_types"
+    )
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    # Keep the original pair even if a category is removed after its articles move.
+    source_category_uuid = models.UUIDField()
+    target_category_uuid = models.UUIDField()
+    name = models.CharField(max_length=80)
+    normalized_name = models.TextField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "glossary", "source_category_uuid", "target_category_uuid", "normalized_name",
+                ],
+                name="unique_glossary_relation_type",
+            ),
+        ]
+
+
+class GlossaryRelation(models.Model):
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    source = models.ForeignKey(
+        GlossaryArticle, on_delete=models.CASCADE, related_name="relations_created"
+    )
+    target = models.ForeignKey(
+        GlossaryArticle, on_delete=models.CASCADE, related_name="relations_received"
+    )
+    description = models.TextField(blank=True, default="")
+    color = models.CharField(max_length=7, blank=True, default="")
+    revision = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(source=models.F("target")),
+                name="glossary_relation_distinct_articles",
+            ),
+        ]
+
+
+class GlossaryRelationDirection(models.Model):
+    relation = models.ForeignKey(
+        GlossaryRelation, on_delete=models.CASCADE, related_name="directions"
+    )
+    source = models.ForeignKey(
+        GlossaryArticle, on_delete=models.CASCADE, related_name="outgoing_relations"
+    )
+    target = models.ForeignKey(
+        GlossaryArticle, on_delete=models.CASCADE, related_name="incoming_relations"
+    )
+    # Stable built-in key or the public UUID of custom_type.
+    type_key = models.CharField(max_length=36)
+    custom_type = models.ForeignKey(
+        GlossaryRelationType, on_delete=models.RESTRICT, null=True, blank=True
+    )
+
+    # NULL inherits the relation color. An empty override explicitly uses the default accent.
+    color_override = models.CharField(max_length=7, blank=True, null=True)
+
+    @property
+    def color(self):
+        return self.relation.color if self.color_override is None else self.color_override
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "target", "type_key"], name="unique_glossary_relation_direction"
+            ),
+            models.UniqueConstraint(
+                fields=["relation", "source"], name="unique_glossary_relation_source"
+            ),
+        ]

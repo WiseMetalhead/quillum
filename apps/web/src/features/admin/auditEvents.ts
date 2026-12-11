@@ -98,6 +98,7 @@ export const AUDIT_EVENT_CODES = [
   'manuscript.glossary_article_linked',
   'manuscript.glossary_article_metadata_updated',
   'manuscript.glossary_attributes_updated',
+  'manuscript.glossary_relations_updated',
   'manuscript.glossary_article_unlinked',
   'manuscript.glossary_category_created',
   'manuscript.glossary_category_deleted',

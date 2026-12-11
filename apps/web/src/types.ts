@@ -809,3 +809,46 @@ export type Pagination = {
   hasNext: boolean
   hasPrevious: boolean
 }
+
+export type GlossaryRelationTarget = {
+  id: string
+  title: string
+  categoryId: string
+  categoryKey: string | null
+  categoryName: string
+  categoryPosition: number
+}
+
+export type GlossaryRelationType = {
+  key: string
+  name: string | null
+}
+
+export type GlossaryRelation = {
+  id: string
+  target: GlossaryRelationTarget
+  type: GlossaryRelationType
+  reverseType: GlossaryRelationType | null
+  reverseColor: string | null
+  description: string
+  color: string
+  revision: number
+}
+
+export type GlossarySystemRelationType = {
+  key: string
+  group: string
+  inverse: string | null
+  autoReverse: boolean
+}
+
+export type GlossaryRelationTypes = {
+  systemTypes: GlossarySystemRelationType[]
+  reverseSystemTypes: GlossarySystemRelationType[]
+  customTypes: {
+    key: string
+    name: string
+    sourceCategoryId: string
+    targetCategoryId: string
+  }[]
+}

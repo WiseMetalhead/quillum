@@ -38,6 +38,17 @@
   box-shadow: 0 14px 34px rgb(var(--color-shadow-rgb) / 18%);
 }
 
+.noteColorPicker[data-inline] {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.noteColorPicker[data-inline] .noteColorPopover {
+  position: static;
+  z-index: auto;
+  width: min(246px, 100%);
+}
+
 .noteColorPopoverHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .noteColorPopoverHeader strong { font-size: 12px; }
 .noteColorPopoverHeader button { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; color: var(--color-text-muted); background: transparent; cursor: pointer; }

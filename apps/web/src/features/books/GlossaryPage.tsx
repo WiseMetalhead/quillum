@@ -360,6 +360,9 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   const [categorySubmitting, setCategorySubmitting] = useState(false)
   const [deletingCategory, setDeletingCategory] = useState<GlossaryCategory | null>(null)
   const [deleteArticleOpen, setDeleteArticleOpen] = useState(false)
+  const [deleteRelationCount, setDeleteRelationCount] = useState<number | null>(null)
+  const [deleteRelationCountError, setDeleteRelationCountError] = useState('')
+  const [deleteRelationCountRetry, setDeleteRelationCountRetry] = useState(0)
   const [exportArticleOpen, setExportArticleOpen] = useState(false)
   const [articleExporting, setArticleExporting] = useState(false)
   const [articleExportError, setArticleExportError] = useState('')
@@ -633,7 +636,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     }
   }
 
-  const openArticle = useCallback((articleId: string) => requestArticleAction(async () => {
+  const openArticle = useCallback((articleId: string, initialTab: GlossaryArticleTab = 'overview') => requestArticleAction(async () => {
     if (!articleId || await articleDocumentRef.current?.flush() === false) return
     setArticleMenuOpen(false)
     setMobileArticleTocOpen(false)
@@ -643,7 +646,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         `/api/manuscripts/${manuscript.id}/glossary/articles/${articleId}/`,
       )
       setActiveArticle(payload.article)
-      setArticleTab('overview')
+      setArticleTab(initialTab)
       setArticleEditing(false)
     } catch (error) {
       onError(error instanceof Error ? error.message : t('glossary.openFailed'))
@@ -924,10 +927,32 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     })
   }
 
+  const deleteArticleId = deleteArticleOpen ? activeArticle?.id : null
+  useEffect(() => {
+    if (!deleteArticleId) return
+    const controller = new AbortController()
+    void apiRequest<{ count: number }>(
+      '/api/manuscripts/' + manuscript.id + '/glossary/articles/' + deleteArticleId + '/relations/?countOnly=1',
+      { signal: controller.signal },
+    ).then(
+      ({ count }) => { if (!controller.signal.aborted) setDeleteRelationCount(count) },
+      (error: unknown) => {
+        if (!controller.signal.aborted) setDeleteRelationCountError(
+          error instanceof ApiError
+            ? t('errors.' + error.code, { defaultValue: error.code })
+            : t('glossary.relations.loadError'),
+        )
+      },
+    )
+    return () => controller.abort()
+  }, [deleteArticleId, deleteRelationCountRetry, manuscript.id, t])
+
   function openArticleDelete() {
     setArticleMenuOpen(false)
     requestArticleAction(() => {
       clearArticleReferenceError()
+      setDeleteRelationCount(null)
+      setDeleteRelationCountError('')
       setDeleteArticleOpen(true)
     })
   }
@@ -996,18 +1021,23 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   }
 
   async function deleteArticle(afterDelete: () => void) {
-    if (!activeArticle) return
+    if (!activeArticle || deleteRelationCount === null || articleSubmitting) return
     clearArticleReferenceError()
     setArticleSubmitting(true)
     try {
       await apiRequest(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/`,
+        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/?confirmRelationCount=${deleteRelationCount}`,
         { method: 'DELETE' },
       )
       await Promise.all([loadScope(), loadArticles(), loadArticleOptions()])
       afterDelete()
     } catch (error) {
-      if (!showArticleReferences(error)) onError(error instanceof Error ? error.message : t('glossary.deleteFailed'))
+      if (error instanceof ApiError && error.code === 'glossary_relation_count_changed') {
+        setDeleteRelationCount(error.details.relationCount ?? null)
+        setDeleteRelationCountError(t('errors.glossary_relation_count_changed'))
+      } else if (!showArticleReferences(error)) {
+        onError(error instanceof Error ? error.message : t('glossary.deleteFailed'))
+      }
     } finally {
       setArticleSubmitting(false)
     }
@@ -1141,6 +1171,8 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     const pinOverview = articleEditing && wideArticle
     const overview = (
       <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
+        categories={scope.categories.map((category) => ({ ...category, label: categoryLabel(category) }))}
+        onOpenRelatedArticle={(id) => void openArticle(id, 'relations')}
         tab={articleTab} onTabChange={setArticleTab}
         onAliasesChange={(aliases) => setActiveArticle((current) => (
           current?.id === activeArticle.id ? { ...current, aliases } : current
@@ -1402,10 +1434,25 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
           >
             {({ close, closing, finishAfterExit }) => <div className="standardDialogSection">
               <p>{t('glossary.deleteArticleLead', { title: activeArticle.title })}</p>
+              {deleteRelationCount === null && !deleteRelationCountError && (
+                <TadpoleLoadingState label={t('glossary.relations.loading')} />
+              )}
+              {deleteRelationCount !== null && deleteRelationCount > 0 && (
+                <p>{t('glossary.relations.articleDeleteCount', { count: deleteRelationCount })}</p>
+              )}
+              {deleteRelationCountError && (
+                <div role="alert">
+                  <p>{deleteRelationCountError}</p>
+                  {deleteRelationCount === null && <button type="button" className="spaceButton glossaryAttributeAction" onClick={() => {
+                    setDeleteRelationCountError('')
+                    setDeleteRelationCountRetry((value) => value + 1)
+                  }}>{t('glossary.relations.retry')}</button>}
+                </div>
+              )}
               {renderArticleReferences()}
               <footer className="standardDialogFooter">
                 <button type="button" className="dialogCancel spaceButton" disabled={articleSubmitting || closing} onClick={close}>{t('common.cancel')}</button>
-                <button type="button" className="dialogSubmit danger spaceButton" disabled={articleSubmitting} onClick={() => void deleteArticle(() => finishAfterExit(() => { setDeleteArticleOpen(false); setActiveArticle(null) }))}>{t(articleSubmitting ? 'account.deleting' : 'common.delete')}</button>
+                <button type="button" className="dialogSubmit danger spaceButton" disabled={articleSubmitting || closing || deleteRelationCount === null} onClick={() => void deleteArticle(() => finishAfterExit(() => { setDeleteArticleOpen(false); setActiveArticle(null) }))}>{t(articleSubmitting ? 'account.deleting' : 'common.delete')}</button>
               </footer>
             </div>}
           </GlossaryArticleBottomSheetFrame>

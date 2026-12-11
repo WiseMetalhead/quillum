@@ -37,6 +37,7 @@ type ApiPayload = {
   limit?: number
   saveGeneration?: number
   attributesRevision?: number
+  relationCount?: number
   references?: { id: string; title: string }[]
   tier?: string
   support?: ApiSupportContext

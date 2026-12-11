@@ -32,6 +32,7 @@ from apps.manuscripts.glossary_exports import (
     GlossaryExportError,
     build_account_glossary_document,
 )
+from apps.manuscripts.glossary_relations import relation_directions, relation_type_payload
 from apps.manuscripts.models import (
     Document,
     Glossary,
@@ -344,6 +345,11 @@ def _export_glossary(
         GlossaryArticle.objects.filter(glossary=glossary)
         .select_related("category")
         .prefetch_related(
+            Prefetch(
+                "outgoing_relations",
+                queryset=relation_directions(),
+                to_attr="export_relation_directions",
+            ),
             "assets__media",
             Prefetch(
                 "attribute_values",
@@ -358,6 +364,17 @@ def _export_glossary(
     extension = "md" if export_format == "markdown" else "html"
     scope_id = str(
         glossary.series.public_id if glossary.series_id else glossary.manuscript.public_id
+    )
+    manifest["glossaryRelationTypes"].extend(
+        {
+            "id": str(item.public_id),
+            "scope": glossary.scope_type,
+            "scopeId": scope_id,
+            "sourceCategoryId": str(item.source_category_uuid),
+            "targetCategoryId": str(item.target_category_uuid),
+            "name": item.name,
+        }
+        for item in glossary.custom_relation_types.order_by("id")
     )
     for order, category in enumerate(categories, start=1):
         segment = names.segment(
@@ -448,6 +465,17 @@ def _export_glossary(
                 "position": article_order[article.category_id],
                 "sourceOrder": article_order[article.category_id],
                 "favourite": article.is_favourite,
+                "relations": [
+                    {
+                        "id": str(row.relation.public_id),
+                        "sourceId": str(article.public_id),
+                        "targetId": str(row.target.public_id),
+                        "type": relation_type_payload(row),
+                        "description": row.relation.description,
+                        "color": row.color,
+                    }
+                    for row in article.export_relation_directions
+                ],
                 "attributeValues": {
                     str(row.definition.public_id): value_payload(row)
                     for row in article.export_attribute_values
@@ -866,6 +894,7 @@ def _build_account_export(export: AccountExport) -> AccountExportBuild:
         "manuscripts": [],
         "glossaryCategories": [],
         "glossaryArticles": [],
+        "glossaryRelationTypes": [],
         "noteBoards": [],
         "noteTags": [],
         "notes": [],

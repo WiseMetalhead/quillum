@@ -5,8 +5,8 @@
 .glossaryArticleTabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 360px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 480px);
   min-width: 0;
 }
 
@@ -37,7 +37,6 @@
 .glossaryArticleTabIndicator {
   position: absolute;
   bottom: 1px;
-  left: calc(100% / 6);
   width: 32px;
   height: 2px;
   border-radius: 2px;
@@ -48,8 +47,6 @@
   pointer-events: none;
 }
 
-.glossaryArticleTabs[data-tab='media'] .glossaryArticleTabIndicator { left: 50%; }
-.glossaryArticleTabs[data-tab='aliases'] .glossaryArticleTabIndicator { left: calc(100% * 5 / 6); }
 .glossaryArticleTabs[data-expanded='true'] .glossaryArticleTabIndicator { opacity: 1; }
 
 .glossaryArticleDetails [role='tabpanel']:focus-visible {

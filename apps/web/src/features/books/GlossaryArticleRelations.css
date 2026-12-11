@@ -1,0 +1,449 @@
+.glossaryArticleRelations,
+.glossaryRelationFormBody,
+.glossaryRelationFields,
+.glossaryRelationTargetPicker {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.glossaryRelationFields,
+.glossaryRelationTargetPicker {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+
+.glossaryRelationFields legend,
+.glossaryRelationTargetPicker legend,
+.glossaryRelationColor legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.glossaryArticleRelations p,
+.glossaryRelationGroup h3,
+.glossaryRelationRowContent p {
+  margin: 0;
+}
+
+.glossaryRelationActions,
+.glossaryRelationPalette,
+.glossaryRelationRowHeading,
+.glossaryRelationObject,
+.glossaryRelationPagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.glossaryRelationIconAction svg {
+  width: 18px;
+  height: 18px;
+}
+
+.glossaryRelationGroup h3 {
+  color: var(--color-text-secondary-strong);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.glossaryRelationGroup ul,
+.glossaryRelationCandidates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glossaryRelationGroup > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  column-gap: 16px;
+}
+
+.glossaryRelationRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  border-top: 1px solid var(--color-border-subtle);
+  padding-block: 6px;
+}
+
+.glossaryRelationRowContent {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.glossaryRelationRowHeading {
+  min-height: 36px;
+}
+
+.glossaryRelationRowContent p {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.glossaryRelationType {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.glossaryRelationRow > button.glossaryRelationIconAction {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.glossaryRelationMore {
+  display: grid;
+  width: 36px;
+  min-height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.glossaryRelationMore > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.glossaryRelationMore:is(:focus-visible, [aria-expanded='true']) {
+  color: var(--color-action-primary);
+  background: var(--color-action-surface);
+}
+
+.glossaryRelationMore:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.glossaryRelationSwatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-border-subtle);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.glossaryRelationObject,
+.glossaryRelationPreview,
+.glossaryRelationReverse {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.glossaryRelationObject,
+.glossaryRelationCandidates {
+  overflow-wrap: anywhere;
+}
+
+.glossaryRelationObject strong,
+.glossaryRelationCandidates strong {
+  flex: 1 1 10ch;
+}
+
+.glossaryRelationObject > span,
+.glossaryRelationCandidates button > span {
+  color: var(--color-text-secondary-strong);
+  font-size: 12px;
+}
+
+.glossaryRelationCandidates {
+  overflow: auto;
+  max-height: 14rem;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 8px;
+}
+
+.glossaryRelationCandidates li + li {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.glossaryRelationCandidates button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.glossaryRelationCandidates button:is(:hover, :focus-visible) {
+  background: var(--color-surface-subtle);
+}
+
+.glossaryRelationCandidates button:focus-visible {
+  outline: 2px solid var(--color-action-border);
+  outline-offset: -2px;
+}
+
+.glossaryRelationReverseToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.glossaryRelationReverseToggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-action-primary);
+}
+
+.glossaryRelationColor {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.glossaryRelationPalette {
+  gap: 3px;
+}
+
+button.glossaryRelationPreset {
+  display: grid;
+  width: 32px;
+  min-height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.glossaryRelationPreset > span {
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+}
+
+button.glossaryRelationPreset:is(:hover, :focus-visible, [aria-pressed='true']) {
+  border-color: var(--color-action-border);
+  background: var(--color-surface-subtle);
+}
+
+.glossaryRelationDialog > .standardDialogContent {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.glossaryRelationDialog > .standardDialogContent > .glossaryRelationForm {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+.glossaryRelationFormBody {
+  align-content: start;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px;
+}
+
+.glossaryRelationFixed {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.glossaryRelationFixed > .standardDialogFooter {
+  position: static;
+  margin: 0;
+  padding: 12px 24px;
+  border: 0;
+}
+
+.glossaryRelationFixed > .glossaryRelationError {
+  margin: 0;
+  padding: 8px 24px 0;
+}
+
+.glossaryRelationPreview {
+  display: grid;
+  gap: 6px;
+  margin: 12px 24px 0;
+  background: var(--color-surface-subtle);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.glossaryRelationPreviewDiagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.glossaryRelationPreviewDiagram > strong,
+.glossaryRelationPreviewEdgeLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glossaryRelationPreviewEdges,
+.glossaryRelationPreviewEdge {
+  display: grid;
+  min-width: 0;
+}
+
+.glossaryRelationPreviewEdge[data-direction='reverse'] .glossaryRelationPreviewArrow {
+  grid-row: 1;
+}
+
+.glossaryRelationPreviewArrow {
+  position: relative;
+  height: 2px;
+  margin: 5px 5px 6px;
+  color: var(--color-action-primary);
+  background: currentColor;
+}
+
+.glossaryRelationPreviewEdge:not([data-direction='reverse']) .glossaryRelationPreviewArrow::after,
+.glossaryRelationPreviewEdge:not([data-direction='forward']) .glossaryRelationPreviewArrow::before {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: '';
+}
+
+.glossaryRelationPreviewArrow::after {
+  inset-inline-end: 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.glossaryRelationPreviewArrow::before {
+  inset-inline-start: 0;
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+.glossaryRelationError {
+  color: var(--color-danger-text, var(--color-text-primary));
+}
+
+@media (max-width: 520px) {
+  .glossaryRelationGroup > ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glossaryRelationRow {
+    align-items: center;
+  }
+
+  .glossaryRelationRowHeading {
+    min-height: 0;
+  }
+
+  .glossaryRelationActions {
+    justify-content: center;
+  }
+
+  .glossaryRelationCandidates button {
+    min-height: 44px;
+  }
+
+  .glossaryRelationFormBody {
+    padding: 16px;
+  }
+
+  .glossaryRelationFields.glossaryRelationMobileRows {
+    gap: 0;
+    border-block: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationMobileRows > .glossaryRelationReverseToggle {
+    width: 100%;
+    min-height: 48px;
+    padding: 8px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationMobileRows > .glossaryRelationReverseToggle ~ button.glossaryAttributeMobileRow {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationMobileRows > .glossaryRelationReverse {
+    width: auto;
+    margin: 4px 8px 8px;
+    padding-inline: 8px;
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .glossaryRelationKeepTarget {
+    justify-self: start;
+  }
+
+  .glossaryRelationMobileColorSwatch {
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+  }
+
+  .glossaryRelationMobileFieldForm .dialogField {
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+  }
+
+  .glossaryRelationMobileFieldForm .dialogField > span {
+    color: var(--color-text-secondary-strong);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .glossaryRelationFixed {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .glossaryRelationPreview {
+    margin: 8px 16px 0;
+  }
+}

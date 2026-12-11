@@ -649,42 +649,13 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
 }
 
-.glossaryArticleContents,
 .glossaryArticleMain {
   min-width: 0;
   min-height: 0;
-}
-
-.glossaryArticleContents {
-  overflow-y: auto;
-  border-right: 1px solid var(--glossary-border, var(--color-border));
-  background: var(--color-surface-raised);
-}
-
-.glossaryArticleContents > header {
-  min-height: 62px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--glossary-border, var(--color-border));
-}
-
-.glossaryArticleContents h2 {
-  margin: 0;
-  overflow: hidden;
-  color: var(--color-text-primary);
-  font-size: 16px;
-  font-weight: 750;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.glossaryArticleMain {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
@@ -708,7 +679,7 @@
 .glossaryArticleIntro {
   min-height: 82px;
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) auto;
+  grid-template-columns: 34px 62px minmax(0, 1fr) auto;
   gap: 13px;
   align-items: center;
   padding: 10px 18px;
@@ -896,34 +867,122 @@
   flex: 0 0 auto;
 }
 
-.glossaryToc {
-  display: grid;
-  gap: 2px;
-  padding: 12px 10px 24px;
-  color: var(--color-text-secondary);
-  background: transparent;
-  font-size: 11px;
+.glossaryArticleEditorControls {
+  display: contents;
 }
 
-.glossaryToc button {
-  min-height: 34px;
-  padding-top: 7px;
-  padding-right: 10px;
-  padding-bottom: 7px;
-  border: 0;
-  border-radius: 6px;
-  color: var(--color-text-muted);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
-}
+@media (min-width: 521px) {
+  .glossaryArticlePage .glossaryArticleEditorControls {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: block;
+  }
 
-.glossaryToc button:hover {
-  color: var(--color-action-primary);
-  background: var(--color-action-surface);
+  .glossaryArticlePage .glossaryArticleEditorControls :is(.glossaryToolbar, .glossaryContextToolbar) {
+    position: relative;
+    top: auto;
+    flex-wrap: wrap;
+  }
+
+  .glossaryArticlePage .glossaryTiptap {
+    padding-inline-start: clamp(46px, 5vw, 64px);
+  }
+
+  .glossaryArticlePage .glossaryTiptap > :is(h1, h2, h3, h4, h5) {
+    scroll-margin-top: calc(var(--glossary-editor-controls-height, 0px) + 10px);
+  }
+
+  .glossaryFloatingToc {
+    position: sticky;
+    top: var(--glossary-editor-controls-height, 0px);
+    z-index: 5;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .glossaryFloatingTocControls {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline-start: 8px;
+    display: grid;
+    justify-items: start;
+    width: min(320px, calc(100% - 16px));
+    gap: 6px;
+  }
+
+  button.glossaryFloatingTocTrigger {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    padding: 0;
+    color: var(--color-text-secondary-strong);
+    background: var(--color-surface);
+    box-shadow: 0 2px 6px rgb(var(--color-shadow-rgb) / 10%);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  button.glossaryFloatingTocTrigger:is(:hover, [aria-expanded='true']) {
+    border-color: var(--color-action-border);
+    color: var(--color-action-primary);
+    background: var(--color-action-surface);
+  }
+
+  button.glossaryFloatingTocTrigger:focus-visible,
+  .glossaryToc button:focus-visible {
+    outline: 2px solid var(--color-action-border);
+    outline-offset: -2px;
+  }
+
+  .glossaryFloatingTocTrigger > svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .glossaryToc:not([hidden]) {
+    display: grid;
+    width: 100%;
+    max-height: min(320px, 38dvh, var(--glossary-toc-max-height, 320px));
+    gap: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 18px rgb(var(--color-shadow-rgb) / 18%);
+    pointer-events: auto;
+  }
+
+  .glossaryToc button {
+    min-height: 32px;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 5px;
+    color: var(--color-text-secondary-strong);
+    background: transparent;
+    font-size: 13px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .glossaryToc button:hover {
+    color: var(--color-action-primary);
+    background: var(--color-action-surface);
+  }
+
+  .glossaryToc > p {
+    margin: 0;
+    padding: 8px 10px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+  }
 }
 
 .glossaryDocument {
@@ -2227,9 +2286,6 @@ button.glossaryImageRemoveButton {
     grid-template-columns: 1fr;
   }
 
-  .glossaryArticleColumns {
-    grid-template-columns: 220px minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 760px) {
@@ -2270,14 +2326,7 @@ button.glossaryImageRemoveButton {
 
   .glossaryArticleColumns {
     height: auto;
-    grid-template-columns: 1fr;
     overflow: visible;
-  }
-
-  .glossaryArticleContents {
-    overflow: visible;
-    border-right: 0;
-    border-bottom: 1px solid var(--glossary-border, var(--color-border));
   }
 
   .glossaryArticleMain {
@@ -2290,7 +2339,7 @@ button.glossaryImageRemoveButton {
   }
 
   .glossaryArticleIntro {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 34px 64px minmax(0, 1fr);
   }
 
   .glossaryArticleIntro > img,
@@ -2308,7 +2357,29 @@ button.glossaryImageRemoveButton {
   }
 }
 
+@media (min-width: 521px) and (max-width: 760px) {
+  .glossaryPage.withGlossaryArticle {
+    height: 100%;
+    grid-template-columns: minmax(150px, 31%) minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .glossaryPage.withGlossaryArticle > .glossarySidebar {
+    overflow-y: auto;
+    border-right: 1px solid var(--glossary-border);
+    border-bottom: 0;
+  }
+
+  .glossaryPage.withGlossaryArticle .glossarySidebar {
+    padding-inline: 10px;
+  }
+}
+
 @media (max-width: 520px) {
+  .glossaryPage.withGlossaryArticle {
+    display: contents;
+  }
+
   .glossaryArticlePage {
     height: 100%;
     min-height: 0;
@@ -2364,7 +2435,7 @@ button.glossaryImageRemoveButton {
     overflow: hidden;
   }
 
-  .glossaryArticlePage .glossaryArticleContents,
+  .glossaryPage.withGlossaryArticle > .glossarySidebar,
   .glossaryArticlePage .glossaryArticleIntro {
     display: none;
   }

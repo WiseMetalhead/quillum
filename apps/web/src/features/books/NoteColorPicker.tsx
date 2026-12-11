@@ -13,10 +13,13 @@ const VIEWPORT_GAP = 8
 type Props = {
   value: string
   onChange: (value: string) => void
+  inline?: boolean
+  dialogLabel?: string
 }
 
-export function NoteColorPicker({ value, onChange }: Props) {
+export function NoteColorPicker({ value, onChange, inline = false, dialogLabel }: Props) {
   const { t } = useTranslation()
+  const heading = dialogLabel ?? t('notes.customColorDialog')
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -29,7 +32,7 @@ export function NoteColorPicker({ value, onChange }: Props) {
   const [draftHex, setDraftHex] = useState(() => normalizeHex(value) ?? '#dbeafe')
 
   useEffect(() => {
-    if (!open) return
+    if (!open || inline) return
 
     const updatePosition = () => {
       const trigger = triggerRef.current
@@ -57,7 +60,7 @@ export function NoteColorPicker({ value, onChange }: Props) {
       window.removeEventListener('resize', updatePosition)
       window.removeEventListener('scroll', updatePosition, true)
     }
-  }, [open])
+  }, [inline, open])
 
   useEffect(() => {
     if (!open) return
@@ -168,7 +171,7 @@ export function NoteColorPicker({ value, onChange }: Props) {
     : { visibility: 'hidden' as const }
 
   return (
-    <div ref={rootRef} className="noteColorPicker">
+    <div ref={rootRef} className="noteColorPicker" data-inline={inline || undefined}>
       <button
         ref={triggerRef}
         type="button"
@@ -179,9 +182,9 @@ export function NoteColorPicker({ value, onChange }: Props) {
         onClick={togglePicker}
       />
       {open && (
-        <div ref={popoverRef} className="noteColorPopover" role="dialog" aria-label={t('notes.customColorDialog')} style={popoverStyle}>
+        <div ref={popoverRef} className="noteColorPopover" role="dialog" aria-label={heading} style={inline ? undefined : popoverStyle}>
           <div className="noteColorPopoverHeader">
-            <strong>{t('notes.customColorDialog')}</strong>
+            <strong>{heading}</strong>
             <button type="button" className="spaceButton" aria-label={t('notes.closeColorPicker')} onClick={() => setOpen(false)}><Icon name="close-light" /></button>
           </div>
           <div

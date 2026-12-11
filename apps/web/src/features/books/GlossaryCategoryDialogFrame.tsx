@@ -15,6 +15,7 @@ type GlossaryCategoryDialogFrameProps = {
   }
   initialFocusRef?: RefObject<HTMLElement | null>
   className?: string
+  shouldCloseOnEscape?: () => boolean
   onClose: () => void
   children: (closeDialog: () => void) => ReactNode
 }
@@ -26,6 +27,7 @@ export function GlossaryCategoryDialogFrame({
   primaryAction,
   initialFocusRef,
   className = '',
+  shouldCloseOnEscape,
   onClose,
   children,
 }: GlossaryCategoryDialogFrameProps) {
@@ -42,6 +44,7 @@ export function GlossaryCategoryDialogFrame({
       busy={busy}
       className={`glossaryCategoryDialog glossaryCategoryView ${className}`.trim()}
       backdropClassName={`glossaryCategoryBackdrop ${backdropStateClass}`}
+      escapeAction={shouldCloseOnEscape ? () => { if (shouldCloseOnEscape()) closeDialog() } : undefined}
       onClose={closeDialog}
     >
       {children(closeDialog)}

@@ -72,6 +72,12 @@ from .glossary_attribute_views import (
     glossary_category_attribute,
     glossary_category_attributes,
 )
+from .glossary_relation_views import (
+    glossary_article_relation,
+    glossary_article_relations,
+    glossary_relation_targets,
+    glossary_relation_types,
+)
 from .planner import (
     manuscript_planner,
     planner_item_detail,
@@ -295,6 +301,26 @@ urlpatterns = [
         "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/",
         glossary_article_detail,
         name="glossary-article-detail",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relations/",
+        glossary_article_relations,
+        name="glossary-article-relations",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relations/<uuid:relation_id>/",
+        glossary_article_relation,
+        name="glossary-article-relation",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relation-targets/",
+        glossary_relation_targets,
+        name="glossary-relation-targets",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relation-types/",
+        glossary_relation_types,
+        name="glossary-relation-types",
     ),
     path(
         "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/content/",

@@ -36,6 +36,7 @@ from .glossary_attributes import (
 )
 from .glossary_exports import GlossaryExportError, build_glossary_export
 from .glossary_import import InvalidGlossaryImport, imported_glossary_content
+from .glossary_relations import relation_count
 from .glossary_schema import (
     InvalidGlossaryContent,
     glossary_article_links,
@@ -1184,6 +1185,13 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
                     return _article_reference_response(
                         "glossary_article_referenced", incoming.items()
                     )
+                if (expected := request.GET.get("confirmRelationCount")) is not None:
+                    count = relation_count(locked_article)
+                    if expected != str(count):
+                        return JsonResponse(
+                            {"error": "glossary_relation_count_changed", "relationCount": count},
+                            status=409,
+                        )
                 locked_article.delete()
                 Glossary.objects.filter(id=glossary.id).update(
                     spellcheck_revision=F("spellcheck_revision") + 1

@@ -23,6 +23,8 @@ from .glossary_attributes import (
     ordered_attribute_values,
     value_payload,
 )
+from .glossary_relation_types import system_relation_label
+from .glossary_relations import relation_directions
 from .glossary_schema import glossary_asset_ids
 from .models import GlossaryArticle, GlossaryAsset
 
@@ -105,8 +107,9 @@ def build_account_glossary_document(
     }
     cover = GlossaryExportAsset(cover_path) if cover_path else None
     attributes = _export_attributes(article, language, article_paths, current_directory)
+    relations = _export_relations(article, language, article_paths, current_directory)
     render = _markdown_document if export_format == "markdown" else _html_document
-    return render(export_article, assets, cover, attributes, language).encode("utf-8")
+    return render(export_article, assets, cover, attributes, relations, language).encode("utf-8")
 
 
 def build_glossary_export(
@@ -161,12 +164,13 @@ def build_glossary_export(
     cover_asset = export_assets[-1] if cover else None
 
     attributes = _export_attributes(article, language)
+    relations = _export_relations(article, language)
     base_name = safe_download_name(article.title, fallback="glossary-article")
     if export_format == "markdown":
-        document = _markdown_document(article, by_id, cover_asset, attributes, language)
+        document = _markdown_document(article, by_id, cover_asset, attributes, relations, language)
         document_name = f"{base_name}.md"
     else:
-        document = _html_document(article, by_id, cover_asset, attributes, language)
+        document = _html_document(article, by_id, cover_asset, attributes, relations, language)
         document_name = f"{base_name}.html"
 
     output = tempfile.SpooledTemporaryFile(max_size=GLOSSARY_EXPORT_SPOOL_BYTES, mode="w+b")
@@ -294,11 +298,60 @@ def _html_attributes(attributes, language):
     return f"<section><h2>{title}</h2><dl>{''.join(rows)}</dl></section>"
 
 
+RELATION_HEADINGS = {"en": "Relations", "ru": "Связи", "be": "Сувязі"}
+
+
+def _export_relations(article, language, article_paths=None, current_directory=""):
+    rows = getattr(article, "export_relation_directions", None)
+    if rows is None:
+        rows = relation_directions().filter(source=article)
+    output = []
+    for row in rows:
+        target_path = (article_paths or {}).get(str(row.target.public_id))
+        label = (
+            row.custom_type.name if row.custom_type
+            else system_relation_label(row.type_key, language)
+        )
+        output.append((
+            label,
+            row.target.title,
+            posixpath.relpath(target_path, current_directory) if target_path else None,
+            row.relation.description,
+        ))
+    return output
+
+
+def _markdown_relations(relations, language):
+    if not relations:
+        return ""
+    rows = []
+    for label, title, path, description in relations:
+        text = _markdown_text(" ".join(title.splitlines()))
+        target = f"[{text}]({quote(path, safe='/')})" if path else text
+        note = f" — {_markdown_text(' '.join(description.splitlines()))}" if description else ""
+        rows.append(f"- **{_markdown_text(label)}** — {target}{note}")
+    return f"**{RELATION_HEADINGS.get(language, RELATION_HEADINGS['en'])}**\n\n" + "\n".join(rows)
+
+
+def _html_relations(relations, language):
+    if not relations:
+        return ""
+    rows = []
+    for label, title, path, description in relations:
+        text = html.escape(title)
+        target = f'<a href="{quote(path, safe="/")}">{text}</a>' if path else text
+        note = f" — {html.escape(description)}" if description else ""
+        rows.append(f"<li><strong>{html.escape(label)}</strong> — {target}{note}</li>")
+    heading = RELATION_HEADINGS.get(language, RELATION_HEADINGS["en"])
+    return f"<section><h2>{heading}</h2><ul>{''.join(rows)}</ul></section>"
+
+
 def _markdown_document(
     article: GlossaryArticle,
     assets: dict[str, GlossaryExportAsset],
     cover: GlossaryExportAsset | None,
     attributes,
+    relations,
     language: str,
 ) -> str:
     parts = [f"# {_markdown_text(article.title)}"]
@@ -307,6 +360,7 @@ def _markdown_document(
     if article.synopsis:
         parts.append(f"*{_markdown_text(article.synopsis)}*")
     parts.append(_markdown_attributes(attributes, language))
+    parts.append(_markdown_relations(relations, language))
     parts.extend(_markdown_block(block, assets) for block in article.content.get("content", []))
     return "\n\n".join(part for part in parts if part).rstrip() + "\n"
 
@@ -495,6 +549,7 @@ def _html_document(
     assets: dict[str, GlossaryExportAsset],
     cover: GlossaryExportAsset | None,
     attributes,
+    relations,
     language: str,
 ) -> str:
     title = html.escape(article.title)
@@ -536,6 +591,7 @@ def _html_document(
   {cover_html}
   {synopsis}
   {_html_attributes(attributes, language)}
+  {_html_relations(relations, language)}
   {body}
 </article>
 </body>

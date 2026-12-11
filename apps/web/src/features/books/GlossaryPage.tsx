@@ -352,6 +352,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   const [categoryDialog, setCategoryDialog] = useState<'create' | 'manage' | null>(null)
   const [editingCategory, setEditingCategory] = useState<GlossaryCategory | null>(null)
   const [managedAttributeCategory, setManagedAttributeCategory] = useState<GlossaryCategory | null>(null)
+  const [attributeDefinitionsRefresh, setAttributeDefinitionsRefresh] = useState(0)
   const [categoryName, setCategoryName] = useState('')
   const [categoryDescription, setCategoryDescription] = useState('')
   const [categoryIcon, setCategoryIcon] = useState(Object.keys(glossaryGameIcons)[0])
@@ -360,6 +361,9 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   const [categorySubmitting, setCategorySubmitting] = useState(false)
   const [deletingCategory, setDeletingCategory] = useState<GlossaryCategory | null>(null)
   const [deleteArticleOpen, setDeleteArticleOpen] = useState(false)
+  const [deleteRelationCount, setDeleteRelationCount] = useState<number | null>(null)
+  const [deleteRelationCountError, setDeleteRelationCountError] = useState('')
+  const [deleteRelationCountRetry, setDeleteRelationCountRetry] = useState(0)
   const [exportArticleOpen, setExportArticleOpen] = useState(false)
   const [articleExporting, setArticleExporting] = useState(false)
   const [articleExportError, setArticleExportError] = useState('')
@@ -594,14 +598,6 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     return () => document.removeEventListener('mousedown', closeMobilePanel)
   }, [mobilePanel])
 
-  function selectView(nextView: GlossaryView) {
-    setView(nextView)
-    setInitial('')
-    setMobileSidebarOpen(false)
-    setMobilePanel(null)
-    if (nextView === 'recent') setSort('updated-desc')
-  }
-
   function toggleMobilePanel(panel: 'alphabet' | 'search' | 'sort') {
     setMobilePanel((current) => current === panel ? null : panel)
     setMobileSidebarOpen(false)
@@ -633,7 +629,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     }
   }
 
-  const openArticle = useCallback((articleId: string) => requestArticleAction(async () => {
+  const openArticle = useCallback((articleId: string, initialTab: GlossaryArticleTab = 'overview') => requestArticleAction(async () => {
     if (!articleId || await articleDocumentRef.current?.flush() === false) return
     setArticleMenuOpen(false)
     setMobileArticleTocOpen(false)
@@ -643,7 +639,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         `/api/manuscripts/${manuscript.id}/glossary/articles/${articleId}/`,
       )
       setActiveArticle(payload.article)
-      setArticleTab('overview')
+      setArticleTab(initialTab)
       setArticleEditing(false)
     } catch (error) {
       onError(error instanceof Error ? error.message : t('glossary.openFailed'))
@@ -712,19 +708,44 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     })
   }
 
-  function finishCloseArticle() {
+  function finishCloseArticle(nextView?: GlossaryView) {
     setArticleMenuOpen(false)
     setMobileArticleTocOpen(false)
     setActiveArticle(null)
     setArticleEditing(false)
+    if (nextView) {
+      applyViewSelection(nextView)
+      return
+    }
     const previous = viewStateRef.current
-    setView(previous.view)
+    const categoryUnavailable = previous.view.startsWith('category:')
+      && !scope?.categories.some((category) => previous.view === 'category:' + category.id && !category.hidden)
+    setView(categoryUnavailable ? 'all' : previous.view)
     setSearch(previous.search)
     setSort(previous.sort)
-    setInitial(previous.initial)
+    setInitial(categoryUnavailable ? '' : previous.initial)
     window.setTimeout(() => {
-      if (mainScrollRef.current) mainScrollRef.current.scrollTop = previous.scrollY
+      if (mainScrollRef.current) mainScrollRef.current.scrollTop = categoryUnavailable ? 0 : previous.scrollY
     }, 0)
+  }
+
+  function selectView(nextView: GlossaryView) {
+    if (!activeArticle) {
+      applyViewSelection(nextView)
+      return
+    }
+    requestArticleAction(async () => {
+      if (await articleDocumentRef.current?.flush() === false) return
+      finishCloseArticle(nextView)
+    })
+  }
+
+  function applyViewSelection(nextView: GlossaryView) {
+    setView(nextView)
+    setInitial('')
+    setMobileSidebarOpen(false)
+    setMobilePanel(null)
+    if (nextView === 'recent') setSort('updated-desc')
   }
 
   function toggleArticleMode() {
@@ -924,10 +945,32 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     })
   }
 
+  const deleteArticleId = deleteArticleOpen ? activeArticle?.id : null
+  useEffect(() => {
+    if (!deleteArticleId) return
+    const controller = new AbortController()
+    void apiRequest<{ count: number }>(
+      '/api/manuscripts/' + manuscript.id + '/glossary/articles/' + deleteArticleId + '/relations/?countOnly=1',
+      { signal: controller.signal },
+    ).then(
+      ({ count }) => { if (!controller.signal.aborted) setDeleteRelationCount(count) },
+      (error: unknown) => {
+        if (!controller.signal.aborted) setDeleteRelationCountError(
+          error instanceof ApiError
+            ? t('errors.' + error.code, { defaultValue: error.code })
+            : t('glossary.relations.loadError'),
+        )
+      },
+    )
+    return () => controller.abort()
+  }, [deleteArticleId, deleteRelationCountRetry, manuscript.id, t])
+
   function openArticleDelete() {
     setArticleMenuOpen(false)
     requestArticleAction(() => {
       clearArticleReferenceError()
+      setDeleteRelationCount(null)
+      setDeleteRelationCountError('')
       setDeleteArticleOpen(true)
     })
   }
@@ -996,18 +1039,23 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   }
 
   async function deleteArticle(afterDelete: () => void) {
-    if (!activeArticle) return
+    if (!activeArticle || deleteRelationCount === null || articleSubmitting) return
     clearArticleReferenceError()
     setArticleSubmitting(true)
     try {
       await apiRequest(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/`,
+        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/?confirmRelationCount=${deleteRelationCount}`,
         { method: 'DELETE' },
       )
       await Promise.all([loadScope(), loadArticles(), loadArticleOptions()])
       afterDelete()
     } catch (error) {
-      if (!showArticleReferences(error)) onError(error instanceof Error ? error.message : t('glossary.deleteFailed'))
+      if (error instanceof ApiError && error.code === 'glossary_relation_count_changed') {
+        setDeleteRelationCount(error.details.relationCount ?? null)
+        setDeleteRelationCountError(t('errors.glossary_relation_count_changed'))
+      } else if (!showArticleReferences(error)) {
+        onError(error instanceof Error ? error.message : t('glossary.deleteFailed'))
+      }
     } finally {
       setArticleSubmitting(false)
     }
@@ -1136,11 +1184,15 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
 
   if (articleLoading) return <TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loadingArticle')} />
 
-  if (activeArticle) {
+  function renderArticle(activeArticle: GlossaryArticle, scope: GlossaryScope) {
     const currentCategory = scope.categories.find((category) => category.id === activeArticle.categoryId)
     const pinOverview = articleEditing && wideArticle
     const overview = (
       <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
+        editing={articleEditing}
+        categories={scope.categories.map((category) => ({ ...category, label: categoryLabel(category) }))}
+        articleOptions={articleOptions}
+        onOpenRelatedArticle={(id) => void openArticle(id, 'relations')}
         tab={articleTab} onTabChange={setArticleTab}
         onAliasesChange={(aliases) => setActiveArticle((current) => (
           current?.id === activeArticle.id ? { ...current, aliases } : current
@@ -1156,6 +1208,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
           categories={scope.categories}
           articleOptions={articleOptions}
           editing={articleEditing}
+          definitionsRefresh={attributeDefinitionsRefresh}
           coverUrl={activeArticle.coverUrl}
           synopsis={activeArticle.synopsis}
           onOpenArticle={openArticle}
@@ -1169,8 +1222,15 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         level: Number(node.attrs?.level ?? 1),
         text: headingText(node as Record<string, unknown>),
       }))
-    function scrollToArticleHeading(headingIndex: number) {
-      document.querySelectorAll('.glossaryDocument .glossaryTiptap h1, .glossaryDocument .glossaryTiptap h2, .glossaryDocument .glossaryTiptap h3, .glossaryDocument .glossaryTiptap h4, .glossaryDocument .glossaryTiptap h5')[headingIndex]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    function scrollToArticleHeading(headingIndex: number, desktop = false) {
+      const selector = desktop
+        ? '.glossaryArticlePage .glossaryTiptap > :is(h1, h2, h3, h4, h5)'
+        : '.glossaryDocument .glossaryTiptap :is(h1, h2, h3, h4, h5)'
+      const reducedMotion = desktop && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document.querySelectorAll(selector)[headingIndex]?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'start',
+      })
     }
     return (
       <section className="glossaryArticlePage">
@@ -1180,39 +1240,12 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
           <button type="button" className={`spaceButton ${articleMenuOpen ? 'active' : ''}`} title={t('glossary.articleActions')} aria-label={t('glossary.articleActions')} aria-haspopup="dialog" aria-expanded={articleMenuOpen} onClick={() => setArticleMenuOpen(true)}><Icon name="menu-dots-light" /></button>
         </header>
         <div className="glossaryArticleColumns">
-          <aside className="glossaryArticleContents">
-            <header>
-              <button
-                type="button"
-                className="glossaryBack spaceButton"
-                title={t('glossary.backToList')}
-                aria-label={t('glossary.backToList')}
-                onClick={closeArticle}
-              >
-                <Icon name="arrow-left-1" />
-              </button>
-              <h2>{t('glossary.tableOfContents')}</h2>
-            </header>
-            {headings.length > 0 && (
-              <nav className="glossaryToc" aria-label={t('glossary.tableOfContents')}>
-                {headings.map((heading, headingIndex) => (
-                  <button
-                    key={heading.id}
-                    type="button"
-                    className="spaceButton"
-                    style={{ paddingLeft: `${12 + (heading.level - 1) * 12}px` }}
-                    onClick={() => {
-                      scrollToArticleHeading(headingIndex)
-                    }}
-                  >
-                    {heading.text}
-                  </button>
-                ))}
-              </nav>
-            )}
-          </aside>
           <main className={`glossaryArticleMain${pinOverview ? ' withPinnedOverview' : ''}`}>
             <header className="glossaryArticleIntro">
+              <button type="button" className="glossaryBack spaceButton"
+                title={t('glossary.backToList')} aria-label={t('glossary.backToList')} onClick={closeArticle}>
+                <Icon name="arrow-left-1" />
+              </button>
               {activeArticle.thumbnailUrl ? (
                 <PrivateImage src={`${API_BASE}${activeArticle.thumbnailUrl}`} alt="" decoding="async" />
               ) : <div className="glossaryThumbnailPlaceholder"><Icon name="notebook-light" /></div>}
@@ -1254,6 +1287,8 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
               editable={articleEditing}
               onChange={articleChanged}
               onOpenArticle={(id) => void openArticle(id)}
+              headings={headings}
+              onSelectHeading={(index) => scrollToArticleHeading(index, true)}
               onOpenTableOfContents={() => setMobileArticleTocOpen(true)}
               onToggleMode={() => void toggleArticleMode()}
               onError={onError}
@@ -1402,10 +1437,25 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
           >
             {({ close, closing, finishAfterExit }) => <div className="standardDialogSection">
               <p>{t('glossary.deleteArticleLead', { title: activeArticle.title })}</p>
+              {deleteRelationCount === null && !deleteRelationCountError && (
+                <TadpoleLoadingState label={t('glossary.relations.loading')} />
+              )}
+              {deleteRelationCount !== null && deleteRelationCount > 0 && (
+                <p>{t('glossary.relations.articleDeleteCount', { count: deleteRelationCount })}</p>
+              )}
+              {deleteRelationCountError && (
+                <div role="alert">
+                  <p>{deleteRelationCountError}</p>
+                  {deleteRelationCount === null && <button type="button" className="spaceButton glossaryAttributeAction" onClick={() => {
+                    setDeleteRelationCountError('')
+                    setDeleteRelationCountRetry((value) => value + 1)
+                  }}>{t('glossary.relations.retry')}</button>}
+                </div>
+              )}
               {renderArticleReferences()}
               <footer className="standardDialogFooter">
                 <button type="button" className="dialogCancel spaceButton" disabled={articleSubmitting || closing} onClick={close}>{t('common.cancel')}</button>
-                <button type="button" className="dialogSubmit danger spaceButton" disabled={articleSubmitting} onClick={() => void deleteArticle(() => finishAfterExit(() => { setDeleteArticleOpen(false); setActiveArticle(null) }))}>{t(articleSubmitting ? 'account.deleting' : 'common.delete')}</button>
+                <button type="button" className="dialogSubmit danger spaceButton" disabled={articleSubmitting || closing || deleteRelationCount === null} onClick={() => void deleteArticle(() => finishAfterExit(() => { setDeleteArticleOpen(false); setActiveArticle(null) }))}>{t(articleSubmitting ? 'account.deleting' : 'common.delete')}</button>
               </footer>
             </div>}
           </GlossaryArticleBottomSheetFrame>
@@ -1414,41 +1464,8 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     )
   }
 
-  return (
-    <section className={`glossaryPage collapsibleSidebarPage ${sidebarCollapsed ? 'sidebarCollapsed' : ''}`}>
-      <aside {...sidebarPreviewProps} className={`glossarySidebar collapsibleSectionSidebar ${mobileSidebarOpen ? 'mobileOpen' : ''}`} aria-label={t('glossary.navigation')}>
-        <div className="glossarySidebarBody">
-          <button type="button" className={`sectionNavigationButton spaceButton ${view === 'all' ? 'active' : ''}`} title={t('glossary.mainPage')} onClick={() => selectView('all')}><Icon name="notebook-light" /> <span>{t('glossary.mainPage')}</span></button>
-          <div className="glossaryCategoryList">
-            {scope.categories.filter((category) => !category.hidden).map((category) => (
-              <div key={category.id} className={view === `category:${category.id}` ? 'active' : ''}>
-                <button type="button" className="sectionNavigationButton spaceButton" title={categoryLabel(category)} onClick={() => selectView(`category:${category.id}`)}>
-                  <GlossaryCategoryIcon category={category} /> <span>{categoryLabel(category)}</span>
-                </button>
-                <button type="button" className="categoryAction spaceButton" aria-label={category.systemKey ? t('glossary.hideCategory') : t('glossary.editCategory')} onClick={() => category.systemKey ? void toggleSystemCategory(category) : openEditCategory(category)}>
-                  <Icon name={category.systemKey ? 'eye-light' : 'menu-dots-light'} />
-                </button>
-              </div>
-            ))}
-          </div>
-          <button type="button" className="newCategory sectionNavigationButton spaceButton" title={t('glossary.newCategory')} onClick={openCreateCategory}><Icon name="sign-plus-light" /> <span>{t('glossary.newCategory')}</span></button>
-          <button type="button" className="manageCategories sectionNavigationButton spaceButton" title={t('glossary.manageCategories')} onClick={() => { setEditingCategory(null); setCategoryDialog('manage') }}><Icon name="settings-light" /> <span>{t('glossary.manageCategories')}</span></button>
-          <hr />
-          <small>{t('glossary.filters')}</small>
-          <button type="button" className={`sectionNavigationButton spaceButton ${view === 'favourites' ? 'active' : ''}`} title={t('glossary.favourites')} onClick={() => selectView('favourites')}><Icon name="star-light" /> <span>{t('glossary.favourites')}</span></button>
-          <button type="button" className={`sectionNavigationButton spaceButton ${view === 'recent' ? 'active' : ''}`} title={t('glossary.recentlyEdited')} onClick={() => selectView('recent')}><Icon name="history-light" /> <span>{t('glossary.recentlyEdited')}</span></button>
-        </div>
-        <SectionSidebarToggle
-          collapsed={sidebarCollapsed}
-          collapseLabel={t('common.collapseSidebar')}
-          expandLabel={t('common.expandSidebar')}
-          onToggle={toggleSidebar}
-        />
-        <button type="button" className="glossaryMobileSidebarClose spaceButton" onClick={() => setMobileSidebarOpen(false)}>
-          <Icon name="arrow-left-1" />
-          <span>{t('glossary.collapseSidebar')}</span>
-        </button>
-      </aside>
+  const articleList = !activeArticle && (
+    <>
       {mobileSidebarOpen && <div className="glossarySidebarBackdrop" role="presentation" onPointerDown={() => setMobileSidebarOpen(false)} />}
       <main ref={mainScrollRef} className="glossaryMain">
         <header className="glossaryHeader">
@@ -1615,12 +1632,57 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
           />
         </>
       )}
+    </>
+  )
 
+  return (
+    <section className={['glossaryPage collapsibleSidebarPage',
+      sidebarCollapsed && 'sidebarCollapsed', activeArticle && 'withGlossaryArticle'].filter(Boolean).join(' ')}>
+      <aside {...sidebarPreviewProps} className={`glossarySidebar collapsibleSectionSidebar ${mobileSidebarOpen ? 'mobileOpen' : ''}`} aria-label={t('glossary.navigation')}>
+        <div className="glossarySidebarBody">
+          <button type="button" className={`sectionNavigationButton spaceButton ${view === 'all' ? 'active' : ''}`} title={t('glossary.mainPage')} onClick={() => selectView('all')}><Icon name="notebook-light" /> <span>{t('glossary.mainPage')}</span></button>
+          <div className="glossaryCategoryList">
+            {scope.categories.filter((category) => !category.hidden).map((category) => (
+              <div key={category.id} className={view === `category:${category.id}` ? 'active' : ''}>
+                <button type="button" className="sectionNavigationButton spaceButton" title={categoryLabel(category)} onClick={() => selectView(`category:${category.id}`)}>
+                  <GlossaryCategoryIcon category={category} /> <span>{categoryLabel(category)}</span>
+                </button>
+                <button type="button" className="categoryAction spaceButton" aria-label={category.systemKey ? t('glossary.hideCategory') : t('glossary.editCategory')} onClick={() => category.systemKey ? void toggleSystemCategory(category) : openEditCategory(category)}>
+                  <Icon name={category.systemKey ? 'eye-light' : 'menu-dots-light'} />
+                </button>
+              </div>
+            ))}
+          </div>
+          <button type="button" className="newCategory sectionNavigationButton spaceButton" title={t('glossary.newCategory')} onClick={openCreateCategory}><Icon name="sign-plus-light" /> <span>{t('glossary.newCategory')}</span></button>
+          <button type="button" className="manageCategories sectionNavigationButton spaceButton" title={t('glossary.manageCategories')} onClick={() => { setEditingCategory(null); setCategoryDialog('manage') }}><Icon name="settings-light" /> <span>{t('glossary.manageCategories')}</span></button>
+          <hr />
+          <small>{t('glossary.filters')}</small>
+          <button type="button" className={`sectionNavigationButton spaceButton ${view === 'favourites' ? 'active' : ''}`} title={t('glossary.favourites')} onClick={() => selectView('favourites')}><Icon name="star-light" /> <span>{t('glossary.favourites')}</span></button>
+          <button type="button" className={`sectionNavigationButton spaceButton ${view === 'recent' ? 'active' : ''}`} title={t('glossary.recentlyEdited')} onClick={() => selectView('recent')}><Icon name="history-light" /> <span>{t('glossary.recentlyEdited')}</span></button>
+        </div>
+        <SectionSidebarToggle
+          collapsed={sidebarCollapsed}
+          collapseLabel={t('common.collapseSidebar')}
+          expandLabel={t('common.expandSidebar')}
+          onToggle={toggleSidebar}
+        />
+        <button type="button" className="glossaryMobileSidebarClose spaceButton" onClick={() => setMobileSidebarOpen(false)}>
+          <Icon name="arrow-left-1" />
+          <span>{t('glossary.collapseSidebar')}</span>
+        </button>
+      </aside>
+      {activeArticle ? renderArticle(activeArticle, scope) : articleList}
       {managedAttributeCategory && <GlossaryAttributeManager
         manuscriptId={manuscript.id}
         categoryId={managedAttributeCategory.id}
         categoryName={categoryLabel(managedAttributeCategory)}
-        onClose={() => { setManagedAttributeCategory(null); setCategoryDialog('manage') }}
+        onClose={() => {
+          if (activeArticle?.categoryId === managedAttributeCategory.id) {
+            setAttributeDefinitionsRefresh((current) => current + 1)
+          }
+          setManagedAttributeCategory(null)
+          setCategoryDialog('manage')
+        }}
       />}
       {categoryDialog && (
         <GlossaryCategoryDialogFrame

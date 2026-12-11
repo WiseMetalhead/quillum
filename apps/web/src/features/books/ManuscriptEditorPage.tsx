@@ -905,18 +905,8 @@ export function ManuscriptEditorPage({
         '--inspector-panel-width': `${inspectorWidth}px`,
       } as CSSProperties}
     >
-      {offlineMode && (
-        <div className={`editorOfflineBanner ${connectionState}`} role="status" aria-live="polite">
-          {registeredEditor && connectionState === 'offline'
-            ? t('editorShell.editorOfflineReadonly')
-            : connectionState === 'syncing'
-            ? t('editorShell.offlineSyncing')
-            : connectionState === 'conflict'
-              ? t('editorShell.offlineConflict')
-              : connectionState === 'local-error'
-                ? t('editorShell.offlineLocalError')
-                : t('editorShell.offlineSaved')}
-        </div>
+      {connectionState === 'local-error' && document?.syncMode !== 'collaborative' && (
+        <div className="editorLocalSaveWarning" role="status">{t('editorShell.offlineLocalError')}</div>
       )}
 
       <aside className={`contentsPanel ${mobileContentsOpen ? 'mobileOpen' : ''}`} inert={offlineMode ? true : undefined}>
@@ -1055,6 +1045,7 @@ export function ManuscriptEditorPage({
           document={document}
           initialOfflineDocument={initialOfflineDocument}
           syncBlocked={conflict !== null}
+          pageConnectionState={connectionState}
           initialPreferences={preferences}
           onManuscriptChange={onManuscriptChange}
           onDocumentTitleChange={renameSelectedDocument}

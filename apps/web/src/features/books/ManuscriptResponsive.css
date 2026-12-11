@@ -487,6 +487,7 @@
   .editorMobileToolbar button.saveStatusButton.saving { color: var(--color-info-600); }
   .editorMobileToolbar button.saveStatusButton.offline { color: var(--color-warning-text); }
   .editorMobileToolbar button.saveStatusButton.error { color: var(--color-danger); }
+  .editorMobileToolbar .saveStatusButton.withConnectionNotice { max-width: 46vw; }
   .editorMobileToolbar .saveStatusPopover { top: auto; right: 0; bottom: calc(100% + 8px); left: auto; transform: none; }
 
   .focusModeControls .saveStatusPopover {

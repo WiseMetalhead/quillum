@@ -1,0 +1,130 @@
+.actionToastRegion {
+  --toast-bottom: 20px;
+  position: fixed;
+  z-index: 2000;
+  inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--toast-bottom) + env(safe-area-inset-bottom, 0px));
+  max-width: 720px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.actionToast {
+  --toast-accent: var(--color-success);
+  --toast-action: var(--color-success-text);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 5px 6px 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  box-shadow: 0 6px 18px rgb(var(--color-shadow-rgb) / 0.14);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+
+.actionToast.error {
+  --toast-accent: var(--color-danger);
+  --toast-action: var(--color-danger-text);
+}
+
+.actionToastContent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding-block: 4px;
+}
+
+.actionToastText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actionToast button {
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.actionToast button:hover {
+  background: var(--color-surface-hover);
+}
+
+.actionToast button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+button.actionToastAction {
+  max-width: 100%;
+  min-height: 30px;
+  padding: 3px 6px;
+  color: var(--toast-action);
+  font-size: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+button.actionToastClose {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--color-text-secondary-strong);
+}
+
+.actionToastClose svg {
+  width: 18px;
+  height: 18px;
+}
+
+.actionToastProgress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--toast-accent);
+  transform-origin: left center;
+  animation: actionToastCountdown var(--toast-duration) linear both;
+}
+
+@keyframes actionToastCountdown {
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 520px) {
+  .actionToastRegion { --toast-bottom: 12px; }
+
+  .authShell:has(.authFooter) .actionToastRegion { --toast-bottom: 82px; }
+
+  .shell:has(.editorMobileToolbar, .focusModeControls) .actionToastRegion {
+    --toast-bottom: 70px;
+  }
+
+  .shell:has(.mobileLibraryBottomBar) .actionToastRegion {
+    --toast-bottom: 82px;
+  }
+
+  button.actionToastClose {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionToastProgress { animation: none; }
+}

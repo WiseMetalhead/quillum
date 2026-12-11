@@ -54,6 +54,7 @@ import {
   EDITOR_WORKSPACE_SEARCH_KINDS,
 } from './features/dashboard/workspaceSearchConfig'
 import { PWA_UPDATE_EVENT } from './pwa/registerPwa'
+import { ActionToast } from './features/shared/ActionToast'
 import { Brand } from './features/shared/Brand'
 import { CookieConsent } from './features/shared/CookieConsent'
 import { clearPrivateMediaCache } from './features/shared/privateMediaCache'
@@ -200,17 +201,21 @@ function App() {
   const [localPasswordLoginEnabled, setLocalPasswordLoginEnabled] = useState(true)
   const [oidcEnabled, setOidcEnabled] = useState(false)
   const [oidcProviderName, setOidcProviderName] = useState('OpenID Connect')
-  const [message, setMessage] = useState('')
-  const [messageAction, setMessageAction] = useState<{
-    message: string
-    label: string
-    path: string
+  const nextToastId = useRef(0)
+  const [message, setToastMessage] = useState<{
+    id: number
+    text: string
+    action?: { label: string; path: string }
   } | null>(null)
-  const [error, setError] = useState(
-    () => new URLSearchParams(window.location.search).get('oidcError') ?? '',
-  )
-  const [errorSupport, setErrorSupport] = useState<ApiSupportContext | null>(null)
-  const [errorOccurredAt, setErrorOccurredAt] = useState<string | null>(null)
+  const [error, setError] = useState<{
+    id: number
+    code: string
+    support: ApiSupportContext | null
+    occurredAt: string | null
+  } | null>(() => {
+    const code = new URLSearchParams(window.location.search).get('oidcError')
+    return code ? { id: 0, code, support: null, occurredAt: null } : null
+  })
   const [section, setSection] = useState<AppSection>('dashboard')
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [twoFactorMethod, setTwoFactorMethod] = useState<TwoFactorMethod | null>(null)
@@ -246,11 +251,17 @@ function App() {
 
   useEffect(() => subscribeThemeChange(() => undefined), [])
 
+  const setMessage = useCallback((text: string, action?: { label: string; path: string }) => {
+    setToastMessage(text ? { id: ++nextToastId.current, text, action } : null)
+  }, [])
+
+  const clearMessage = useCallback(() => setToastMessage(null), [])
+
   useEffect(() => {
     const announcePwaUpdate = () => setMessage(t('app.updateAvailable'))
     window.addEventListener(PWA_UPDATE_EVENT, announcePwaUpdate)
     return () => window.removeEventListener(PWA_UPDATE_EVENT, announcePwaUpdate)
-  }, [t])
+  }, [setMessage, t])
 
   useEffect(() => {
     if (user) {
@@ -260,9 +271,7 @@ function App() {
 
   const clearError = useCallback(() => {
     consumeLastApiErrorSupport()
-    setError('')
-    setErrorSupport(null)
-    setErrorOccurredAt(null)
+    setError(null)
   }, [])
 
   const reportError = useCallback((nextError: string) => {
@@ -271,9 +280,12 @@ function App() {
       return
     }
     const support = consumeLastApiErrorSupport()
-    setError(nextError)
-    setErrorSupport(support)
-    setErrorOccurredAt(support?.occurredAt ?? new Date().toISOString())
+    setError({
+      id: ++nextToastId.current,
+      code: nextError,
+      support,
+      occurredAt: support?.occurredAt ?? new Date().toISOString(),
+    })
   }, [clearError])
 
   useEffect(() => {
@@ -598,7 +610,7 @@ function App() {
     setManuscriptId(null)
     setSeriesId(null)
     setRouteSearch('')
-    setMessage('')
+    clearMessage()
     clearError()
     if (activeWorkspace === 'author') {
       prefetchDashboardData(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
@@ -607,7 +619,7 @@ function App() {
     }
     window.history.replaceState({}, '', activeWorkspace === 'author' ? '/workspace' : '/manuscripts')
     setView('dashboard')
-  }, [activeWorkspace, clearError])
+  }, [activeWorkspace, clearError, clearMessage])
 
   useEffect(() => {
     if (!sectionMenuOpen) {
@@ -674,26 +686,6 @@ function App() {
       document.removeEventListener('keydown', closeMobileMenuOnEscape)
     }
   }, [dismissMobileMenu, mobileMenuOpen])
-
-  useEffect(() => {
-    if (!message || (messageAction && messageAction.message !== message)) {
-      const clearActionId = window.setTimeout(() => setMessageAction(null), 0)
-      return () => window.clearTimeout(clearActionId)
-    }
-    const timeoutId = window.setTimeout(() => {
-      setMessage('')
-      setMessageAction(null)
-    }, 5000)
-    return () => window.clearTimeout(timeoutId)
-  }, [message, messageAction])
-
-  useEffect(() => {
-    if (!error) {
-      return
-    }
-    const timeoutId = window.setTimeout(clearError, 5000)
-    return () => window.clearTimeout(timeoutId)
-  }, [clearError, error])
 
   function navigate(path: string) {
     window.history.pushState({}, '', path)
@@ -1193,14 +1185,15 @@ function App() {
   }, [user])
 
   async function copyErrorToClipboard() {
+    if (!error) return
     const unavailable = t('app.errorReportUnavailable')
     const supportValue = (value: string | number | null | undefined) => value ?? unavailable
     const report = [
-      `${t('app.errorReportCode')}: ${error}`,
-      `${t('app.errorReportTime')}: ${errorOccurredAt ?? new Date().toISOString()}`,
-      `${t('app.errorReportUsername')}: ${supportValue(errorSupport?.username ?? user?.username)}`,
-      `${t('app.errorReportUserId')}: ${supportValue(errorSupport?.userId ?? user?.id)}`,
-      `${t('app.errorReportIp')}: ${supportValue(errorSupport?.ipAddress)}`,
+      `${t('app.errorReportCode')}: ${error.code}`,
+      `${t('app.errorReportTime')}: ${error.occurredAt ?? new Date().toISOString()}`,
+      `${t('app.errorReportUsername')}: ${supportValue(error.support?.username ?? user?.username)}`,
+      `${t('app.errorReportUserId')}: ${supportValue(error.support?.userId ?? user?.id)}`,
+      `${t('app.errorReportIp')}: ${supportValue(error.support?.ipAddress)}`,
     ].join('\n')
     try {
       await navigator.clipboard.writeText(report)
@@ -1822,10 +1815,7 @@ function App() {
                 initialItemId={new URLSearchParams(routeSearch).get('item')}
                 onError={reportError}
                 onMessage={setMessage}
-                onActionMessage={(nextMessage, label, path) => {
-                  setMessageAction({ message: nextMessage, label, path })
-                  setMessage(nextMessage)
-                }}
+                onActionMessage={(nextMessage, label, path) => setMessage(nextMessage, { label, path })}
               />
             )}
 
@@ -1886,36 +1876,36 @@ function App() {
       </section>
 
       {(message || error) && (
-        <div className="toastRegion" role="status" aria-live="polite">
+        <div className="actionToastRegion">
           {message && (
-            <div className="toast success">
-              <span>{message}</span>
-              {messageAction?.message === message && (
+            <ActionToast key={message.id} kind="success" text={message.text} onDismiss={clearMessage}>
+              {message.action && (
                 <button
                   type="button"
+                  className="actionToastAction"
                   onClick={() => {
-                    setMessage('')
-                    setMessageAction(null)
-                    window.history.pushState({}, '', messageAction.path)
+                    if (!message.action) return
+                    clearMessage()
+                    window.history.pushState({}, '', message.action.path)
                     window.dispatchEvent(new PopStateEvent('popstate'))
                   }}
                 >
-                  {messageAction.label}
+                  {message.action.label}
                 </button>
               )}
-            </div>
+            </ActionToast>
           )}
           {error && (
-            <div className="toast error" role="alert">
-              <span>
-                {t(`errors.${error}`, {
-                  defaultValue: error,
-                })}
-              </span>
-              <button type="button" onClick={() => void copyErrorToClipboard()}>
+            <ActionToast
+              key={error.id}
+              kind="error"
+              text={t(`errors.${error.code}`, { defaultValue: error.code })}
+              onDismiss={clearError}
+            >
+              <button type="button" className="actionToastAction" onClick={() => void copyErrorToClipboard()}>
                 {t('app.copyError')}
               </button>
-            </div>
+            </ActionToast>
           )}
         </div>
       )}

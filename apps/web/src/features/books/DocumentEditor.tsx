@@ -21,6 +21,7 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import { useTranslation } from 'react-i18next'
+import TadpoleIcon from '~icons/svg-spinners/tadpole'
 import { ApiError, apiRequest, apiUpload } from '../../api/client'
 import { Icon, type IconName } from '../../icons/Icon'
 import type { Manuscript } from './ManuscriptTypes'
@@ -78,6 +79,11 @@ import {
 import { useLiveCollaboration, waitForCollaborationSync } from './LiveCollaboration'
 
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'offline' | 'error'
+type EditorConnectionNotice = {
+  status: 'syncing' | 'offline' | 'error'
+  label: string
+  description: string
+}
 type EditorMode = 'edit' | 'view'
 type MobileToolbarLevel = 'main' | 'format'
 type MobileSettingsSheet = 'font-size' | 'smart-quotes' | 'spellcheck'
@@ -188,6 +194,7 @@ type DocumentEditorProps = {
   document: EditorDocument
   initialOfflineDocument: OfflineDocument | null
   syncBlocked: boolean
+  pageConnectionState: EditorConnectionState
   initialPreferences: EditorPreferences
   onManuscriptChange: (manuscript: Manuscript) => void
   onDocumentTitleChange: (title: string) => Promise<void>
@@ -231,6 +238,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   document: initialDocument,
   initialOfflineDocument,
   syncBlocked,
+  pageConnectionState,
   initialPreferences,
   onManuscriptChange,
   onDocumentTitleChange,
@@ -366,6 +374,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       onCollaborationEpochStale(latestContentRef.current, hasUnsyncedChanges)
     },
   })
+  const collaborationPending = collaborative && !liveCollaboration.ready
 
   useEffect(() => {
     annotationCallbacksRef.current = { onActiveAnnotationChange, onAnnotationPositionsChange }
@@ -848,8 +857,9 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const editor = useEditor({
     injectCSS: false,
     extensions: editorExtensions,
-    content: collaborative ? undefined : initialDocument.content,
-    editable: (!collaborative || liveCollaboration.ready) && !syncBlocked && (
+    // Display the materialized document until the live Yjs state can supply the content.
+    content: collaborative && !collaborationPending ? undefined : initialDocument.content,
+    editable: !collaborationPending && !syncBlocked && (
       !registeredEditor || connectionState === 'online'
     ),
     immediatelyRender: false,
@@ -870,6 +880,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     },
     onUpdate: ({ editor: currentEditor, transaction, appendedTransactions }) => {
       if (!transaction.docChanged && !appendedTransactions.some((candidate) => candidate.docChanged)) return
+      if (collaborationPending) return
       const content = currentEditor.getJSON()
       latestContentRef.current = content
       if (collaborative) {
@@ -1106,7 +1117,8 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   }, [editor, preferences])
 
   const onlineActionsDisabled = connectionState !== 'online' || syncBlocked
-  const textMutationDisabled = editorMode === 'view' || (registeredEditor && onlineActionsDisabled)
+  const canvasDimmed = collaborationPending || (registeredEditor && connectionState !== 'online')
+  const textMutationDisabled = canvasDimmed || editorMode === 'view' || (registeredEditor && syncBlocked)
   const historyCommandsReady = editor?.extensionManager.extensions.some(
     (extension) => extension.name === (collaborative ? 'collaboration' : 'undoRedo'),
   ) ?? false
@@ -1131,6 +1143,35 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const characterCount = Array.from(plainText).length
   const authorSheets = characterCount / 40_000
   const combinedSaveStatus = titleSaveStatus ?? saveStatus
+  const displayedConnectionState = collaborationPending ? connectionState : pageConnectionState
+  let connectionNotice: EditorConnectionNotice | undefined
+  if (displayedConnectionState === 'syncing') {
+    connectionNotice = {
+      status: 'syncing',
+      label: t(collaborationPending ? 'documentEditor.connecting' : 'documentEditor.syncing'),
+      description: t(collaborative ? 'documentEditor.connectingLead' : 'editorShell.offlineSyncing'),
+    }
+  } else if (displayedConnectionState === 'offline') {
+    connectionNotice = {
+      status: 'offline',
+      label: t('documentEditor.disconnected'),
+      description: t(registeredEditor
+        ? 'editorShell.editorOfflineReadonly'
+        : collaborationPending ? 'documentEditor.connectingLead' : 'editorShell.offlineSaved'),
+    }
+  } else if (displayedConnectionState === 'local-error' && collaborative) {
+    connectionNotice = {
+      status: 'error',
+      label: t('documentEditor.syncFailed'),
+      description: t('documentEditor.syncFailedLead'),
+    }
+  } else if (displayedConnectionState === 'conflict') {
+    connectionNotice = {
+      status: 'error',
+      label: t('documentEditor.syncConflict'),
+      description: t('editorShell.offlineConflict'),
+    }
+  }
   const activeBlockLabel = editor?.isActive('heading', { level: 1 })
     ? t('documentEditor.heading', { level: 1 })
     : editor?.isActive('heading', { level: 2 })
@@ -1151,8 +1192,8 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
 
   useEffect(() => {
     if (!registeredEditor || !editor || editor.isDestroyed) return
-    editor.setEditable(editorMode === 'edit' && connectionState === 'online' && !syncBlocked, false)
-  }, [connectionState, editor, editorMode, registeredEditor, syncBlocked])
+    editor.setEditable(!textMutationDisabled, false)
+  }, [editor, registeredEditor, textMutationDisabled])
 
   async function flushBeforeView() {
     if (collaborative) {
@@ -1696,9 +1737,10 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
               {titleSaveStatus === 'saving' ? titleDraft.trim() : documentTitle}
             </button>
           )}
-          {!isMobile && (
+          {!isMobile && !focusMode && (
             <SaveStatusIndicator
               status={combinedSaveStatus}
+              connectionNotice={connectionNotice}
               open={statusPopoverOpen}
               containerRef={statusPopoverRef}
               onToggle={() => setStatusPopoverOpen((isOpen) => !isOpen)}
@@ -2290,7 +2332,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
           </button>
         )}
 
-      <div ref={editorCanvasRef} className="editorCanvas">
+      <div ref={editorCanvasRef} className={`editorCanvas${canvasDimmed ? ' editorCanvasDimmed' : ''}`}>
         <div
           className="editorPaper"
           style={{ '--editor-font-size': `${preferences.fontSize}px` } as CSSProperties}
@@ -2359,6 +2401,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
             <div className="editorMobileToolbarTrailing">
               <SaveStatusIndicator
                 status={combinedSaveStatus}
+                connectionNotice={connectionNotice}
                 open={statusPopoverOpen}
                 containerRef={statusPopoverRef}
                 onToggle={() => setStatusPopoverOpen((isOpen) => !isOpen)}
@@ -2435,6 +2478,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         >
           <SaveStatusIndicator
             status={combinedSaveStatus}
+            connectionNotice={connectionNotice}
             open={statusPopoverOpen}
             containerRef={focusStatusPopoverRef}
             onToggle={() => setStatusPopoverOpen((isOpen) => !isOpen)}
@@ -2477,36 +2521,47 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
 
 function SaveStatusIndicator({
   status,
+  connectionNotice,
   open,
   containerRef,
   onToggle,
 }: {
   status: SaveStatus
+  connectionNotice?: EditorConnectionNotice
   open: boolean
   containerRef: RefObject<HTMLDivElement | null>
   onToggle: () => void
 }) {
   const { t } = useTranslation()
-  const details = {
-    saved: { icon: 'cloud-yes' as const, label: t('documentEditor.saved'), description: t('documentEditor.savedLead') },
-    dirty: { icon: 'cloud-upload' as const, label: t('documentEditor.dirty'), description: t('documentEditor.dirtyLead') },
-    saving: { icon: 'cloud-upload' as const, label: t('documentEditor.saving'), description: t('documentEditor.savingLead') },
-    offline: { icon: 'cloud-no' as const, label: t('documentEditor.offline'), description: t('documentEditor.offlineLead') },
-    error: { icon: 'cloud-no' as const, label: t('documentEditor.saveFailed'), description: t('documentEditor.saveFailedLead') },
-  }[status]
+  const details: { icon: IconName; label: string; description: string } = connectionNotice
+    ? { ...connectionNotice, icon: connectionNotice.status === 'syncing' ? 'cloud-upload' : 'cloud-no' }
+    : ({
+        saved: { icon: 'cloud-yes', label: t('documentEditor.saved'), description: t('documentEditor.savedLead') },
+        dirty: { icon: 'cloud-upload', label: t('documentEditor.dirty'), description: t('documentEditor.dirtyLead') },
+        saving: { icon: 'cloud-upload', label: t('documentEditor.saving'), description: t('documentEditor.savingLead') },
+        offline: { icon: 'cloud-no', label: t('documentEditor.offline'), description: t('documentEditor.offlineLead') },
+        error: { icon: 'cloud-no', label: t('documentEditor.saveFailed'), description: t('documentEditor.saveFailedLead') },
+      } as const)[status]
   return (
     <div className="saveStatus" ref={containerRef}>
       <button
         type="button"
-        className={`saveStatusButton spaceButton ${status}`}
+        className={`saveStatusButton spaceButton ${connectionNotice?.status ?? status}${connectionNotice ? ' withConnectionNotice' : ''}`}
         aria-label={details.label}
         aria-haspopup="dialog"
         aria-expanded={open}
         title={details.label}
         onClick={onToggle}
       >
-        <Icon name={details.icon} />
+        {connectionNotice?.status === 'syncing' ? (
+          <span className="editorConnectionSpinner" aria-hidden="true">
+            <TadpoleIcon />
+            <Icon name={details.icon} />
+          </span>
+        ) : <Icon name={details.icon} />}
+        {connectionNotice && <span className="editorConnectionLabel">{details.label}</span>}
       </button>
+      <span className="srOnly" role="status">{connectionNotice?.label}</span>
       {open && (
         <div className="saveStatusPopover" role="status">
           <Icon name={details.icon} />

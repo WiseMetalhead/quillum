@@ -433,7 +433,7 @@ def _cover(article: GlossaryArticle):
 
 def _current_article_assets(article: GlossaryArticle) -> list[GlossaryAsset]:
     assets = list(article.assets.all())
-    result = [
+    ordered_assets = [
         asset
         for kind in (GlossaryAsset.KIND_THUMBNAIL, GlossaryAsset.KIND_COVER)
         for asset in assets
@@ -444,12 +444,20 @@ def _current_article_assets(article: GlossaryArticle) -> list[GlossaryAsset]:
         for asset in assets
         if asset.kind == GlossaryAsset.KIND_ILLUSTRATION
     }
-    result.extend(
+    ordered_assets.extend(
         illustrations[asset_id]
         for asset_id in glossary_asset_ids_in_order(article.content)
         if asset_id in illustrations
     )
-    return result
+
+    unique_assets = []
+    seen_media_ids = set()
+    for asset in ordered_assets:
+        if asset.media_id in seen_media_ids:
+            continue
+        seen_media_ids.add(asset.media_id)
+        unique_assets.append(asset)
+    return unique_assets
 
 
 def article_payload(article: GlossaryArticle, manuscript_id: int, *, content=False) -> dict:

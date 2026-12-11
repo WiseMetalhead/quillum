@@ -2,8 +2,40 @@ from unittest.mock import patch
 
 import pytest
 
-from apps.accounts.email import runtime_email_connection
+from apps.accounts.email import (
+    EMAIL_COPY,
+    format_email_minutes,
+    render_templated_email,
+    runtime_email_connection,
+)
+from apps.accounts.models import User
 from apps.adminpanel.runtime_settings import set_runtime_override
+
+
+def test_email_templates_cover_supported_account_languages():
+    supported_languages = {code for code, _ in User.LANGUAGE_CHOICES}
+    for translations in EMAIL_COPY.values():
+        assert translations.keys() == supported_languages
+
+
+def test_belarusian_password_reset_email():
+    assert [format_email_minutes(minutes, "be") for minutes in (1, 2, 5, 11, 21)] == [
+        "1 хвіліну",
+        "2 хвіліны",
+        "5 хвілін",
+        "11 хвілін",
+        "21 хвіліну",
+    ]
+    subject, body, html = render_templated_email(
+        "password_reset_code",
+        language="be",
+        context={"code": "123456", "expires_in": "5 хвілін"},
+    )
+    assert subject == "Скіньце пароль Quillum"
+    assert "Код скіду пароля: 123456" in body
+    assert "Код дзейнічае яшчэ 5 хвілін." in body
+    assert '<html lang="be">' in html
+    assert "123456" in html
 
 
 @pytest.mark.django_db

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, apiRequest } from '../../api/client'
-import { setInterfaceLanguage } from '../../i18n'
+import { languageLabelKeys, setInterfaceLanguage, supportedLanguages } from '../../i18n'
 import { Icon } from '../../icons/Icon'
 import { applyThemePreference } from '../../theme'
 import type { OnboardingPayload, ThemePreference, User } from '../../types'
@@ -218,8 +218,9 @@ export function OnboardingFlow({ user, onComplete }: OnboardingFlowProps) {
                   }}
                   aria-label={t('common.language')}
                 >
-                  <option value="en">{t('common.english')}</option>
-                  <option value="ru">{t('common.russian')}</option>
+                  {supportedLanguages.map((language) => (
+                    <option key={language} value={language}>{t(languageLabelKeys[language])}</option>
+                  ))}
                 </CustomSelect>
               </label>
               <label>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { setInterfaceLanguage } from '../../i18n'
+import { languageLabelKeys, normalizeLanguage, setInterfaceLanguage, supportedLanguages } from '../../i18n'
+import type { SupportedLanguage } from '../../i18n'
 import { Icon } from '../../icons/Icon'
 import type { ServicePageMetadata } from '../../types'
 import { ServicePageLinks } from './ServicePageLinks'
@@ -13,7 +14,7 @@ export function PublicFooter({ pages }: Props) {
   const { t, i18n } = useTranslation()
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false)
   const languageMenuRef = useRef<HTMLDivElement>(null)
-  const currentLanguage = i18n.resolvedLanguage?.startsWith('ru') ? 'ru' : 'en'
+  const currentLanguage = normalizeLanguage(i18n.resolvedLanguage) ?? 'en'
 
   useEffect(() => {
     if (!languageMenuOpen) return
@@ -31,7 +32,7 @@ export function PublicFooter({ pages }: Props) {
     }
   }, [languageMenuOpen])
 
-  function selectLanguage(language: 'en' | 'ru') {
+  function selectLanguage(language: SupportedLanguage) {
     setLanguageMenuOpen(false)
     void setInterfaceLanguage(language)
   }
@@ -50,12 +51,12 @@ export function PublicFooter({ pages }: Props) {
           aria-expanded={languageMenuOpen}
           onClick={() => setLanguageMenuOpen((open) => !open)}
         >
-          <span>{t(currentLanguage === 'ru' ? 'common.russian' : 'common.english')}</span>
+          <span lang={currentLanguage}>{t(languageLabelKeys[currentLanguage])}</span>
           <Icon name="arrow-down-2" />
         </button>
         {languageMenuOpen && (
           <div className="authLanguageMenu" role="menu">
-            {(['en', 'ru'] as const).map((language) => (
+            {supportedLanguages.map((language) => (
               <button
                 type="button"
                 className="spaceButton"
@@ -64,7 +65,7 @@ export function PublicFooter({ pages }: Props) {
                 key={language}
                 onClick={() => selectLanguage(language)}
               >
-                <span>{t(language === 'ru' ? 'common.russian' : 'common.english')}</span>
+                <span lang={language === 'be' ? currentLanguage : language}>{t(languageLabelKeys[language])}</span>
                 {currentLanguage === language && <Icon name="check-read-light" />}
               </button>
             ))}

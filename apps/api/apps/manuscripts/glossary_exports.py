@@ -210,6 +210,12 @@ def _export_asset_bytes(asset: GlossaryAsset) -> bytes:
     return value[0]
 
 
+GLOSSARY_OVERVIEW_LABELS = {"en": "Overview", "ru": "Обзор", "be": "Агляд"}
+GLOSSARY_BOOLEAN_LABELS = {
+    "en": ("No", "Yes"), "ru": ("Нет", "Да"), "be": ("Не", "Так"),
+}
+
+
 def _export_attributes(article, language, article_paths=None, current_directory=""):
     rows = getattr(article, "export_attribute_values", None)
     if rows is None:
@@ -249,7 +255,7 @@ def _export_attributes(article, language, article_paths=None, current_directory=
                 if field.kind == Kind.TEXT_OR_ARTICLE:
                     value = value["text"]
                 elif field.kind == Kind.BOOLEAN:
-                    labels = ("Нет", "Да") if language == "ru" else ("No", "Yes")
+                    labels = GLOSSARY_BOOLEAN_LABELS.get(language, GLOSSARY_BOOLEAN_LABELS["en"])
                     value = labels[value]
                 elif field.kind == Kind.DATE:
                     value = formats.date_format(date.fromisoformat(value), "SHORT_DATE_FORMAT")
@@ -263,7 +269,7 @@ def _export_attributes(article, language, article_paths=None, current_directory=
 def _markdown_attributes(attributes, language):
     if not attributes:
         return ""
-    title = "**Обзор**" if language == "ru" else "**Overview**"
+    title = GLOSSARY_OVERVIEW_LABELS.get(language, GLOSSARY_OVERVIEW_LABELS["en"])
     rows = []
     for label, items in attributes:
         rendered = []
@@ -271,13 +277,13 @@ def _markdown_attributes(attributes, language):
             text = _markdown_text(" ".join(value.splitlines()))
             rendered.append(f"[{text}]({quote(path, safe='/')})" if path else text)
         rows.append(f"- **{_markdown_text(label)}** — {', '.join(rendered)}")
-    return f"{title}\n\n" + "\n".join(rows)
+    return f"**{title}**\n\n" + "\n".join(rows)
 
 
 def _html_attributes(attributes, language):
     if not attributes:
         return ""
-    title = "Обзор" if language == "ru" else "Overview"
+    title = GLOSSARY_OVERVIEW_LABELS.get(language, GLOSSARY_OVERVIEW_LABELS["en"])
     rows = []
     for label, items in attributes:
         rendered = []
@@ -500,7 +506,7 @@ def _html_document(
     )
     body = "\n".join(_html_block(block, assets) for block in article.content.get("content", []))
     return f"""<!doctype html>
-<html lang="{'ru' if language == 'ru' else 'en'}">
+<html lang="{language if language in GLOSSARY_OVERVIEW_LABELS else 'en'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

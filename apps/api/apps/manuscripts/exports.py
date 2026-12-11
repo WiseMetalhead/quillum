@@ -1500,6 +1500,12 @@ def _export_label(language: str, key: str) -> str:
             "synopsis": "Синопсис",
             "unknown_author": "Неизвестный автор",
         },
+        "be": {
+            "author_info": "Звесткі пра аўтара",
+            "contents": "Змест",
+            "synopsis": "Сінопсіс",
+            "unknown_author": "Невядомы аўтар",
+        },
     }
     return labels.get(language, labels["en"])[key]
 

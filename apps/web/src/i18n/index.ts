@@ -1,10 +1,17 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { be } from './locales/be'
 import { en } from './locales/en'
 import { ru } from './locales/ru'
 
-export const supportedLanguages = ['en', 'ru'] as const
+export const supportedLanguages = ['en', 'ru', 'be'] as const
 export type SupportedLanguage = (typeof supportedLanguages)[number]
+
+export const languageLabelKeys = {
+  en: 'common.english',
+  ru: 'common.russian',
+  be: 'common.belarusian',
+} as const satisfies Record<SupportedLanguage, string>
 
 const LANGUAGE_STORAGE_KEY = 'quillum.interface-language'
 
@@ -43,6 +50,7 @@ void i18n.use(initReactI18next).init({
   resources: {
     en: { translation: en },
     ru: { translation: ru },
+    be: { translation: be },
   },
   lng: initialLanguage,
   fallbackLng: 'en',

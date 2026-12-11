@@ -353,7 +353,8 @@ def test_registration_closed_after_first_admin_by_default(
 
 
 @pytest.mark.django_db
-def test_registration_creates_user_when_enabled(client, django_user_model, monkeypatch):
+@pytest.mark.parametrize("language", ["ru", "be"])
+def test_registration_creates_user_when_enabled(client, django_user_model, monkeypatch, language):
     monkeypatch.delenv("QUILLUM_OPEN_REGISTRATION", raising=False)
     set_runtime_override("open_registration", True)
     django_user_model.objects.create_superuser(
@@ -369,7 +370,7 @@ def test_registration_creates_user_when_enabled(client, django_user_model, monke
             "email": "writer@example.test",
             "displayName": "Writer Name",
             "password": "long-development-password1!",
-            "language": "ru",
+            "language": language,
             "theme": "dark",
         },
         content_type="application/json",
@@ -378,7 +379,7 @@ def test_registration_creates_user_when_enabled(client, django_user_model, monke
     assert response.status_code == 201
     user = django_user_model.objects.get(username="writer")
     assert user.display_name == "Writer Name"
-    assert user.language == "ru"
+    assert user.language == language
     assert user.theme == "dark"
     assert user.onboarding_completed_at is None
     assert response.json()["user"]["onboardingCompleted"] is False
@@ -403,8 +404,9 @@ def test_existing_users_default_to_completed_onboarding(client, django_user_mode
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("regional_enabled", [False, True])
+@pytest.mark.parametrize("language", ["ru", "be"])
 def test_complete_onboarding_updates_profile_atomically(
-    client, django_user_model, monkeypatch, regional_enabled
+    client, django_user_model, monkeypatch, regional_enabled, language
 ):
     monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", str(regional_enabled))
     user = django_user_model.objects.create_user(
@@ -420,7 +422,7 @@ def test_complete_onboarding_updates_profile_atomically(
         response = client.post(
             "/api/auth/onboarding/complete/",
             {
-                "language": "ru",
+                "language": language,
                 "timezone": "Europe/Moscow",
                 "theme": "dark",
                 "displayName": "New Writer",
@@ -439,7 +441,7 @@ def test_complete_onboarding_updates_profile_atomically(
     assert response.status_code == 200
     user.refresh_from_db()
     assert user.onboarding_completed_at is not None
-    assert user.language == "ru"
+    assert user.language == language
     assert user.timezone == "Europe/Moscow"
     assert user.theme == "dark"
     assert user.display_name == "New Writer"
@@ -554,7 +556,8 @@ def test_complete_onboarding_is_idempotent(client, django_user_model):
 
 
 @pytest.mark.django_db
-def test_profile_update_changes_display_name_and_language(client, django_user_model):
+@pytest.mark.parametrize("language", ["ru", "be"])
+def test_profile_update_changes_display_name_and_language(client, django_user_model, language):
     user = django_user_model.objects.create_user(
         username="writer",
         email="writer@example.test",
@@ -566,7 +569,7 @@ def test_profile_update_changes_display_name_and_language(client, django_user_mo
         "/api/auth/profile/",
         {
             "displayName": "New Writer",
-            "language": "ru",
+            "language": language,
             "theme": "light",
         },
         content_type="application/json",
@@ -576,7 +579,7 @@ def test_profile_update_changes_display_name_and_language(client, django_user_mo
     user.refresh_from_db()
     assert user.email == "writer@example.test"
     assert user.display_name == "New Writer"
-    assert user.language == "ru"
+    assert user.language == language
     assert user.theme == "light"
     assert user.check_password("old-development-password")
     assert AuditEvent.objects.filter(event="auth.profile_updated").exists()

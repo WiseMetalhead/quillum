@@ -3,6 +3,7 @@ export const ru = {
     language: 'Язык',
     english: 'English',
     russian: 'Русский',
+    belarusian: 'Белорусский',
     saving: 'Сохранение...',
     save: 'Сохранить',
     back: 'Назад',

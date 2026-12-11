@@ -11,6 +11,7 @@ from .lookups import normalize_email
 class User(AbstractUser):
     LANGUAGE_EN = "en"
     LANGUAGE_RU = "ru"
+    LANGUAGE_BE = "be"
     THEME_SYSTEM = "system"
     THEME_LIGHT = "light"
     THEME_DARK = "dark"
@@ -24,6 +25,7 @@ class User(AbstractUser):
     LANGUAGE_CHOICES = [
         (LANGUAGE_EN, "English"),
         (LANGUAGE_RU, "Russian"),
+        (LANGUAGE_BE, "Belarusian"),
     ]
     THEME_CHOICES = [
         (THEME_SYSTEM, "System"),

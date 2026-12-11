@@ -7,6 +7,7 @@ import type {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { API_BASE, apiRequest, apiUpload } from '../../api/client'
+import { languageLabelKeys, normalizeLanguage, supportedLanguages } from '../../i18n'
 import { Icon } from '../../icons/Icon'
 import type { IconName } from '../../icons/Icon'
 import type { ServicePageMetadata, User } from '../../types'
@@ -149,7 +150,7 @@ export function AccountTab({
       ? Intl.supportedValuesOf('timeZone')
       : []),
   ])).sort(), [user.timezone])
-  const languageLabel = user.language === 'ru' ? 'Русский' : 'English'
+  const languageLabel = t(languageLabelKeys[normalizeLanguage(user.language) ?? 'en'])
   const themeLabel = t(`theme.${user.theme}`)
 
   function openServicePage(event: MouseEvent<HTMLAnchorElement>, path: string) {
@@ -527,10 +528,7 @@ export function AccountTab({
         title: t('common.language'),
         value: user.language,
         busy: isSavingLanguage,
-        options: [
-          { value: 'en', label: 'English' },
-          { value: 'ru', label: 'Русский' },
-        ],
+        options: supportedLanguages.map((value) => ({ value, label: t(languageLabelKeys[value]) })),
         save: saveLanguage,
       }
     : mobileChoice === 'theme'
@@ -591,8 +589,9 @@ export function AccountTab({
             <label className="accountLanguageRow">
               <span className="accountFieldLabel">{t('common.language')}</span>
               <CustomSelect value={user.language} disabled={isSavingLanguage} onChange={(event) => void saveLanguage(event.currentTarget.value)}>
-                <option value="en">English</option>
-                <option value="ru">Русский</option>
+                {supportedLanguages.map((language) => (
+                  <option key={language} value={language}>{t(languageLabelKeys[language])}</option>
+                ))}
               </CustomSelect>
               {isSavingLanguage && <small>{t('common.saving')}</small>}
             </label>

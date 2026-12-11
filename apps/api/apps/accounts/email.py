@@ -10,7 +10,7 @@ from django.core.mail import EmailMultiAlternatives, get_connection
 
 from apps.adminpanel.runtime_settings import runtime_setting
 
-EmailLanguage = Literal["en", "ru"]
+EmailLanguage = Literal["en", "ru", "be"]
 EmailTemplateKey = Literal[
     "email_change_code",
     "password_change_code",
@@ -86,6 +86,19 @@ EMAIL_COPY: dict[EmailTemplateKey, dict[EmailLanguage, RuntimeEmailCopy]] = {
             ),
             preheader="Код подтверждения для изменения адреса электронной почты Quillum.",
         ),
+        "be": RuntimeEmailCopy(
+            subject="Пацвердзіце адрас электроннай пошты Quillum",
+            title="Пацвердзіце адрас электроннай пошты",
+            intro="Скарыстайце гэты код, каб змяніць адрас пошты ўліковага запісу Quillum.",
+            action_label="Код пацвярджэння",
+            expires="Код дзейнічае яшчэ {expires_in}.",
+            security_note=(
+                "Калі вы не запытвалі змену адраса, праігнаруйце гэты ліст. "
+                "Ваш бягучы адрас застанецца ранейшым."
+            ),
+            footer="Вы атрымалі гэты ліст, бо быў запытаны новы адрас электроннай пошты.",
+            preheader="Код пацвярджэння змены адраса электроннай пошты Quillum.",
+        ),
     },
     "password_change_code": {
         "en": RuntimeEmailCopy(
@@ -120,6 +133,19 @@ EMAIL_COPY: dict[EmailTemplateKey, dict[EmailLanguage, RuntimeEmailCopy]] = {
             ),
             preheader="Код подтверждения для смены пароля Quillum.",
         ),
+        "be": RuntimeEmailCopy(
+            subject="Пацвердзіце змену пароля Quillum",
+            title="Пацвердзіце змену пароля",
+            intro="Скарыстайце гэты код, каб змяніць пароль да ўліковага запісу Quillum.",
+            action_label="Код пацвярджэння",
+            expires="Код дзейнічае яшчэ {expires_in}.",
+            security_note=(
+                "Калі вы не запытвалі змену пароля, нікому не паведамляйце гэты код. "
+                "Ваш бягучы пароль застанецца ранейшым."
+            ),
+            footer="Вы атрымалі гэты ліст, бо была запытана змена пароля Quillum.",
+            preheader="Код пацвярджэння змены пароля Quillum.",
+        ),
     },
     "password_reset_code": {
         "en": RuntimeEmailCopy(
@@ -153,6 +179,19 @@ EMAIL_COPY: dict[EmailTemplateKey, dict[EmailLanguage, RuntimeEmailCopy]] = {
                 "сброс пароля."
             ),
             preheader="Код подтверждения для сброса пароля Quillum.",
+        ),
+        "be": RuntimeEmailCopy(
+            subject="Скіньце пароль Quillum",
+            title="Скіньце пароль",
+            intro="Скарыстайце гэты код, каб скінуць пароль да ўліковага запісу Quillum.",
+            action_label="Код скіду пароля",
+            expires="Код дзейнічае яшчэ {expires_in}.",
+            security_note=(
+                "Калі вы не запытвалі скід пароля, праігнаруйце гэты ліст. "
+                "Ваш бягучы пароль застанецца ранейшым."
+            ),
+            footer="Вы атрымалі гэты ліст, бо быў запытаны скід пароля Quillum.",
+            preheader="Код пацвярджэння скіду пароля Quillum.",
         ),
     },
     "email_two_factor_setup_code": {
@@ -194,6 +233,22 @@ EMAIL_COPY: dict[EmailTemplateKey, dict[EmailLanguage, RuntimeEmailCopy]] = {
             ),
             preheader="Код подтверждения для включения 2FA по email.",
         ),
+        "be": RuntimeEmailCopy(
+            subject="Пацвердзіце двухфактарную аўтэнтыфікацыю Quillum праз пошту",
+            title="Пацвердзіце 2FA праз пошту",
+            intro=(
+                "Скарыстайце гэты код, каб уключыць двухфактарную аўтэнтыфікацыю "
+                "праз электронную пошту для ўліковага запісу Quillum."
+            ),
+            action_label="Код пацвярджэння",
+            expires="Код дзейнічае яшчэ {expires_in}.",
+            security_note=(
+                "Калі вы не пачыналі гэтую наладу, праігнаруйце ліст. "
+                "Вашы бягучыя налады бяспекі застануцца ранейшымі."
+            ),
+            footer="Вы атрымалі гэты ліст, бо была запытана наладка 2FA праз пошту.",
+            preheader="Код пацвярджэння для ўключэння 2FA праз электронную пошту.",
+        ),
     },
     "email_two_factor_login_code": {
         "en": RuntimeEmailCopy(
@@ -221,6 +276,18 @@ EMAIL_COPY: dict[EmailTemplateKey, dict[EmailLanguage, RuntimeEmailCopy]] = {
                 "двухфакторная аутентификация по email."
             ),
             preheader="Код подтверждения для входа в Quillum.",
+        ),
+        "be": RuntimeEmailCopy(
+            subject="Ваш код уваходу ў Quillum",
+            title="Завяршыце ўваход",
+            intro="Скарыстайце гэты код, каб завяршыць уваход у Quillum.",
+            action_label="Код уваходу",
+            expires="Код дзейнічае яшчэ {expires_in}.",
+            security_note=(
+                "Калі вы не спрабуеце ўвайсці ў Quillum, нікому не паведамляйце гэты код."
+            ),
+            footer="Вы атрымалі гэты ліст, бо ўключана двухфактарная аўтэнтыфікацыя праз пошту.",
+            preheader="Код пацвярджэння ўваходу ў Quillum.",
         ),
     },
     "admin_email_test": {
@@ -251,6 +318,17 @@ EMAIL_COPY: dict[EmailTemplateKey, dict[EmailLanguage, RuntimeEmailCopy]] = {
             ),
             footer="Quillum отправил это служебное письмо со страницы настроек Product Admin.",
             preheader="Quillum успешно отправил тестовое сообщение.",
+        ),
+        "be": RuntimeEmailCopy(
+            subject="Праверка налад пошты Quillum",
+            title="Адпраўка пошты наладжана",
+            intro="Quillum адправіў гэты тэставы ліст з бягучымі наладамі выходнай пошты.",
+            security_note=(
+                "Адправіць тэставы ліст з панэлі адміністратара могуць толькі "
+                "суперадміністратары, якія нядаўна пацвердзілі пароль."
+            ),
+            footer="Quillum адправіў гэты службовы ліст са старонкі налад панэлі адміністратара.",
+            preheader="Quillum паспяхова адправіў тэставы ліст.",
         ),
     },
 }
@@ -289,19 +367,22 @@ def runtime_email_connection():
 
 
 def normalize_email_language(language: str | None) -> EmailLanguage:
-    return "ru" if language == "ru" else "en"
+    if language == "ru" or language == "be":
+        return language
+    return "en"
 
 
-def format_email_minutes(minutes: int, language: EmailLanguage) -> str:
+def format_email_minutes(minutes: int, language: str | None) -> str:
+    language = normalize_email_language(language)
     if language == "en":
         unit = "minute" if minutes == 1 else "minutes"
         return f"{minutes} {unit}"
     if minutes % 10 == 1 and minutes % 100 != 11:
-        unit = "минуту"
+        unit = "хвіліну" if language == "be" else "минуту"
     elif minutes % 10 in {2, 3, 4} and minutes % 100 not in {12, 13, 14}:
-        unit = "минуты"
+        unit = "хвіліны" if language == "be" else "минуты"
     else:
-        unit = "минут"
+        unit = "хвілін" if language == "be" else "минут"
     return f"{minutes} {unit}"
 
 

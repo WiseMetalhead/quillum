@@ -1,7 +1,5 @@
 :root {
-  font-family:
-    "Noto Sans Variable", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  font-family: var(--font-interface);
   color: var(--color-text-primary);
   background: var(--color-canvas);
   font-synthesis: none;
@@ -25,6 +23,9 @@
 body {
   margin: 0;
   background: var(--color-canvas);
+  font-size: var(--text-size-body);
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-body);
 }
 
 button,
@@ -32,4 +33,9 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+:where(small) {
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }

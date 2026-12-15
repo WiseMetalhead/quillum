@@ -50,7 +50,7 @@
 }
 
 .noteColorPopoverHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.noteColorPopoverHeader strong { font-size: 12px; }
+.noteColorPopoverHeader strong { font-size: var(--text-size-label); line-height: var(--text-line-title); }
 .noteColorPopoverHeader button { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
 .noteColorPopoverHeader button:hover { color: var(--color-text-secondary-strong); background: var(--color-surface-subtle); }
 .noteColorPopoverHeader svg { width: 14px; height: 14px; }
@@ -88,8 +88,8 @@
 
 .noteColorHue > span { top: 50%; width: 17px; height: 17px; }
 
-.noteColorHexField { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; margin-top: 12px; color: var(--color-text-muted); font-size: 11px; font-weight: 650; }
-.noteColorHexField input { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-secondary-strong); background: var(--color-surface); font: inherit; font-size: 12px; outline: 0; }
+.noteColorHexField { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 9px; margin-top: 12px; color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-semibold); }
+.noteColorHexField input { width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-secondary-strong); background: var(--color-surface); font: inherit; font-size: var(--text-size-field-small); line-height: var(--text-line-control); outline: 0; }
 .noteColorHexField input:focus { border-color: var(--color-action-border); box-shadow: 0 0 0 2px rgb(var(--color-focus-ring-rgb) / 18%); }
 
 @media (max-width: 520px) {
@@ -108,7 +108,7 @@
   .boardsEditor .noteColorPopoverHeader,
   .plannerMobileStatusForm .noteColorPopoverHeader { margin-bottom: 14px; }
   .boardsEditor .noteColorPopoverHeader strong,
-  .plannerMobileStatusForm .noteColorPopoverHeader strong { font-size: 14px; }
+  .plannerMobileStatusForm .noteColorPopoverHeader strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
   .boardsEditor .noteColorPopoverHeader button,
   .plannerMobileStatusForm .noteColorPopoverHeader button { width: 32px; height: 32px; }
   .boardsEditor .noteColorPopoverHeader svg,
@@ -118,7 +118,7 @@
   .boardsEditor .noteColorHue,
   .plannerMobileStatusForm .noteColorHue { height: 18px; margin-top: 14px; }
   .boardsEditor .noteColorHexField,
-  .plannerMobileStatusForm .noteColorHexField { margin-top: 16px; font-size: 13px; }
+  .plannerMobileStatusForm .noteColorHexField { margin-top: 16px; font-size: var(--text-size-body-small); line-height: var(--text-line-body); }
   .boardsEditor .noteColorHexField input,
-  .plannerMobileStatusForm .noteColorHexField input { height: 40px; font-size: 14px; }
+  .plannerMobileStatusForm .noteColorHexField input { height: 40px; font-size: var(--text-size-field); line-height: var(--text-line-control); }
 }

@@ -64,7 +64,7 @@ test('editor manuscript access opens only the grant-scoped editor capability', a
   assert.doesNotMatch(illustrationNodeView, /<PrivateImage[^>]+loading="lazy"/)
   assert.match(documentEditor, /registeredEditor \? '\/api\/editor\/preferences\/'/)
   assert.match(documentEditor, /documentTitleButton editorAccessDocumentTitle/)
-  assert.match(documentEditorStyles, /\.editorAccessDocumentTitle \{[\s\S]*font: inherit;[\s\S]*font-weight: 700;/)
+  assert.match(documentEditorStyles, /\.editorAccessDocumentTitle \{[^}]*font: inherit;[^}]*font-weight: var\(--text-weight-bold\);/)
   assert.match(documentEditor, /editorMobileQuickActions \$\{registeredEditor \? 'editorAccess' : ''\}/)
   assert.match(responsiveStyles, /\.editorMobileQuickActions\.editorAccess \{[\s\S]*grid-template-columns: minmax\(0, 1fr\)/)
   assert.match(versions, /accessMode === 'owner' && <header className="commentsPanelHeader versionsHeader">/)

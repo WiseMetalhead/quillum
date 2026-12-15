@@ -39,7 +39,8 @@
 
 .editorInviteActions strong {
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   white-space: nowrap;
 }
 
@@ -98,7 +99,8 @@
 .editorSettingsIdentity span,
 .editorSettingsEmpty {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .editorConnectionAvatar {
@@ -113,7 +115,7 @@
   color: var(--color-action-primary);
   background: var(--color-action-surface);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .editorConnectionAvatar img {
@@ -170,7 +172,8 @@
 }
 
 .accountDesktopRiskZone h2 {
-  font-size: 17px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .accountDesktopRiskZone p {
@@ -191,10 +194,10 @@
   padding-bottom: 20px;
 }
 
-.accountServicePagesCard h2 { margin: 0 0 8px; font-size: 17px; }
+.accountServicePagesCard h2 { margin: 0 0 8px; font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 .accountServicePagesCard p { margin: 0; color: var(--color-text-muted); }
 .accountServicePagesCard nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.accountServicePagesCard a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 7px; color: var(--color-action-primary); background: var(--color-action-surface); text-decoration: none; font-size: 13px; font-weight: 700; }
+.accountServicePagesCard a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 7px; color: var(--color-action-primary); background: var(--color-action-surface); text-decoration: none; font-size: var(--text-size-action); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); }
 .accountServicePagesCard a svg { width: 16px; height: 16px; }
 
 .accountExportCard {
@@ -212,8 +215,8 @@
 .accountExportHeadingCopy { min-width: 0; }
 .accountExportTitle { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .accountExportTitle svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--color-action-primary); transform: translateY(-4px); }
-.accountExportTitle h2 { margin: 0; font-size: 17px; }
-.accountExportHeading p { max-width: 760px; margin: 0; line-height: 1.55; }
+.accountExportTitle h2 { margin: 0; font-size: var(--text-size-section); line-height: var(--text-line-heading); }
+.accountExportHeading p { max-width: 760px; margin: 0; line-height: var(--text-line-body); }
 .accountExportCreateButton { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .accountExportCreateButton svg { width: 18px; height: 18px; }
 
@@ -233,8 +236,9 @@
   display: grid;
   gap: 7px;
   color: var(--color-text-secondary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .accountExportSelectors .customSelect { width: 100%; }
@@ -265,8 +269,8 @@
 
 .accountExportStatusIcon svg { width: 23px; height: 23px; }
 .accountExportStatusCopy { min-width: 0; display: grid; gap: 3px; }
-.accountExportStatus strong { color: var(--color-text-primary); font-size: 14px; }
-.accountExportStatus small { color: var(--color-text-muted); font-size: 12px; line-height: 1.4; }
+.accountExportStatus strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.accountExportStatus small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .accountExportStatus.active .accountExportStatusIcon svg {
   animation: accountExportPulse 1.25s ease-in-out infinite;
@@ -296,7 +300,7 @@
   border-radius: 6px;
   color: var(--color-action-primary);
   background: var(--color-surface);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   text-decoration: none;
 }
 
@@ -352,12 +356,12 @@
 
 .feedSourcesSettings { width: 100%; max-width: none; }
 .feedSourcesIntro .feedSourcesHeading { align-items: center; }
-.feedSourcesIntro .feedSourcesHeading h2 { margin: 0; font-size: 20px; }
+.feedSourcesIntro .feedSourcesHeading h2 { margin: 0; font-size: var(--text-size-page); line-height: var(--text-line-heading); }
 .feedSourcesHeading svg { width: 26px; height: 26px; }
 .feedSourceGroup { display: grid; gap: 18px; }
 .feedSourceGroupHeader { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 12px; }
-.feedSourceGroupHeader h3 { margin: 1px 0 5px; color: var(--color-text-primary); font-size: 16px; }
-.feedSourceGroupHeader p { margin: 0; font-size: 13px; }
+.feedSourceGroupHeader h3 { margin: 1px 0 5px; color: var(--color-text-primary); font-size: var(--text-size-section); line-height: var(--text-line-heading); }
+.feedSourceGroupHeader p { margin: 0; font-size: var(--text-size-body-small); line-height: var(--text-line-body); }
 .feedSourceGroupIcon { width: 38px; height: 38px; display: grid; place-items: center; color: var(--color-action-primary); }
 .feedSourceGroupIcon svg { width: 25px; height: 25px; }
 .feedSourcesList {
@@ -384,7 +388,7 @@
 .feedSourceSettingIcon img { width: 20px; height: 20px; object-fit: contain; }
 .feedSourceSettingCopy { min-width: 0; display: grid; gap: 4px; }
 .feedSourceSettingCopy strong { color: var(--color-text-primary); }
-.feedSourceSettingCopy small { color: var(--color-text-muted); line-height: 1.4; }
+.feedSourceSettingCopy small { color: var(--color-text-muted); line-height: var(--text-line-body); }
 
 @media (max-width: 520px) {
   .feedSourcesSettings { width: 100%; }
@@ -420,8 +424,8 @@
   }
   .feedMobileSourceToggleRow strong {
     color: var(--color-text-primary);
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
   .feedMobileSourceToggleRow button.securityToggle {
     transform: scale(0.9);
@@ -500,7 +504,8 @@
 .authorProfileSectionHeader h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: calc(17px * var(--ui-scale));
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .authorProfileRows {
@@ -567,7 +572,7 @@
 
 .accountFieldValue.emptyValue {
   color: var(--color-text-subtle);
-  font-weight: 600;
+  font-weight: var(--text-weight-semibold);
 }
 
 .authorProfileDisclaimer {
@@ -578,8 +583,8 @@
   gap: 10px;
   margin: 0 auto;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
@@ -646,8 +651,9 @@
   color: var(--color-action-primary);
   background: transparent;
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -704,7 +710,8 @@
 .tierPromotionCounted h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .tierPromotionCounted ul {
@@ -721,7 +728,7 @@
   align-items: center;
   gap: 10px;
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: var(--text-line-body);
 }
 
 .tierPromotionCounted li svg {
@@ -737,8 +744,8 @@
   gap: 10px;
   padding: 2px 0;
   color: var(--color-text-secondary-strong) !important;
-  font-size: 13px !important;
-  line-height: 1.5 !important;
+  font-size: var(--text-size-body-small) !important;
+  line-height: var(--text-line-body) !important;
 }
 
 .tierPromotionClosing svg {
@@ -774,7 +781,8 @@
 .tierSectionHeader h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .quotaList {
@@ -817,13 +825,15 @@
 
 .quotaRow strong {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .quotaValue {
   flex: 0 0 auto;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: right;
   white-space: nowrap;
 }
@@ -864,12 +874,14 @@
   display: block;
   margin-bottom: 4px;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .documentLimitCard div span {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .storagePanel {
@@ -921,8 +933,8 @@
   gap: 10px;
   margin-bottom: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.2;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .storageTitle svg {
@@ -955,12 +967,14 @@
   justify-content: space-between;
   gap: 16px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .storageUsageCard strong {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .storageGroups {
@@ -982,8 +996,9 @@
   background: var(--color-surface);
   color: var(--color-text-secondary-strong);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -1009,7 +1024,8 @@
 
 .storageGroupButton small {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .storageGalleryPane {
@@ -1151,7 +1167,8 @@
   justify-content: space-between;
   gap: 16px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .storageDetails dt,
@@ -1184,8 +1201,9 @@
 
 .storageUsageValues small {
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-medium);
 }
 
 .storageActions {
@@ -1211,8 +1229,9 @@
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1258,7 +1277,8 @@
   justify-content: center;
   gap: calc(14px * var(--ui-scale));
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .storagePageButton {
@@ -1465,9 +1485,9 @@
 
   .storageMobileUsageSummary > strong {
     color: var(--color-text-primary);
-    font-size: 18px;
+    font-size: var(--text-size-section);
     font-variant-numeric: tabular-nums;
-    line-height: 1.3;
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 
@@ -1542,8 +1562,8 @@
     overflow: hidden;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 16px;
-    line-height: 1.3;
+    font-size: var(--text-size-page-mobile);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1632,7 +1652,8 @@
     justify-content: space-between;
     gap: 16px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .storageMobileMediaContent dt,
@@ -1713,7 +1734,8 @@
 .securityRow strong {
   display: block;
   color: var(--color-text-primary);
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   letter-spacing: 0.08em;
 }
 
@@ -1738,7 +1760,7 @@
 
 .securityPasswordValue strong {
   color: var(--color-text-primary);
-  font-size: 16px;
+  font-size: var(--text-size-section);
   line-height: 1;
   letter-spacing: 0.08em;
 }
@@ -1749,19 +1771,30 @@
 
 .securityPasswordValue small {
   color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-semibold);
+  line-height: var(--text-line-meta);
 }
 
 .securityRow p,
-.securitySectionHeader span,
 .twoFactorOption p,
 .securityInlinePanel p,
 .twoFactorConfirm p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
+}
+
+.securitySectionHeader span {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+}
+
+.twoFactorOption strong {
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .securityInlinePanel,
@@ -1849,7 +1882,7 @@
 
 .enabledBadge {
   color: var(--color-success-text);
-  font-weight: 800;
+  font-weight: var(--text-weight-bold);
 }
 
 .securityEmptyState .emptyStateIcon {
@@ -1930,15 +1963,16 @@
 .totpQrSection strong,
 .totpManualSection strong {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .totpQrSection p,
 .totpManualSection p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .totpQrSection img {
@@ -1965,8 +1999,8 @@
   border-radius: 8px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -2077,7 +2111,8 @@ button.securityToggle:focus-visible {
   width: 100%;
   border-spacing: 0;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .passkeyTable th,
@@ -2090,8 +2125,9 @@ button.securityToggle:focus-visible {
 
 .passkeyTable th {
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   text-transform: uppercase;
 }
 
@@ -2101,7 +2137,7 @@ button.securityToggle:focus-visible {
 
 .passkeyTable td:first-child {
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .passkeyTable td:last-child {
@@ -2125,7 +2161,7 @@ button.dangerButton {
   color: var(--color-danger);
   background: var(--color-surface);
   box-shadow: none;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 button.dangerButton:hover {
@@ -2216,23 +2252,25 @@ button.dangerButton.compact {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(22px * var(--ui-scale));
-  font-weight: 800;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .accountFieldLabel {
   color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .accountFieldValue {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2244,7 +2282,8 @@ button.dangerButton.compact {
 
 .accountLanguageRow small {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .inlineEditForm {
@@ -2276,7 +2315,8 @@ button.dangerButton.compact {
 .accountInlinePanel p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .desktopEmailInlinePanel {
@@ -2429,7 +2469,7 @@ button.dangerButton.compact {
   border-radius: 8px;
   color: var(--color-action-primary);
   background: var(--color-surface);
-  font-weight: 800;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -2450,7 +2490,7 @@ button.dangerButton.compact {
   grid-template-columns: 150px minmax(0, 1fr);
   align-items: center;
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .settingsForm input,
@@ -2479,8 +2519,8 @@ button.dangerButton.compact {
 .compactDialogContent .accountDeleteForm > p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .compactDialogContent .accountDeleteDialogContent .dialogActions,
@@ -2549,7 +2589,8 @@ button.dangerButton.compact {
   }
 
   .accountMobileName .accountPrimaryText {
-    font-size: 21px;
+    font-size: var(--text-size-page);
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 
@@ -2576,8 +2617,9 @@ button.dangerButton.compact {
     margin: 0;
     padding: 0 16px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
     letter-spacing: 0.055em;
     text-transform: uppercase;
   }
@@ -2591,8 +2633,8 @@ button.dangerButton.compact {
   .accountExportMobileSheet > p {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .accountExportControls.mobile { gap: 16px; }
@@ -2607,8 +2649,8 @@ button.dangerButton.compact {
   .accountExportControls.mobile .accountExportActions > * { width: 100%; min-width: 0; }
   .accountExportControls.mobile .accountExportActions > :only-child { grid-column: 1 / -1; }
   .accountExportControls.mobile .accountExportActions > button {
-    font-size: 13px;
-    line-height: 1.2;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
     white-space: nowrap;
   }
 
@@ -2729,13 +2771,14 @@ button.dangerButton.compact {
 
   .editorSettingsMobileRowCopy strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .editorSettingsMobileRowCopy small {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     white-space: nowrap;
   }
 
@@ -2860,8 +2903,8 @@ button.dangerButton.compact {
 
   .tierMobileName {
     color: var(--color-text-primary);
-    font-size: 21px;
-    line-height: 1.3;
+    font-size: var(--text-size-page);
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 
@@ -2876,8 +2919,9 @@ button.dangerButton.compact {
     margin: 0;
     padding: 0 16px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
     letter-spacing: 0.055em;
     text-align: center;
     text-transform: uppercase;
@@ -2930,8 +2974,8 @@ button.dangerButton.compact {
   .tierPromotionMobileLead {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .tierPromotionMobileFooter {
@@ -2976,19 +3020,17 @@ button.dangerButton.compact {
   }
 
   .accountMobileSettingCopy strong {
-    overflow: hidden;
     color: inherit;
-    font-size: 15px;
-    line-height: 1.25;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
+    overflow-wrap: anywhere;
   }
 
   .accountMobileSettingCopy small {
     overflow: hidden;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -3030,8 +3072,9 @@ button.dangerButton.compact {
     margin: 0;
     padding: 0 16px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
     letter-spacing: 0.055em;
     text-transform: uppercase;
   }
@@ -3042,8 +3085,9 @@ button.dangerButton.compact {
     margin: 0;
     padding: 0 16px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    font-weight: 800;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
     letter-spacing: 0.055em;
     text-transform: uppercase;
   }
@@ -3100,8 +3144,8 @@ button.dangerButton.compact {
   .accountDeleteDialogContent > p {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .accountMobileSheetForm .dialogActions,
@@ -3175,12 +3219,14 @@ button.dangerButton.compact {
 
   .securityMobileMasterToggle strong {
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
   }
 
   .securityMobileMasterToggle small {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .securityMobileMethods {
@@ -3223,13 +3269,14 @@ button.dangerButton.compact {
 
   button.securityMobileMethod strong {
     color: inherit;
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   button.securityMobileMethod small {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   button.securityMobileMethod > svg {
@@ -3277,20 +3324,22 @@ button.dangerButton.compact {
 
   .securityMobileMethodIntro strong {
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
   }
 
   .securityMobileMethodIntro p {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .securityMobileMethodIntro small {
     color: var(--color-success);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
+    font-weight: var(--text-weight-bold);
   }
 
   .securityMobileMethodSheetBody .securityMobileMethodSetup {
@@ -3300,8 +3349,8 @@ button.dangerButton.compact {
   .securityMobileMethodSetup p {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .securityMobileMethodSetup .dialogField {
@@ -3310,7 +3359,8 @@ button.dangerButton.compact {
 
   .securityMobileMethodSetup .dialogField input {
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--text-size-field-small);
+    line-height: var(--text-line-control);
   }
 
   .securityMobileConfirmRow {
@@ -3377,12 +3427,14 @@ button.dangerButton.compact {
 
   .securityMobilePasskeyHeading strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .securityMobilePasskeyHeading small {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-align: right;
   }
 
@@ -3419,13 +3471,14 @@ button.dangerButton.compact {
 
   .securityMobilePasskeyItem strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .securityMobilePasskeyItem small {
     color: var(--color-text-muted);
-    font-size: 11px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   button.securityMobilePasskeyDelete {
@@ -3454,13 +3507,14 @@ button.dangerButton.compact {
 
   .securityMobileEmptyState strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .securityMobileEmptyState p {
     margin: 0;
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 }
 
@@ -3586,7 +3640,8 @@ button.dangerButton.compact {
     justify-content: space-between;
     gap: 16px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .storageMediaDialogLayout > dl dt,
@@ -3617,6 +3672,7 @@ button.dangerButton.compact {
     min-height: var(--dialog-action-height);
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
   }
 }
 
@@ -3747,14 +3803,14 @@ button.dangerButton.compact {
 }
 
 .workspaceActivationBanner--promotional .workspaceActivationCopy h3 {
-  font-size: clamp(22px, 2vw, 28px);
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .workspaceActivationBanner--promotional .workspaceActivationCopy p {
   margin-top: 10px;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .workspaceActivationBenefits {
@@ -3773,7 +3829,7 @@ button.dangerButton.compact {
   align-items: start;
   gap: 11px;
   color: var(--color-text-secondary-strong);
-  line-height: 1.45;
+  line-height: var(--text-line-body);
 }
 
 .workspaceActivationBenefitIcon,
@@ -3847,9 +3903,9 @@ button.dangerButton.compact {
     padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
     border-radius: 7px;
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
+    font-size: var(--text-size-action-small);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-control);
     white-space: nowrap;
   }
 

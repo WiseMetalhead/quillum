@@ -283,7 +283,8 @@
     flex-direction: column;
     gap: 6px;
     padding: 8px 16px 9px;
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-align: center;
   }
 
@@ -391,16 +392,8 @@
     width: 100%;
   }
 
-  h1 {
-    font-size: 28px;
-  }
-
   .workspaceCard {
     padding: 20px;
-  }
-
-  .workspaceCard h2 {
-    font-size: 24px;
   }
 
   .workspaceMeta div,

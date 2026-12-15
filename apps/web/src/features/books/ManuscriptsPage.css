@@ -49,8 +49,9 @@ button.manuscriptLibraryDrawer {
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: calc(13px * var(--ui-scale));
-  font-weight: 600;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   text-align: left;
   cursor: pointer;
 }
@@ -83,8 +84,8 @@ button.manuscriptLibraryDrawer:hover {
   border-radius: 999px;
   color: var(--color-text-muted);
   background: var(--color-canvas);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-badge);
+  font-weight: var(--text-weight-semibold);
   line-height: 18px;
   text-align: center;
 }
@@ -199,7 +200,7 @@ button.emptyCreateButton {
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -296,13 +297,14 @@ button.emptyCreateButton:hover {
 }
 
 .newManuscriptMenu strong {
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .newManuscriptMenu small {
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .manuscriptPanel {
@@ -330,9 +332,9 @@ button.emptyCreateButton:hover {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(20px * var(--ui-scale));
-  font-weight: 750;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -342,8 +344,8 @@ button.emptyCreateButton:hover {
   min-height: calc(34px * var(--ui-scale));
   gap: calc(6px * var(--ui-scale));
   padding: 0 calc(10px * var(--ui-scale));
-  font-size: 12px;
-  line-height: 1;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   box-shadow: none;
 }
 
@@ -378,7 +380,7 @@ button.manuscriptCategory {
   color: var(--color-text-muted);
   background: transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -412,7 +414,8 @@ button.manuscriptCategory.active {
   border-radius: 999px;
   color: var(--color-action-primary);
   background: var(--color-action-surface-strong);
-  font-size: 12px;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
 }
 
 .manuscriptControls {
@@ -432,8 +435,9 @@ button.manuscriptDrawerButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -480,7 +484,8 @@ button.manuscriptDrawerButton:hover {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .manuscriptSearch input {
@@ -587,13 +592,14 @@ button.manuscriptDrawerButton:hover {
 .booksEmptyState h2 {
   margin-bottom: 8px;
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .booksEmptyState p {
   margin-bottom: 20px;
   color: var(--color-text-muted);
-  line-height: 1.55;
+  line-height: var(--text-line-body);
 }
 
 button.emptyCreateButton {
@@ -691,8 +697,9 @@ button.oneShotCardOpen { cursor: pointer; }
   border-radius: 999px;
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .manuscriptCardBadges .oneShotKind,
@@ -706,8 +713,8 @@ button.oneShotCardOpen { cursor: pointer; }
   margin-bottom: calc(7px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(16px * var(--ui-scale));
-  line-height: 1.35;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -720,8 +727,9 @@ button.oneShotCardOpen { cursor: pointer; }
   gap: 7px;
   margin: -2px 0 7px;
   color: var(--color-text-secondary-strong);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
 }
 
 .editorManuscriptAuthorAvatar {
@@ -735,7 +743,7 @@ button.oneShotCardOpen { cursor: pointer; }
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface-strong);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .editorManuscriptAuthorAvatar img {
@@ -790,8 +798,9 @@ button.editorAccessRevoke {
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -808,7 +817,8 @@ button.editorAccessRevoke {
 
 .editorAccessGranted h3 {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .editorAccessGrantedList {
@@ -840,7 +850,7 @@ button.editorAccessRevoke {
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface-strong);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .editorAccessAvatar img {
@@ -864,18 +874,20 @@ button.editorAccessRevoke {
 
 .editorAccessEditorRow strong {
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .editorAccessEditorRow small,
 .editorAccessHint {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .editorAccessHint {
   margin: 0;
-  line-height: 1.5;
+  line-height: var(--text-line-body);
 }
 
 button.editorAccessRevoke {
@@ -899,8 +911,8 @@ button.editorAccessRevoke:hover:not(:disabled) {
   margin-bottom: calc(12px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: calc(13px * var(--ui-scale));
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -944,14 +956,16 @@ button.editorAccessRevoke:hover:not(:disabled) {
 .oneShotCard time {
   margin-top: auto;
   color: var(--color-text-subtle);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .seriesBookCount {
   margin-bottom: 8px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .manuscriptCardMenu {
@@ -1008,7 +1022,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -1137,14 +1152,16 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .drawerItemBody strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .drawerItemBody > span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .drawerItemActions {
@@ -1205,13 +1222,14 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .drawerEmpty strong {
   margin-bottom: 6px;
   color: var(--color-text-primary);
-  font-size: 17px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .drawerEmpty p {
   max-width: 390px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: var(--text-line-body);
 }
 
 .createOneShotDialog.importDialog {
@@ -1230,16 +1248,18 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .manuscriptGenrePicker legend {
   margin-bottom: 8px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .manuscriptGenrePicker legend em {
   margin-left: 6px;
   color: var(--color-text-subtle);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   font-style: normal;
-  font-weight: 500;
+  font-weight: var(--text-weight-medium);
 }
 
 .manuscriptGenreToggle {
@@ -1255,7 +1275,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   background: var(--color-surface);
   color: var(--color-text-secondary-strong);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -1291,7 +1312,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .manuscriptGenrePanel > input:focus {
@@ -1316,8 +1338,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   min-width: 0;
   padding: 4px 5px;
   border-radius: 6px;
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
   cursor: pointer;
 }
 
@@ -1350,8 +1372,9 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   grid-column: 1 / -1;
   margin-bottom: 7px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .bookTemplatePicker label {
@@ -1366,8 +1389,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 
 .bookTemplatePicker label.selected { border-color: var(--color-focus-ring); background: var(--color-action-surface); }
 .bookTemplatePicker input { position: absolute; opacity: 0; pointer-events: none; }
-.bookTemplatePicker strong { color: var(--color-text-primary); font-size: 13px; }
-.bookTemplatePicker small { color: var(--color-text-muted); font-size: 12px; line-height: 1.4; }
+.bookTemplatePicker strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.bookTemplatePicker small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .coverPicker {
   position: relative;
@@ -1417,12 +1440,13 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .coverPicker > div > strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.coverPicker > div > small { color: var(--color-text-muted); font-size: 12px; line-height: 1.4; }
+.coverPicker > div > small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .coverPickerActions {
   display: flex;
@@ -1439,8 +1463,9 @@ button.removeCoverButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1464,7 +1489,7 @@ button.dialogImportButton {
   color: var(--color-action-primary);
   background: var(--color-surface);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1490,6 +1515,7 @@ button.dialogImportButton:disabled {
     gap: 7px;
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
   }
 
   .editorAccessDialog .editorAccessGrantField .customSelectButton {
@@ -1515,8 +1541,9 @@ button.dialogImportButton:disabled {
   align-items: center;
   gap: 8px;
   padding: 11px 13px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1529,8 +1556,8 @@ button.dialogImportButton:disabled {
   margin: 0;
   padding: 0 13px 13px 31px;
   color: var(--color-warning-text);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .importCallout li + li {
@@ -1566,11 +1593,13 @@ button.dialogImportButton:disabled {
 
 .importDropZone > strong {
   color: var(--color-text-primary);
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .importDropZone > span {
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .importDropZone > div {
@@ -1592,8 +1621,9 @@ button.dialogImportButton:disabled {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1626,13 +1656,15 @@ button.dialogImportButton:disabled {
 .importStructure h3,
 .importUnrecognized h3 {
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .importStructure header span,
 .importUnrecognized header span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .importTree,
@@ -1730,8 +1762,9 @@ button.dialogImportButton:disabled {
   color: var(--color-text-primary);
   background: transparent;
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .importNodeText input:focus {
@@ -1744,7 +1777,8 @@ button.dialogImportButton:disabled {
   overflow: hidden;
   padding-inline: 5px;
   color: var(--color-text-subtle);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1762,7 +1796,8 @@ button.dialogImportButton:disabled {
   color: var(--color-text-secondary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 button.importRowAction {
@@ -1813,7 +1848,8 @@ button.importRowAction.danger {
   max-width: 320px;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(18px * var(--ui-scale));
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1831,8 +1867,9 @@ button.seriesBackButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1877,7 +1914,8 @@ button.seriesBackButton:hover {
 
 .seriesUnnumberedBooks > h2 {
   color: var(--color-text-secondary-strong);
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .seriesUnnumberedBookList {
@@ -1956,8 +1994,8 @@ button.seriesBookCardOpen {
   margin-bottom: calc(7px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(17px * var(--ui-scale));
-  line-height: 1.35;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1968,8 +2006,8 @@ button.seriesBookCardOpen {
   margin-bottom: 12px;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -1977,7 +2015,8 @@ button.seriesBookCardOpen {
 .seriesBookBody time {
   margin-top: auto;
   color: var(--color-text-subtle);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 @media (min-width: 521px) {
@@ -2139,7 +2178,8 @@ button.seriesBookCardOpen {
     max-width: none;
     overflow: hidden;
     margin: 0;
-    font-size: 17px;
+    font-size: var(--text-size-page-mobile);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2253,8 +2293,9 @@ button.seriesBookCardOpen {
     color: var(--color-text-secondary-strong);
     background: transparent;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }
@@ -2373,7 +2414,8 @@ button.seriesBookCardOpen {
     color: var(--color-text-secondary-strong);
     background: var(--color-surface);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-size-field-small);
+    line-height: var(--text-line-control);
   }
 
   .mobileLibrarySearchField input {
@@ -2553,7 +2595,8 @@ button.seriesBookCardOpen {
   .seriesToolbarIdentity h1 {
     min-width: 0;
     max-width: none;
-    font-size: 17px;
+    font-size: var(--text-size-page-mobile);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;

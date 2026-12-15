@@ -27,8 +27,9 @@
     color: var(--color-text-primary);
     background: transparent;
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -112,8 +113,9 @@
     color: var(--color-text-secondary-strong);
     background: transparent;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }

@@ -19,8 +19,9 @@
 
 .editorImageUploadPlaceholder span {
   color: var(--color-text-secondary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
 }
 
 @media (prefers-reduced-motion: reduce) {

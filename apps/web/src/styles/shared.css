@@ -41,8 +41,9 @@
   background: transparent;
   appearance: none;
   font: inherit;
-  font-size: calc(13px * var(--ui-scale));
-  font-weight: 600;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   text-align: left;
   cursor: pointer;
 }
@@ -139,8 +140,9 @@
     color: var(--color-text-muted);
     background: transparent;
     font: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
     transition: gap 180ms ease, padding 180ms ease, color 120ms ease, background-color 120ms ease;
@@ -221,8 +223,9 @@
 .eyebrow {
   margin: 0 0 6px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -235,13 +238,16 @@ p {
 
 h1 {
   margin-bottom: 0;
-  font-size: 34px;
-  line-height: 1.12;
+  font-size: var(--text-size-page);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
 }
 
 h2 {
   margin-bottom: 10px;
-  font-size: 18px;
+  font-size: var(--text-size-section);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
 }
 
 .status,
@@ -255,8 +261,8 @@ button:where(:not(.navItem):not(.profileButton):not(.dropdownItem):not(.avatarUp
   border-radius: 999px;
   color: var(--color-success-text);
   background: var(--color-success-surface);
-  font-size: 13px;
-  line-height: 1;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
 }
 
 .notice {
@@ -344,7 +350,8 @@ button:where(:not(.navItem):not(.profileButton):not(.dropdownItem):not(.avatarUp
   color: #fff;
   color-scheme: dark;
   background: transparent;
-  font-size: 14px;
+  font-size: var(--text-size-field);
+  line-height: var(--text-line-control);
 }
 
 .workspaceSearch:focus-within input:focus {
@@ -382,8 +389,8 @@ button:where(:not(.navItem):not(.profileButton):not(.dropdownItem):not(.avatarUp
   max-width: none;
   padding: 14px 12px;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .workspaceSearchGroup {
@@ -400,8 +407,8 @@ button:where(:not(.navItem):not(.profileButton):not(.dropdownItem):not(.avatarUp
 .workspaceSearchGroupTitle {
   padding: 5px 9px 3px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -465,15 +472,15 @@ button:where(:not(.navItem):not(.profileButton):not(.dropdownItem):not(.avatarUp
 }
 
 .workspaceSearchResultCopy > strong {
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .workspaceSearchResultCopy > small,
 .workspaceSearchResultCopy > span {
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 button.workspaceSearchShowContext {
@@ -489,8 +496,9 @@ button.workspaceSearchShowContext {
   color: var(--color-action-primary);
   background: transparent;
   font: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   text-align: left;
   cursor: pointer;
 }
@@ -523,8 +531,9 @@ button.contextualSearchFilterChip {
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface);
   font: inherit;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -596,7 +605,8 @@ button.contextualSearchFilterChip:focus-visible {
 }
 
 .headerWorkspaceSearchHost .workspaceSearch input {
-  font-size: calc(14px * var(--ui-scale));
+  font-size: var(--text-size-field);
+  line-height: var(--text-line-control);
 }
 
 .headerWorkspaceSearchHost .workspaceSearch input::placeholder,
@@ -790,22 +800,23 @@ button.headerSearchMobileClose {
   border-radius: 999px;
   color: var(--color-action-primary);
   background: var(--color-action-surface);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .workspaceCard h2 {
   margin-bottom: 8px;
   color: var(--color-text-primary);
-  font-size: 28px;
-  line-height: 1.15;
+  font-size: var(--text-size-heading-large);
+  line-height: var(--text-line-heading);
 }
 
 .workspaceCard p {
   max-width: 560px;
   margin-bottom: 22px;
   color: var(--color-text-secondary);
-  line-height: 1.55;
+  line-height: var(--text-line-body);
 }
 
 .workspaceMeta,
@@ -847,7 +858,8 @@ label {
   display: grid;
   gap: 6px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
 }
 
 .srOnly {
@@ -867,7 +879,10 @@ select {
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font: inherit;
+  font-family: inherit;
+  font-size: var(--text-size-field);
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-control);
 }
 
 input:focus,
@@ -897,7 +912,8 @@ button.secondary {
 
 button.compact {
   padding: 5px 9px;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
 }
 
 button:disabled {

@@ -28,9 +28,9 @@
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 15px;
-  font-weight: 750;
-  line-height: 1.25;
+  font-size: var(--text-size-section);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   outline: 2px solid var(--color-action-surface-strong);
 }
@@ -53,8 +53,9 @@ button.ideasTextTitleButton {
   color: var(--color-text-primary);
   background: transparent;
   font: inherit;
-  font-size: 15px;
-  font-weight: 750;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
+  font-weight: var(--text-weight-bold);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -87,8 +88,8 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-weight: 400;
-  line-height: 1.55;
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-body);
   outline: none;
 }
 
@@ -104,7 +105,8 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
   gap: 7px;
   padding: 6px 22px 10px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .ideasTextSaveState.saved { color: var(--color-success); }
@@ -112,7 +114,7 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
 .ideasTextSaveState.saving { color: var(--color-info-600); }
 .ideasTextSaveState.error { color: var(--color-danger); }
 .ideasTextSaveState svg { width: 17px; height: 17px; flex: 0 0 auto; }
-.ideasTextSaveState button { margin-left: auto; padding: 5px 8px; border: 1px solid currentColor; border-radius: 7px; color: inherit; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; }
+.ideasTextSaveState button { margin-left: auto; padding: 5px 8px; border: 1px solid currentColor; border-radius: 7px; color: inherit; background: transparent; cursor: pointer; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); }
 
 .ideasTextEditorActions,
 .ideasTextEditor .standardDialogContent > .ideasTextEditorActions {
@@ -156,6 +158,7 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
     min-height: var(--dialog-action-height);
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
   }
 }
 
@@ -170,10 +173,10 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
 .ideasTargetOption > span { min-width: 0; display: grid; gap: 3px; }
 .ideasTargetOption strong,
 .ideasTargetOption small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ideasTargetOption strong { color: var(--color-text-primary); font-size: 13px; }
-.ideasTargetOption small { color: var(--color-text-muted); font-size: 11px; font-weight: 500; }
+.ideasTargetOption strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.ideasTargetOption small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-medium); }
 .ideasTargetLoading { min-height: 180px; }
-.ideasTargetEmpty { margin: 0; padding: 34px 18px; color: var(--color-text-muted); text-align: center; font-size: 13px; }
+.ideasTargetEmpty { margin: 0; padding: 34px 18px; color: var(--color-text-muted); text-align: center; font-size: var(--text-size-body-small); line-height: var(--text-line-body); }
 
 @media (max-width: 520px) {
   .ideasTextEditorBackdrop.mobileFullViewBackdrop {
@@ -199,8 +202,8 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
   }
 
   .ideasTextTitleLine { grid-column: 2; justify-content: center; }
-  .ideasTextTitleInput { height: 38px; padding: 6px 8px; border-radius: 7px; font-size: 16px; text-align: center; }
-  button.ideasTextTitleButton { width: 100%; max-width: 100%; padding: 6px 8px; font-size: 16px; text-align: center; }
+  .ideasTextTitleInput { height: 38px; padding: 6px 8px; border-radius: 7px; font-size: var(--text-size-section); line-height: var(--text-line-heading); text-align: center; }
+  button.ideasTextTitleButton { width: 100%; max-width: 100%; padding: 6px 8px; font-size: var(--text-size-section); line-height: var(--text-line-heading); text-align: center; }
 
   .ideasTextEditor .standardDialogContent { height: 100%; }
   .ideasTextFields { padding: 0; }

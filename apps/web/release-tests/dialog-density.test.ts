@@ -14,7 +14,7 @@ test('centered dialogs share the storage picker control scale with separate mobi
     source('features/shared/DialogPrimitives.css'),
   ])
 
-  assert.match(tokens, /--dialog-title-size: 17px;/)
+  assert.match(tokens, /--dialog-title-size: 1\.0625rem;/)
   assert.match(tokens, /--dialog-close-size: 30px;/)
   assert.match(tokens, /--dialog-action-height: 34px;/)
   for (const css of [picker, action, primitives]) {

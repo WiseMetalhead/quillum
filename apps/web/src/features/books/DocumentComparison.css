@@ -25,7 +25,8 @@
   align-items: center;
   gap: 12px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .documentComparisonLegend span::before {
@@ -45,7 +46,7 @@
 .documentComparisonNavigation button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
 .documentComparisonNavigation button:disabled { opacity: .45; }
 .documentComparisonNavigation svg { width: 17px; height: 17px; fill: currentColor; }
-.documentComparisonToolbar button.documentComparisonShowAll { height: 34px; padding: 8px 14px; border: 0; border-radius: 7px; color: var(--color-text-on-accent); background: var(--color-action-primary); font-size: 13px; font-weight: 700; }
+.documentComparisonToolbar button.documentComparisonShowAll { height: 34px; padding: 8px 14px; border: 0; border-radius: 7px; color: var(--color-text-on-accent); background: var(--color-action-primary); font-size: var(--text-size-action); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); }
 .documentComparisonShowAll:hover { background: var(--color-action-primary-hover); }
 
 .documentComparisonColumns,
@@ -71,8 +72,8 @@
 }
 
 .documentComparisonColumns header + header { border-left: 1px solid var(--color-border); }
-.documentComparisonColumns strong { font-size: 14px; }
-.documentComparisonColumns time { color: var(--color-text-muted); font-size: 11px; white-space: nowrap; }
+.documentComparisonColumns strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.documentComparisonColumns time { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); white-space: nowrap; }
 .documentComparisonMobileTabs { display: none; }
 
 .documentComparisonScroll { min-height: 0; overflow: auto; scroll-behavior: smooth; }
@@ -88,7 +89,7 @@
 .documentComparisonRow.changed .documentComparisonCell.left { box-shadow: inset 3px 0 var(--color-danger-border); }
 .documentComparisonRow.changed .documentComparisonCell.right { box-shadow: inset 3px 0 var(--color-success-border); }
 .documentComparisonRow.unchanged .documentComparisonCell { color: var(--color-text-secondary); background: var(--color-canvas-subtle); }
-.documentComparisonCell.empty { display: grid; place-items: center; color: var(--color-text-subtle); background: var(--color-canvas-subtle); font: 12px/1.4 inherit; }
+.documentComparisonCell.empty { display: grid; place-items: center; color: var(--color-text-subtle); background: var(--color-canvas-subtle); font-family: var(--font-interface); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .documentComparisonText { white-space: pre-wrap; overflow-wrap: anywhere; }
 .documentComparisonText.heading { font-family: inherit; font-weight: 700; line-height: 1.35; }
 .documentComparisonText.heading.level-1 { font-size: 1.45em; }
@@ -99,17 +100,17 @@
 .documentComparisonText .formattingChanged { border-bottom: 2px dotted var(--color-warning-border); background: var(--color-warning-surface); }
 .documentComparisonText .annotationsChanged { outline: 1px dashed var(--color-action-border); outline-offset: 1px; }
 
-.documentComparisonBadges { display: flex; flex-wrap: wrap; justify-content: inherit; gap: 5px; margin-bottom: 8px; font: 10px/1.3 inherit; text-align: left; }
+.documentComparisonBadges { display: flex; flex-wrap: wrap; justify-content: inherit; gap: 5px; margin-bottom: 8px; font-family: var(--font-interface); font-size: var(--text-size-badge); line-height: var(--text-line-control); text-align: left; }
 .documentComparisonBadges span { padding: 3px 6px; border: 1px solid var(--color-warning-border); border-radius: 999px; color: var(--color-warning-text); background: var(--color-warning-surface); }
 .documentComparisonSceneBreak { text-align: center; letter-spacing: .18em; }
 
 .documentComparisonIllustration { max-width: 100%; margin: 0; }
-.documentComparisonIllustrationPreview { position: relative; min-height: 90px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-muted); background: var(--color-canvas-subtle); font: 12px/1.4 inherit; }
+.documentComparisonIllustrationPreview { position: relative; min-height: 90px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-muted); background: var(--color-canvas-subtle); font-family: var(--font-interface); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .documentComparisonIllustrationPreview img { position: relative; z-index: 1; width: 100%; max-height: 260px; object-fit: contain; background: var(--color-surface); }
 .documentComparisonIllustrationPreview span { position: absolute; }
 .documentComparisonIllustration figcaption { margin-top: 8px; font-style: italic; text-align: center; }
 
-.documentComparisonGap { width: 100%; min-height: 38px; border: 0; border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); background: var(--color-canvas-subtle); font-size: 12px; }
+.documentComparisonGap { width: 100%; min-height: 38px; border: 0; border-bottom: 1px solid var(--color-border); color: var(--color-text-muted); background: var(--color-canvas-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .documentComparisonGap:hover { color: var(--color-text-secondary-strong); background: var(--color-surface-subtle); }
 .documentComparisonState { min-height: 180px; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; color: var(--color-text-muted); text-align: center; }
 .documentComparisonState p { margin: 0; }
@@ -124,8 +125,8 @@
   .documentComparisonColumns { display: none; }
   .documentComparisonMobileTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 12px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
   .documentComparisonMobileTabs button { min-height: 42px; display: grid; place-content: center; gap: 2px; border: 1px solid var(--color-border); color: var(--color-text-secondary); background: var(--color-surface); font: inherit; }
-  .documentComparisonMobileTabs button strong { font-size: 12px; }
-  .documentComparisonMobileTabs button time { font-size: 9px; font-weight: 400; }
+  .documentComparisonMobileTabs button strong { font-size: var(--text-size-label); line-height: var(--text-line-title); }
+  .documentComparisonMobileTabs button time { font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-regular); }
   .documentComparisonMobileTabs button:first-child { border-radius: 7px 0 0 7px; }
   .documentComparisonMobileTabs button:last-child { border-left: 0; border-radius: 0 7px 7px 0; }
   .documentComparisonMobileTabs button.active { color: var(--color-text-on-accent); background: var(--color-action-primary); }
@@ -167,10 +168,10 @@
 .conflictComparisonDialog:focus { outline: none; }
 
 .conflictComparisonDialog > header { padding: 18px 22px 15px; border-bottom: 1px solid var(--color-border); }
-.conflictComparisonDialog > header h2 { margin: 0; font-size: 20px; }
-.conflictComparisonDialog > header p { margin: 5px 0 0; color: var(--color-text-muted); font-size: 13px; line-height: 1.45; }
+.conflictComparisonDialog > header h2 { margin: 0; font-size: var(--text-size-page); line-height: var(--text-line-heading); }
+.conflictComparisonDialog > header p { margin: 5px 0 0; color: var(--color-text-muted); font-size: var(--text-size-body-small); line-height: var(--text-line-body); }
 .conflictComparisonDialog > footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--color-border); }
-.conflictComparisonDialog > footer button { min-height: 39px; padding: 8px 14px; border-radius: 7px; font: inherit; font-weight: 700; }
+.conflictComparisonDialog > footer button { min-height: 39px; padding: 8px 14px; border-radius: 7px; font: inherit; font-weight: var(--text-weight-bold); }
 .conflictComparisonDialog > footer .secondaryAction { border: 1px solid var(--color-border-strong); color: var(--color-text-secondary-strong); background: var(--color-surface); }
 .conflictComparisonDialog > footer .primaryAction { border: 1px solid var(--color-action-primary); color: var(--color-text-on-accent); background: var(--color-action-primary); }
 .conflictConfirmationDialog { width: min(100%, 520px); }
@@ -251,8 +252,8 @@
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    font-size: 16px;
-    line-height: 1.35;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -331,13 +332,14 @@
   .documentComparisonMobileCount {
     min-width: 29px;
     color: var(--color-text-muted);
-    font-size: 10px;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
 
   .documentComparisonMobileLegend { display: grid; padding: 4px 2px 8px; }
-  .documentComparisonMobileLegend span { min-height: 42px; display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary-strong); font-size: 13px; }
+  .documentComparisonMobileLegend span { min-height: 42px; display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary-strong); font-size: var(--text-size-body-small); line-height: var(--text-line-body); }
   .documentComparisonMobileLegend span::before { width: 13px; height: 13px; flex: 0 0 13px; border-radius: 3px; content: ''; }
   .documentComparisonMobileLegend .removed::before { border: 1px solid var(--color-danger-border); background: var(--color-danger-surface); }
   .documentComparisonMobileLegend .added::before { border: 1px solid var(--color-success-border); background: var(--color-success-surface); }

@@ -16,8 +16,9 @@
 .glossaryOverviewHeading {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
 }
 
 .glossaryOverviewHeader > button.glossaryOverviewToggle {
@@ -78,14 +79,16 @@
 .glossaryOverviewField > dt {
   margin-block-end: 4px;
   color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
   overflow-wrap: anywhere;
 }
 
 .glossaryOverviewField > dd {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -147,7 +150,8 @@
 .glossaryAttributeNotice p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .glossaryOverviewActions,
@@ -180,8 +184,8 @@
   padding-block: 4px;
   overflow-wrap: anywhere;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .glossaryAttributeSelected button.glossaryAttributeRemoveSelection {
@@ -301,9 +305,9 @@ button.glossaryAttributeAction {
   padding: 8px 12px;
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -392,7 +396,8 @@ button.glossaryAttributeAction svg {
   color: var(--color-text-muted);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -404,7 +409,7 @@ button.glossaryAttributeAction svg {
   color: var(--color-action-primary-hover);
   background: var(--color-surface);
   box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 8%);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .glossaryAttributeValueTabs > button[aria-selected='true']::after {
@@ -472,8 +477,9 @@ button.glossaryAttributeAction svg {
 
 .glossaryAttributeValueField > span {
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   overflow-wrap: anywhere;
 }
 
@@ -520,8 +526,8 @@ button.glossaryAttributeAction svg {
 .glossaryAttributeValueDialog .glossaryAttributeCloseActions > button {
   min-width: 0;
   padding-inline: 8px;
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   white-space: normal;
 }
 
@@ -552,7 +558,8 @@ button.glossaryAttributeAction svg {
 
   .glossaryAttributeValueTabs > button[role='tab'] {
     min-height: 36px;
-    font-size: 13px;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
   }
 
   .glossaryArticleDetails button.glossaryAttributePrimaryAction,
@@ -562,8 +569,9 @@ button.glossaryAttributeAction svg {
     border-color: var(--color-action-primary);
     color: var(--color-text-on-accent);
     background: var(--color-action-primary);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
   }
 
   .glossaryAttributeValueCustom > .glossaryAttributePrimaryAction {
@@ -601,16 +609,17 @@ button.glossaryAttributeAction svg {
   }
 
   .glossaryAttributeMobileRow strong {
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .glossaryAttributeMobileRowValue {
     display: -webkit-box;
     overflow: hidden;
     color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.4;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
@@ -640,8 +649,8 @@ button.glossaryAttributeAction svg {
 
   .glossaryAttributeMobileSheetContent p:not(.fieldError) {
     color: var(--color-text-secondary);
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .glossaryAttributeMobileSheetContent .glossaryAttributeForm {
@@ -650,8 +659,9 @@ button.glossaryAttributeAction svg {
 
   .glossaryAttributeMobileSheetContent .dialogField > label {
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .glossaryAttributeMobileSheetContent :is(input:not([type='checkbox']), textarea, .customSelectButton) {
@@ -659,8 +669,8 @@ button.glossaryAttributeAction svg {
     min-height: 44px;
     padding: 9px 12px;
     border-radius: 8px;
-    font-size: 16px;
-    line-height: 1.45;
+    font-size: var(--text-size-field-touch);
+    line-height: var(--text-line-control);
   }
 
   .glossaryAttributeMobileSheetContent .glossaryAttributeSelected button.glossaryAttributeRemoveSelection {
@@ -680,7 +690,8 @@ button.glossaryAttributeAction svg {
 
   .glossaryAttributeMobileSheetContent button.glossaryAttributeAction {
     min-height: 44px;
-    font-size: 13px;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
   }
 
   .glossaryAttributeMobileSheetContent button.glossaryAttributeMobileDelete {
@@ -702,9 +713,9 @@ button.glossaryAttributeAction svg {
     padding: 9px 10px;
     border-radius: 7px;
     font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.3;
+    font-size: var(--text-size-action);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-control);
     white-space: normal;
   }
 
@@ -742,8 +753,8 @@ button.glossaryAttributeAction svg {
 
 .glossaryAttributeCreateStep .glossaryAttributeForm > p {
   color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 @media (min-width: 521px) {
@@ -773,8 +784,8 @@ button.glossaryAttributeAction svg {
     min-height: 43px;
     padding: 9px 12px;
     border-radius: 8px;
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: var(--text-size-field);
+    line-height: var(--text-line-control);
   }
 
   .glossaryArticleDetails button.glossaryAttributePrimaryAction,
@@ -787,9 +798,9 @@ button.glossaryAttributeAction svg {
     border-radius: 7px;
     color: var(--color-text-on-accent);
     background: var(--color-action-primary);
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
+    font-size: var(--text-size-action-small);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-control);
     white-space: nowrap;
   }
 

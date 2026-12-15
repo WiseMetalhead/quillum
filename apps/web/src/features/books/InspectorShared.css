@@ -7,13 +7,14 @@
 
 .inspectorEmptyState span {
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
 }
 
 .inspectorEmptyState p {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 

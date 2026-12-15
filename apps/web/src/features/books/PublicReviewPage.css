@@ -45,8 +45,9 @@
   padding: 0 12px;
   border-radius: 7px;
   color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   text-decoration: none;
 }
 
@@ -100,20 +101,22 @@
 
 .reviewDocumentHeading > span:first-child {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .reviewDocumentHeader h1 {
   margin: 0 0 6px;
   color: var(--color-text-primary);
-  font-size: 22px;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
 .reviewDocumentHeader small {
   color: var(--color-text-primary);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .reviewTextSurface {
@@ -239,8 +242,9 @@
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -263,8 +267,9 @@
   display: grid;
   gap: 5px;
   color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .reviewCommentsPanel .reviewNameField {
@@ -288,7 +293,8 @@
 .reviewShareNewLink input {
   height: 36px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .reviewComposer {
@@ -306,8 +312,8 @@
   min-height: 92px;
   padding: 10px;
   resize: vertical;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .reviewComposer > div {
@@ -325,8 +331,8 @@
   border-radius: 6px;
   background: var(--color-warning-surface);
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .reviewCommentQuote span {
@@ -340,7 +346,8 @@
   margin-top: 9px;
   padding-left: 10px;
   border-left: 2px solid var(--color-border);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .reviewCommentReply p {
@@ -362,7 +369,8 @@
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .publicReviewState,
@@ -381,8 +389,8 @@
 .reviewPasswordCard h1 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 24px;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .reviewPasswordCard input {
@@ -404,8 +412,9 @@
   border: 0;
   border-radius: 6px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -450,12 +459,14 @@
 
 .reviewCommentsPanel .reviewCommentMeta strong {
   color: var(--color-text-primary);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .reviewCommentsPanel .reviewCommentMeta small {
   color: var(--color-text-subtle);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .reviewCommentDelete {
@@ -465,8 +476,9 @@
   color: var(--color-danger);
   background: var(--color-danger-surface);
   font: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -508,14 +520,14 @@
   color: var(--color-text-on-accent);
   background: linear-gradient(145deg, var(--color-action-primary), var(--color-brand-500));
   font-size: 12px;
-  font-weight: 750;
+  font-weight: var(--text-weight-bold);
 }
 
 .reviewCommentBody {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   white-space: pre-wrap;
 }
 
@@ -524,14 +536,15 @@
   gap: 7px;
   padding: 24px 12px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
 .reviewCommentsEmptyState strong {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .reviewReplyComposer .spaceButton {
@@ -543,8 +556,9 @@
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -560,7 +574,8 @@
 .reviewError {
   margin: 0;
   color: var(--color-danger-strong);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 @media (max-width: 1100px) {
@@ -692,9 +707,9 @@
     color: var(--color-text-primary);
     background: transparent;
     font: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: var(--text-size-section);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-heading);
     cursor: pointer;
   }
 
@@ -870,8 +885,8 @@
   .publicReviewMobileInfoPopup h2 {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 19px;
-    line-height: 1.35;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     overflow-wrap: anywhere;
   }
 
@@ -888,14 +903,14 @@
 
   .publicReviewMobileInfoPopup strong {
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .publicReviewMobileInfoPopup span {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .publicReviewMobileCommentsBackdrop.mobileFullViewBackdrop { z-index: 1000; }
@@ -931,8 +946,8 @@
     border-radius: 7px;
     color: var(--color-danger-strong);
     background: var(--color-danger-surface);
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .publicReviewMobileCommentsEmpty {
@@ -942,14 +957,15 @@
     gap: 7px;
     padding: 28px 24px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-align: center;
   }
 
   .publicReviewMobileCommentsEmpty strong {
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .publicReviewMobileCommentList {
@@ -981,8 +997,8 @@
   button.publicReviewMobileCommentRow > strong {
     max-width: 100%;
     overflow: hidden;
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -992,8 +1008,8 @@
     max-width: 100%;
     overflow: hidden;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     -webkit-box-orient: vertical;
@@ -1002,8 +1018,9 @@
 
   button.publicReviewMobileCommentRow > small {
     color: var(--color-warning-strong);
-    font-size: 10px;
-    font-weight: 700;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
+    font-weight: var(--text-weight-bold);
     text-transform: uppercase;
   }
 
@@ -1048,8 +1065,9 @@
     color: var(--color-text-muted);
     background: transparent;
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -1119,8 +1137,8 @@
   .publicReviewMobileCommentMessage > p {
     margin: 0;
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
@@ -1151,11 +1169,12 @@
   .publicReviewMobileCommentAuthor strong {
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .publicReviewMobileCommentAuthor time { color: var(--color-text-subtle); font-size: 10px; }
+  .publicReviewMobileCommentAuthor time { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
   .publicReviewMobileCommentForm,
   .publicReviewMobileDeleteComment {
@@ -1168,8 +1187,9 @@
     display: grid;
     gap: 6px;
     color: var(--color-text-secondary-strong);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .publicReviewMobileCommentForm input,
@@ -1181,8 +1201,8 @@
     color: var(--color-text-primary);
     background: var(--color-surface);
     font: inherit;
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--text-size-field);
+    line-height: var(--text-line-control);
   }
 
   .publicReviewMobileCommentForm input { height: 42px; }
@@ -1209,8 +1229,8 @@
   .publicReviewMobileDeleteComment p {
     margin: 0;
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
   .publicReviewMobileDeleteComment .reviewError { color: var(--color-danger-strong); }
 }

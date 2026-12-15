@@ -21,8 +21,8 @@ button.versionCreateButton {
 .versionsMessage {
   padding: 28px 18px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
@@ -57,7 +57,8 @@ button.versionCreateButton {
   justify-content: space-between;
   gap: 8px;
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .versionCardHeading > div {
@@ -69,21 +70,22 @@ button.versionCreateButton {
 .versionCardHeading strong {
   overflow-wrap: anywhere;
   color: var(--color-text-primary);
-  font-size: 14px;
-  line-height: 1.35;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .versionCardHeading time,
 .versionDetailModal time {
   color: var(--color-text-subtle);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .versionCard p {
   margin: 13px 0 0;
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   white-space: pre-wrap;
 }
 
@@ -93,7 +95,8 @@ button.versionCreateButton {
   gap: 4px 0;
   margin-top: 10px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .versionStats span + span::before {
@@ -118,7 +121,8 @@ button.versionCreateButton {
   align-items: center;
   gap: 7px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .versionCardMeta > span svg {
@@ -169,7 +173,8 @@ button.versionCreateButton {
   border-radius: 5px;
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: 11px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   text-align: left;
 }
 
@@ -183,8 +188,8 @@ button.versionCreateButton {
   gap: 8px;
   margin: 2px 2px 8px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .draftsHelp svg {
@@ -210,8 +215,9 @@ button.versionCreateButton {
   border: 1px solid var(--color-action-border);
   color: var(--color-action-primary-hover);
   background: var(--color-surface);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .versionActions button:hover { border-color: var(--color-action-primary); background: var(--color-action-surface); }
@@ -221,9 +227,9 @@ button.versionCreateButton {
 
 .versionActionDialog { width: min(100%, 520px); }
 
-.versionRevisionForm label em { margin-left: 5px; color: var(--color-text-subtle); font-size: 11px; font-style: normal; font-weight: 500; }
+.versionRevisionForm label em { margin-left: 5px; color: var(--color-text-subtle); font-size: var(--text-size-label); line-height: var(--text-line-title); font-style: normal; font-weight: var(--text-weight-medium); }
 .versionRevisionForm textarea { min-height: 110px; }
-button.versionPrimaryButton { border: 1px solid var(--color-action-primary); color: var(--color-text-on-accent); background: var(--color-action-primary); font-weight: 700; }
+button.versionPrimaryButton { border: 1px solid var(--color-action-primary); color: var(--color-text-on-accent); background: var(--color-action-primary); font-weight: var(--text-weight-bold); }
 button.versionPrimaryButton:hover { background: var(--color-action-primary-hover); }
 
 .versionDetailModal {
@@ -251,7 +257,7 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
 
 .versionDetailModal > footer { justify-content: flex-end; border-top: 1px solid var(--color-border); border-bottom: 0; }
 .versionDetailModal header > div { display: grid; justify-items: start; gap: 4px; }
-.versionDetailModal h2 { margin: 2px 0 0; color: var(--color-text-primary); font-size: 19px; }
+.versionDetailModal h2 { margin: 2px 0 0; color: var(--color-text-primary); font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 .versionDialogClose { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; color: var(--color-text-muted); background: transparent; }
 .versionDialogClose:hover { background: var(--color-surface-subtle); }
 .versionDialogClose svg { width: 19px; height: 19px; fill: currentColor; stroke: none; }
@@ -291,7 +297,8 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
     display: grid;
     place-content: center;
     padding: 28px 24px;
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .mobileVersionList {
@@ -324,13 +331,14 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
   button.mobileVersionRow > strong {
     max-width: 100%;
     overflow-wrap: anywhere;
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   button.mobileVersionRow .versionStats {
     margin-top: 0;
-    font-size: 11px;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
   }
 
   button.mobileVersionRow:focus-visible {
@@ -370,8 +378,9 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
     color: var(--color-text-muted);
     background: transparent;
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -397,7 +406,8 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
 
   .mobileVersionSheetMeta time {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .mobileVersionSheetMeta p {
@@ -406,8 +416,8 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
     margin: 0;
     overflow-y: auto;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     white-space: pre-wrap;
   }
 
@@ -489,7 +499,7 @@ button.versionPrimaryButton:hover { background: var(--color-action-primary-hover
   .mobileVersionConfirmation > p {
     margin: 0;
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 }

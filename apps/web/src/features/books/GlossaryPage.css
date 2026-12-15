@@ -44,8 +44,9 @@
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: calc(13px * var(--ui-scale));
-  font-weight: 600;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   text-align: left;
   cursor: pointer;
 }
@@ -120,15 +121,17 @@
   margin-top: 10px;
   border: 1px dashed var(--color-border-strong);
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossarySidebar .manageCategories {
   height: 34px;
   margin-top: 2px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 550;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
 }
 
 .glossarySidebar hr {
@@ -142,8 +145,9 @@
   display: block;
   margin: 0 10px 7px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 @media (min-width: 861px) {
@@ -194,8 +198,9 @@
   }
 
   .glossaryPage button.sectionSidebarToggle {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
   }
 }
 
@@ -231,9 +236,9 @@
 .glossaryHeader h1 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: calc(20px * var(--ui-scale));
-  font-weight: 750;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
 }
 
 .glossaryHeader p {
@@ -241,8 +246,8 @@
   margin: 4px 0 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -251,7 +256,8 @@
   display: block;
   margin-top: 3px;
   color: var(--color-action-primary-hover);
-  font-size: 10px;
+  font-size: var(--text-size-micro);
+  line-height: var(--text-line-tight);
 }
 
 .glossaryHeaderActions {
@@ -284,8 +290,9 @@
   border-radius: 7px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
 }
 
@@ -330,7 +337,8 @@
   border: 0;
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: 11px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
   outline: 0;
 }
 
@@ -346,7 +354,8 @@
   border-radius: 7px;
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  font-size: 11px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .glossaryLayoutSwitch {
@@ -402,8 +411,9 @@
   border: 0;
   color: var(--color-text-muted);
   background: transparent;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -493,8 +503,9 @@
   margin: 0 0 calc(4px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-strong);
-  font-size: calc(14px * var(--ui-scale));
-  font-weight: 700;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -504,15 +515,16 @@
   margin: 0 0 8px;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .glossaryCardText small {
   color: var(--color-text-subtle);
-  font-size: 9px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryCards article > button {
@@ -560,14 +572,15 @@
 .glossaryEmpty h2 {
   margin: 0 0 8px;
   color: var(--color-text-secondary-strong);
-  font-size: 17px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .glossaryEmpty p {
   max-width: 360px;
   margin: 0;
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .glossaryPagination {
@@ -577,7 +590,8 @@
   gap: 10px;
   padding: 18px 24px 28px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
 }
 
 .glossaryPagination button {
@@ -698,7 +712,8 @@
 
 .glossaryArticleIntro small {
   color: var(--color-text-subtle);
-  font-size: 9px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryThumbnailEditor {
@@ -763,9 +778,9 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(20px * var(--ui-scale));
-  font-weight: 750;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -842,9 +857,9 @@
   border-radius: 5px;
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.25;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-medium);
+  line-height: var(--text-line-control);
   text-align: left;
 }
 
@@ -966,8 +981,8 @@
     border-radius: 5px;
     color: var(--color-text-secondary-strong);
     background: transparent;
-    font-size: 13px;
-    line-height: 1.35;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
     overflow-wrap: anywhere;
     text-align: start;
     cursor: pointer;
@@ -982,7 +997,8 @@
     margin: 0;
     padding: 8px 10px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 }
 
@@ -1022,7 +1038,8 @@
   border-radius: 6px;
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
 }
 
 .glossaryToolbar button:not(:disabled):hover {
@@ -1083,11 +1100,11 @@
   text-align: left;
 }
 
-.glossaryFormatDropdown .heading1 { font-size: 18px; font-weight: 800; }
-.glossaryFormatDropdown .heading2 { font-size: 16px; font-weight: 750; }
-.glossaryFormatDropdown .heading3 { font-size: 14px; font-weight: 700; }
-.glossaryFormatDropdown .heading4 { font-size: 13px; font-weight: 700; }
-.glossaryFormatDropdown .heading5 { font-size: 12px; font-weight: 700; }
+.glossaryFormatDropdown .heading1 { font-size: var(--text-size-section); line-height: var(--text-line-heading); font-weight: var(--text-weight-bold); }
+.glossaryFormatDropdown .heading2 { font-size: var(--text-size-section); line-height: var(--text-line-heading); font-weight: var(--text-weight-bold); }
+.glossaryFormatDropdown .heading3 { font-size: var(--text-size-body); line-height: var(--text-line-body); font-weight: var(--text-weight-bold); }
+.glossaryFormatDropdown .heading4 { font-size: var(--text-size-body-small); line-height: var(--text-line-body); font-weight: var(--text-weight-bold); }
+.glossaryFormatDropdown .heading5 { font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
 
 .glossaryToolbarDivider {
   width: 1px;
@@ -1157,8 +1174,8 @@
 }
 
 .glossarySavePopover > div { min-width: 0; display: grid; gap: 3px; }
-.glossarySavePopover strong { font-size: 12px; }
-.glossarySavePopover span { color: var(--color-text-muted); font-size: 10px; line-height: 1.4; }
+.glossarySavePopover strong { font-size: var(--text-size-label); line-height: var(--text-line-title); }
+.glossarySavePopover span { color: var(--color-text-muted); font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
 .glossarySaveStatus:has(.dirty) .glossarySavePopover,
 .glossarySaveStatus:has(.saving) .glossarySavePopover { color: var(--color-info-600); }
 .glossarySaveStatus:has(.offline) .glossarySavePopover,
@@ -1182,7 +1199,8 @@
   border-radius: 6px;
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  font-size: 11px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -1214,7 +1232,8 @@
   background: var(--color-surface);
   color: var(--color-text-secondary-strong);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .glossaryContextToolbar button {
@@ -1230,7 +1249,8 @@
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -1297,7 +1317,8 @@
 .glossaryArticleSearchResults > span {
   padding: 7px 8px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryIllustrationToolbar {
@@ -1311,7 +1332,8 @@
   min-width: 0;
   gap: 3px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
 }
 
 .glossaryIllustrationToolbar input {
@@ -1370,8 +1392,8 @@
   padding: 24px clamp(20px, 5vw, 64px);
   outline: none;
   color: var(--color-text-primary);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-reading);
 }
 
 .readonly .glossaryTiptap {
@@ -1583,15 +1605,16 @@
   border-radius: 999px;
   color: var(--color-text-on-accent);
   background: rgb(var(--color-shadow-rgb) / 78%);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: var(--text-line-meta);
   pointer-events: none;
 }
 
 .glossaryIllustration figcaption {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryInternalLink {
@@ -1640,7 +1663,8 @@
   display: block;
   margin-top: 6px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryLoadMoreIcons {
@@ -1650,8 +1674,9 @@
   border-radius: 7px;
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -1668,8 +1693,9 @@
 .glossaryCategoryGroup h3 {
   margin: 0 0 9px;
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .glossaryCategoryRows {
@@ -1708,8 +1734,9 @@
 .glossaryCategoryManagerCopy strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1717,7 +1744,8 @@
 .glossaryCategoryManagerCopy small {
   margin-top: 2px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryCategoryManagerRow > button {
@@ -1727,8 +1755,9 @@
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -1742,7 +1771,8 @@
   margin: 0;
   padding: 24px 16px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-align: center;
 }
 
@@ -1795,8 +1825,9 @@
   align-items: center;
   gap: 8px;
   padding: 11px 13px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1809,8 +1840,8 @@
   margin: 0;
   padding: 0 13px 13px 31px;
   color: var(--color-warning-text);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryImportCallout li + li {
@@ -1850,11 +1881,13 @@
 
 .glossaryImportDropZone > strong {
   color: var(--color-text-primary);
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .glossaryImportDropZone > span {
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .glossaryImportDropZone > button {
@@ -1869,8 +1902,9 @@
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1887,7 +1921,8 @@
 .glossaryImportIssue {
   margin: -8px 0 0;
   color: var(--color-danger-strong);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryImportFile {
@@ -1898,7 +1933,8 @@
 .glossaryImportFile h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .glossaryImportFile > div,
@@ -1934,7 +1970,8 @@
 .glossaryImportFile strong {
   overflow: hidden;
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1942,7 +1979,8 @@
 .glossaryImportFile small {
   margin-top: 2px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryImportFile > div > button {
@@ -1953,8 +1991,9 @@
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1974,7 +2013,8 @@
   place-items: center;
   padding: 14px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
@@ -1990,7 +2030,7 @@
   color: var(--color-action-primary);
   background: var(--color-surface);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -2015,6 +2055,7 @@
     gap: 7px;
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
   }
 }
 
@@ -2043,8 +2084,9 @@
 .glossaryExportFormats legend {
   margin-bottom: 8px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .glossaryExportFormats label {
@@ -2088,14 +2130,15 @@
 
 .glossaryExportFormats strong {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .glossaryExportFormats small,
 .glossaryExportNotice {
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryExportNotice {
@@ -2183,15 +2226,16 @@
 .glossaryImagePicker strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .glossaryImagePicker small {
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryImagePickerActions {
@@ -2209,8 +2253,9 @@ button.glossaryImageRemoveButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -2221,8 +2266,8 @@ button.glossaryImageFileButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-bold);
   line-height: normal;
   cursor: pointer;
 }
@@ -2245,8 +2290,9 @@ button.glossaryImageRemoveButton {
   border-radius: 7px;
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -2430,9 +2476,9 @@ button.glossaryImageRemoveButton {
     margin: 0;
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 16px;
-    font-weight: 750;
-    line-height: 1.25;
+    font-size: var(--text-size-page-mobile);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2480,8 +2526,8 @@ button.glossaryImageRemoveButton {
   .glossaryArticlePage .readonly .glossaryTiptap {
     min-height: 100%;
     padding: 20px 16px calc(34px + env(safe-area-inset-bottom, 0px));
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-reading);
   }
 
   .glossaryArticleMobileToolbar {
@@ -2564,15 +2610,16 @@ button.glossaryImageRemoveButton {
   }
 
   .glossaryArticleMobileFormatScroll::-webkit-scrollbar { display: none; }
-  .glossaryArticleMobileRule { font-size: 18px; font-weight: 700; }
+  .glossaryArticleMobileRule { font-size: 18px; font-weight: var(--text-weight-bold); }
   .glossaryArticleMobileBlockStyle > span,
   .glossaryMobileHeadingMark {
     min-width: 22px;
     display: inline-grid;
     place-items: center;
     color: currentColor;
-    font-size: 11px;
-    font-weight: 800;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
+    font-weight: var(--text-weight-bold);
     letter-spacing: -.02em;
   }
   .glossaryMobileHeadingMark { min-width: 26px; }
@@ -2669,7 +2716,7 @@ button.glossaryImageRemoveButton {
     border-radius: 8px;
     color: var(--color-text-secondary-strong);
     background: var(--color-canvas-subtle);
-    font-weight: 650;
+    font-weight: var(--text-weight-semibold);
     cursor: pointer;
   }
   .glossaryArticleMobileQuickActions button.active { color: var(--color-action-primary-hover); border-color: var(--color-action-border); background: var(--color-action-surface); }
@@ -2714,8 +2761,9 @@ button.glossaryImageRemoveButton {
     border-radius: 7px;
     color: var(--color-text-muted);
     background: transparent;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }
@@ -2754,8 +2802,8 @@ button.glossaryImageRemoveButton {
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    font-size: 16px;
-    line-height: 1.25;
+    font-size: var(--text-size-page-mobile);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2922,8 +2970,9 @@ button.glossaryImageRemoveButton {
     border-radius: 7px;
     color: var(--color-text-secondary-strong);
     background: transparent;
-    font-size: 13px;
-    font-weight: 650;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }
@@ -2951,8 +3000,9 @@ button.glossaryImageRemoveButton {
 
   .glossaryMobileAlphabetRange > span {
     color: var(--color-text-muted);
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
+    font-weight: var(--text-weight-bold);
     text-align: center;
   }
 
@@ -2972,8 +3022,9 @@ button.glossaryImageRemoveButton {
     border-radius: 7px;
     color: var(--color-text-secondary-strong);
     background: var(--color-canvas-subtle);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -3008,7 +3059,7 @@ button.glossaryImageRemoveButton {
 @media (max-width: 520px) {
   .glossaryExportMobileForm { display: grid; gap: 16px; padding: 16px 16px 0; }
   .glossaryExportMobileForm > footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 -16px; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--color-border); }
-  .glossaryExportMobileForm > footer button { width: 100%; min-width: 0; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border-radius: 8px; font: inherit; font-weight: 700; }
+  .glossaryExportMobileForm > footer button { width: 100%; min-width: 0; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border-radius: 8px; font: inherit; font-weight: var(--text-weight-bold); }
   .glossaryExportMobileForm .dialogCancel { border: 1px solid var(--color-border-strong); color: var(--color-text-secondary-strong); background: var(--color-surface); }
   .glossaryExportMobileForm .dialogSubmit { border: 1px solid var(--color-action-primary); color: var(--color-text-on-accent); background: var(--color-action-primary); }
   .glossaryExportMobileForm .dialogSubmit svg { width: 17px; height: 17px; }
@@ -3050,7 +3101,7 @@ button.glossaryImageRemoveButton {
     padding: 16px 16px 13px 20px;
   }
 
-  .glossaryArticleBottomSheet > header h2 { margin-bottom: 0; font-size: 17px; }
+  .glossaryArticleBottomSheet > header h2 { margin-bottom: 0; font-size: var(--text-size-section); line-height: var(--text-line-heading); }
   .glossaryArticleBottomSheet > header p { display: none; }
   .glossaryArticleBottomSheet .standardDialogContent > form { gap: 16px; padding: 18px 16px 16px; }
   .glossaryArticleBottomSheet .standardDialogContent > .standardDialogSection { padding: 20px 18px 16px; }
@@ -3124,7 +3175,8 @@ button.glossaryImageRemoveButton {
     max-width: 100%;
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -3187,7 +3239,7 @@ button.glossaryImageRemoveButton {
   }
 
   .glossaryCategoryManagerIcon { width: 40px; height: 40px; }
-  .glossaryCategoryManagerCopy strong { font-size: 14px; }
+  .glossaryCategoryManagerCopy strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
 
   .glossaryIconPicker {
     max-height: none;
@@ -3211,8 +3263,9 @@ button.glossaryImageRemoveButton {
     border-radius: 8px;
     color: var(--color-danger);
     background: var(--color-danger-surface);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 

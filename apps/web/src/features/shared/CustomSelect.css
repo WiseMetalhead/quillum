@@ -32,6 +32,9 @@ button.customSelectButton {
   background: var(--color-surface);
   box-shadow: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.03);
   font: inherit;
+  font-size: var(--text-size-field);
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -117,7 +120,8 @@ button.customSelectOption {
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -143,7 +147,7 @@ button.customSelectOption:hover {
 
 button.customSelectOption.selected {
   color: var(--color-action-primary-hover);
-  font-weight: 750;
+  font-weight: var(--text-weight-bold);
 }
 
 button.customSelectOption:disabled {
@@ -159,7 +163,6 @@ button.customSelectOption:disabled {
 
   button.customSelectOption {
     min-height: 44px;
-    font-size: 14px;
   }
 }
 

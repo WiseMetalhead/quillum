@@ -82,12 +82,14 @@
 .compactActionDialog h2 {
   margin: 0;
   font-size: var(--dialog-title-size);
+  line-height: var(--text-line-heading);
 }
 
 .compactActionDialog header p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
   font-size: var(--dialog-copy-size);
+  line-height: var(--text-line-body);
 }
 
 .compactDialogClose {
@@ -153,19 +155,13 @@
 .compactDialogSection > p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .compactDialogContent .dialogField {
   display: grid;
   gap: 7px;
-}
-
-.compactDialogContent .dialogField > span {
-  color: var(--color-text-secondary-strong);
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .compactDialogContent .dialogField .customSelectButton {
@@ -176,8 +172,7 @@
   border-radius: 7px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-field-small);
 }
 
 .compactDialogContent .dialogField .customSelectButton:focus-visible {
@@ -206,7 +201,8 @@
   border-radius: 7px;
   font: inherit;
   font-size: var(--dialog-action-size);
-  font-weight: 700;
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -260,7 +256,8 @@
   }
 
   .reauthenticationMobileForm .compactDialogSection > p {
-    font-size: 14px;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .reauthenticationMobileForm .compactDialogFooter {
@@ -314,15 +311,15 @@
 .standardActionDialog header h2 {
   margin: 0 0 6px;
   color: var(--color-text-primary);
-  font-size: 21px;
-  line-height: 1.25;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .standardActionDialog header p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .standardDialogClose {
@@ -377,12 +374,6 @@
   gap: 7px;
 }
 
-.standardDialogContent .dialogField > span {
-  color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .standardDialogContent .dialogField input,
 .standardDialogContent .dialogField textarea,
 .standardDialogContent .dialogField .customSelectButton {
@@ -391,7 +382,6 @@
   border-radius: 8px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font: inherit;
 }
 
 .standardDialogContent .dialogField input {
@@ -406,7 +396,7 @@
 
 .standardDialogContent .dialogField textarea {
   padding: 10px 12px;
-  line-height: 1.5;
+  line-height: var(--text-line-body);
   resize: vertical;
 }
 
@@ -439,8 +429,8 @@
 .standardDialogContent > .standardDialogSection > p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: var(--text-size-reading);
+  line-height: var(--text-line-reading);
 }
 
 .standardDialogContent > .standardDialogSection > .standardDialogFooter {
@@ -453,7 +443,7 @@
   padding: 9px 14px;
   border-radius: 7px;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -510,13 +500,14 @@
   .actionDialog > h2,
   .reauthenticationDialog > h2 {
     font-size: var(--dialog-title-size);
+    line-height: var(--text-line-heading);
   }
 
   .actionDialog > p,
   .reauthenticationDialog > p {
     margin-bottom: 14px;
     font-size: var(--dialog-copy-size);
-    line-height: 1.5;
+    line-height: var(--text-line-body);
   }
 
   .standardActionDialog {
@@ -531,12 +522,13 @@
   .standardActionDialog > header h2 {
     margin-bottom: 4px;
     font-size: var(--dialog-title-size);
+    line-height: var(--text-line-heading);
   }
 
   .standardActionDialog > header p,
-  .standardDialogContent .dialogField > span,
   .standardDialogContent > .standardDialogSection > p {
     font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-body);
   }
 
   .standardDialogClose {
@@ -558,12 +550,12 @@
     height: var(--dialog-field-height);
     min-height: var(--dialog-field-height);
     padding: 7px 10px;
-    font-size: var(--dialog-copy-size);
+    font-size: var(--text-size-field-small);
   }
 
   .standardDialogContent .dialogField textarea {
     padding: 8px 10px;
-    font-size: var(--dialog-copy-size);
+    font-size: var(--text-size-field-small);
   }
 
   .standardDialogContent footer,
@@ -585,6 +577,7 @@
     min-height: var(--dialog-action-height);
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
   }
 
   .modalBackdrop,

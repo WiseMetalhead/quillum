@@ -32,8 +32,8 @@
   max-width: min(80vw, 900px);
   margin: 0;
   color: var(--color-text-on-accent);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
@@ -116,8 +116,8 @@
     max-height: 25dvh;
     overflow: auto;
     color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     overflow-wrap: anywhere;
     text-align: center;
   }

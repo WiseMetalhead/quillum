@@ -106,9 +106,9 @@ button.plannerGoalCard:focus-visible {
 }
 
 .plannerGoalContent { min-width: 0; display: flex; flex-direction: column; }
-.plannerGoalLabel { margin-bottom: 3px; color: var(--color-text-muted); font-size: 11px; font-weight: 600; }
-.plannerGoalContent strong { overflow-wrap: anywhere; font-size: 15px; line-height: 1.25; }
-.plannerGoalDetail { margin-top: auto; padding-top: 7px; color: var(--color-text-muted); font-size: 11px; }
+.plannerGoalLabel { margin-bottom: 3px; color: var(--color-text-muted); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-semibold); }
+.plannerGoalContent strong { overflow-wrap: anywhere; font-size: var(--text-size-section); line-height: var(--text-line-heading); }
+.plannerGoalDetail { margin-top: auto; padding-top: 7px; color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .plannerProgress {
   height: 4px;
@@ -128,7 +128,7 @@ button.plannerGoalCard:focus-visible {
   background: var(--color-surface);
 }
 
-.plannerPlaceholder h2 { margin: 0 0 18px; color: var(--color-text-secondary-strong); font-size: 16px; }
+.plannerPlaceholder h2 { margin: 0 0 18px; color: var(--color-text-secondary-strong); font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 .plannerBlockTitle { display: flex; align-items: center; gap: 8px; }
 .plannerBlockTitle svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--color-action-primary); }
 .plannerPlaceholder > div { border-radius: 9px; background: var(--color-surface-hover); }
@@ -157,7 +157,7 @@ button.plannerGoalCard:focus-visible {
   padding: calc(10px * var(--ui-scale)) calc(13px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border-subtle);
 }
-.plannerTasksHeader h2 { margin: 0; color: var(--color-text-primary); font-size: calc(15px * var(--ui-scale)); }
+.plannerTasksHeader h2 { margin: 0; color: var(--color-text-primary); font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 .plannerTasksHeaderPrimary { min-width: 0; display: flex; align-items: center; gap: 14px; }
 .plannerTasksHeaderControls { min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 button.plannerAddTask {
@@ -172,8 +172,9 @@ button.plannerAddTask {
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -186,7 +187,7 @@ button.plannerAddTask:hover { background: var(--color-action-primary-hover); }
   border-bottom: 1px solid var(--color-border-subtle);
 }
 .plannerTaskStatusFilters { display: flex; gap: 5px; }
-.plannerTaskStatusFilters button { padding: 5px 10px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); background: var(--color-surface); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.plannerTaskStatusFilters button { padding: 5px 10px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); background: var(--color-surface); font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); cursor: pointer; }
 .plannerTaskStatusFilters button:hover { border-color: var(--color-action-border-subtle); background: var(--color-action-surface); }
 .plannerTaskStatusFilters button.active { border-color: var(--color-action-border); color: var(--color-action-primary-hover); background: var(--color-action-surface); }
 .plannerTaskSelectFilters { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 6px; }
@@ -201,7 +202,8 @@ button.plannerAddTask:hover { background: var(--color-action-primary-hover); }
   color: var(--color-text-secondary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
   text-overflow: ellipsis;
 }
 .plannerTaskList { min-height: 0; flex: 1 1 auto; overflow: hidden; padding: 0; }
@@ -229,12 +231,12 @@ button.plannerTaskCheck:hover { border-color: var(--color-action-primary); }
 .plannerTaskCheck svg { width: 12px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .plannerTaskCopy { min-width: 0; display: grid; gap: 3px; }
 .plannerTaskCopy strong, .plannerTaskCopy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plannerTaskCopy strong { color: var(--color-text-primary); font-size: 13px; }
-.plannerTaskCopy small { color: var(--color-text-subtle); font-size: 10px; }
-.plannerTaskDescriptionExcerpt { display: -webkit-box; overflow: hidden; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.plannerTaskCopy strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.plannerTaskCopy small { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+.plannerTaskDescriptionExcerpt { display: -webkit-box; overflow: hidden; color: var(--color-text-muted); font-size: var(--text-size-body-small); line-height: var(--text-line-body); white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .plannerTaskMeta { display: grid; justify-items: center; gap: 3px; text-align: center; }
-.plannerTaskMeta time { width: 100%; color: var(--color-text-muted); font-size: 10px; text-align: center; white-space: nowrap; }
-.plannerTaskPriority { padding: 3px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; }
+.plannerTaskMeta time { width: 100%; color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); text-align: center; white-space: nowrap; }
+.plannerTaskPriority { padding: 3px 6px; border-radius: 5px; font-size: var(--text-size-micro); line-height: var(--text-line-tight); font-weight: var(--text-weight-bold); }
 .plannerTaskPriority.high { color: var(--color-warning-strong); background: var(--color-warning-surface); }
 .plannerTaskPriority.medium { color: var(--color-purple-text); background: var(--color-purple-surface); }
 .plannerTaskPriority.low { color: var(--color-info-700); background: var(--color-info-50); }
@@ -243,15 +245,15 @@ button.plannerTaskMenuButton { width: 26px; height: 26px; display: grid; place-i
 button.plannerTaskMenuButton:hover { color: var(--color-text-primary); background: var(--color-surface-subtle); }
 .plannerTaskMenuButton svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .plannerTaskMenuPopover { position: fixed; z-index: 70; width: 116px; padding: 4px; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface); box-shadow: 0 12px 28px rgb(var(--color-shadow-rgb) / 0.16); }
-.plannerTaskMenuPopover button { width: 100%; display: flex; align-items: center; gap: 7px; padding: 8px 9px; border: 0; border-radius: 5px; color: var(--color-text-secondary-strong); background: transparent; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.plannerTaskMenuPopover button { width: 100%; display: flex; align-items: center; gap: 7px; padding: 8px 9px; border: 0; border-radius: 5px; color: var(--color-text-secondary-strong); background: transparent; font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); text-align: left; cursor: pointer; }
 .plannerTaskMenuPopover button svg { width: 15px; height: 15px; flex: 0 0 auto; }
 .plannerTaskMenuPopover button:hover { background: var(--color-surface-subtle); }
 .plannerTaskMenuPopover button.danger { color: var(--color-danger); }
 .plannerTaskMenuPopover button.danger:hover { background: var(--color-danger-surface); }
 .plannerTaskEmpty { height: 100%; display: grid; place-content: center; gap: 4px; color: var(--color-text-subtle); text-align: center; }
-.plannerTaskEmpty strong { color: var(--color-text-muted); font-size: 13px; }
-.plannerTaskEmpty span { font-size: 11px; }
-button.plannerTasksMore { min-height: 38px; flex: 0 0 auto; border: 0; border-top: 1px solid var(--color-border-subtle); color: var(--color-action-primary-hover); background: var(--color-surface); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.plannerTaskEmpty strong { color: var(--color-text-muted); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.plannerTaskEmpty span { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+button.plannerTasksMore { min-height: 38px; flex: 0 0 auto; border: 0; border-top: 1px solid var(--color-border-subtle); color: var(--color-action-primary-hover); background: var(--color-surface); font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); cursor: pointer; }
 button.plannerTasksMore:hover { background: var(--color-action-surface); }
 .plannerTaskDialog { width: min(100%, 560px); }
 .plannerTaskDialog form { gap: 15px; }
@@ -259,12 +261,12 @@ button.plannerTasksMore:hover { background: var(--color-action-surface); }
 .plannerTaskPin { display: flex; align-items: start; gap: 9px; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 8px; cursor: pointer; }
 .plannerTaskPin input { width: 16px; height: 16px; margin: 1px 0 0; }
 .plannerTaskPin span { display: grid; gap: 2px; }
-.plannerTaskPin strong { color: var(--color-text-secondary-strong); font-size: 12px; }
-.plannerTaskPin small { color: var(--color-text-muted); font-size: 10px; }
+.plannerTaskPin strong { color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); }
+.plannerTaskPin small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .plannerDeleteTaskDialog { width: min(100%, 440px); }
 .plannerTaskDescriptionDialog { width: min(100%, 520px); }
 .plannerTaskDescriptionBody { max-height: min(420px, 56dvh); overflow-y: auto; padding: 22px 24px 24px; }
-.plannerTaskDescriptionBody p { margin: 0; color: var(--color-text-secondary-strong); font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+.plannerTaskDescriptionBody p { margin: 0; color: var(--color-text-secondary-strong); font-size: var(--text-size-reading); line-height: var(--text-line-reading); overflow-wrap: anywhere; white-space: pre-wrap; }
 .plannerTaskDescriptionDialog > footer { display: flex; justify-content: flex-end; padding: 16px 24px 20px; border-top: 1px solid var(--color-border); }
 button.dialogSubmit.danger { background: var(--color-danger); }
 button.dialogSubmit.danger:hover { background: var(--color-danger-strong); }
@@ -287,26 +289,26 @@ button.dialogSubmit.danger:hover { background: var(--color-danger-strong); }
   padding: 0 13px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
-.plannerCalendarHeader h2 { margin: 0; color: var(--color-text-primary); font-size: 14px; }
+.plannerCalendarHeader h2 { margin: 0; color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
 .plannerCalendarHeader svg { width: 18px; height: 18px; color: var(--color-action-primary); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .plannerCalendarBody { height: calc(100% - 38px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
 .plannerCalendarMonth { min-width: 0; padding: 8px 10px 9px; border-right: 1px solid var(--color-border-subtle); }
 .plannerMonthNavigation { height: 26px; display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; margin-bottom: 3px; }
 .plannerMonthNavigationMobile { display: none; }
-.plannerMonthNavigation strong { color: var(--color-text-secondary-strong); font-size: 11px; text-align: center; text-transform: capitalize; }
+.plannerMonthNavigation strong { color: var(--color-text-secondary-strong); font-size: var(--text-size-badge); line-height: var(--text-line-control); text-align: center; text-transform: capitalize; }
 .plannerMonthNavigation button { width: 25px; height: 25px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
 .plannerMonthNavigation button:hover { color: var(--color-action-primary-hover); background: var(--color-action-surface); }
 .plannerMonthNavigation svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .plannerWeekdays,
 .plannerCalendarGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.plannerWeekdays { height: 18px; align-items: center; color: var(--color-text-subtle); font-size: 8px; text-align: center; }
+.plannerWeekdays { height: 18px; align-items: center; color: var(--color-text-subtle); font-size: var(--text-size-micro); line-height: var(--text-line-tight); text-align: center; }
 .plannerCalendarDay { position: relative; min-width: 0; display: grid; place-items: center; }
-.plannerCalendarDay > button { width: 25px; height: 25px; display: grid; grid-template-rows: 17px 4px; place-items: center; padding: 1px 0; border: 1px solid transparent; border-radius: 50%; color: var(--color-text-secondary-strong); background: transparent; font: inherit; font-size: 9px; cursor: default; }
+.plannerCalendarDay > button { width: 25px; height: 25px; display: grid; grid-template-rows: 17px 4px; place-items: center; padding: 1px 0; border: 1px solid transparent; border-radius: 50%; color: var(--color-text-secondary-strong); background: transparent; font: inherit; font-size: var(--text-size-micro); line-height: var(--text-line-tight); cursor: default; }
 .plannerCalendarDay > button:not(:has(i:empty)) { cursor: pointer; }
 .plannerCalendarDay > button:hover:not(:has(i:empty)) { border-color: var(--color-action-border); background: var(--color-action-surface); }
 .plannerCalendarDay > button.outside { color: var(--color-border-strong); }
-.plannerCalendarDay > button.today { color: var(--color-success-strong); background: var(--color-success-surface); font-weight: 800; }
+.plannerCalendarDay > button.today { color: var(--color-success-strong); background: var(--color-success-surface); font-weight: var(--text-weight-bold); }
 .plannerCalendarDay > button.selected { border-color: var(--color-action-primary); color: var(--color-action-primary-hover); background: var(--color-action-surface); }
 .plannerCalendarDay > button i { height: 4px; display: flex; align-items: center; justify-content: center; gap: 2px; }
 .plannerCalendarDay > button i b { width: 3px; height: 3px; border-radius: 50%; }
@@ -314,33 +316,34 @@ button.dialogSubmit.danger:hover { background: var(--color-danger-strong); }
 .plannerDayPopover { position: absolute; z-index: 30; top: calc(100% + 4px); left: 50%; width: 205px; max-height: 150px; overflow-y: auto; padding: 9px; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-secondary-strong); background: var(--color-surface); box-shadow: 0 14px 34px rgb(var(--color-shadow-rgb) / 0.18); transform: translateX(-50%); }
 .plannerCalendarDay.edgeLeft .plannerDayPopover { left: 0; transform: none; }
 .plannerCalendarDay.edgeRight .plannerDayPopover { right: 0; left: auto; transform: none; }
-.plannerDayPopover > strong { display: block; margin-bottom: 7px; font-size: 10px; }
+.plannerDayPopover > strong { display: block; margin-bottom: 7px; font-size: var(--text-size-badge); line-height: var(--text-line-control); }
 .plannerDayPopover > span { display: grid; grid-template-columns: 6px 1fr; gap: 6px; padding: 5px 0; border-top: 1px solid var(--color-surface-subtle); }
 .plannerDayPopover > span > i { width: 5px; height: 5px; margin-top: 4px; border-radius: 50%; }
 .plannerDayPopover > span > span { min-width: 0; display: grid; gap: 2px; }
-.plannerDayPopover b { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.plannerDayPopover small { color: var(--color-text-subtle); font-size: 9px; }
+.plannerDayPopover b { overflow: hidden; font-size: var(--text-size-badge); line-height: var(--text-line-control); text-overflow: ellipsis; white-space: nowrap; }
+.plannerDayPopover small { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .plannerCalendarAgenda { min-width: 0; display: flex; flex-direction: column; padding: 9px 10px; }
 .plannerCalendarTabs { display: flex; gap: 3px; padding-bottom: 7px; border-bottom: 1px solid var(--color-border-subtle); }
-.plannerCalendarTabs button { padding: 5px 8px; border: 0; border-radius: 6px; color: var(--color-text-muted); background: transparent; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.plannerCalendarTabs button { padding: 5px 8px; border: 0; border-radius: 6px; color: var(--color-text-muted); background: transparent; font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); cursor: pointer; }
 .plannerCalendarTabs button:hover { background: var(--color-surface-subtle); }
 .plannerCalendarTabs button.active { color: var(--color-action-primary-hover); background: var(--color-action-surface); }
 .plannerAgendaList { min-height: 0; flex: 1; overflow-y: auto; padding-top: 3px; }
 .plannerAgendaList article { display: grid; grid-template-columns: 5px 48px minmax(0, 1fr); gap: 7px; align-items: start; padding: 8px 2px; border-bottom: 1px solid var(--color-surface-subtle); }
 .plannerAgendaList article:last-child { border-bottom: 0; }
 .plannerAgendaList article > i { width: 4px; height: 4px; margin-top: 4px; border-radius: 50%; }
-.plannerAgendaList time { color: var(--color-text-muted); font-size: 10px; }
+.plannerAgendaList time { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .plannerAgendaList article > span { min-width: 0; display: grid; gap: 2px; }
-.plannerAgendaList article.overdue time { color: var(--color-danger-strong); font-weight: 700; }
-.plannerAgendaList strong { overflow: hidden; color: var(--color-text-secondary-strong); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.plannerAgendaList small { color: var(--color-text-subtle); font-size: 10px; line-height: 1.35; }
-.plannerAgendaList > p { margin: 18px 0 0; color: var(--color-text-subtle); font-size: 11px; text-align: center; }
+.plannerAgendaList article.overdue time { color: var(--color-danger-strong); font-weight: var(--text-weight-bold); }
+.plannerAgendaList strong { overflow: hidden; color: var(--color-text-secondary-strong); font-size: var(--text-size-badge); line-height: var(--text-line-control); text-overflow: ellipsis; white-space: nowrap; }
+.plannerAgendaList small { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+.plannerAgendaList > p { margin: 18px 0 0; color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); text-align: center; }
 .plannerAgendaGroup > h3 {
   margin: 10px 2px 4px;
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -356,8 +359,8 @@ button.dialogSubmit.danger:hover { background: var(--color-danger-strong); }
   gap: 7px;
   margin: 8px 2px 1px;
   color: var(--color-text-primary);
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
 }
 .plannerContestAgenda > h4 > i {
   width: 7px;
@@ -368,8 +371,8 @@ button.dialogSubmit.danger:hover { background: var(--color-danger-strong); }
 .plannerContestAgenda article > span { grid-column: 2 / -1; }
 .plannerContestAgenda article strong { white-space: normal; }
 .plannerCalendarEmpty { flex: 1; display: grid; place-content: center; gap: 5px; padding: 12px; color: var(--color-text-subtle); text-align: center; }
-.plannerCalendarEmpty strong { color: var(--color-text-muted); font-size: 12px; }
-.plannerCalendarEmpty span { max-width: 170px; font-size: 10px; line-height: 1.45; }
+.plannerCalendarEmpty strong { color: var(--color-text-muted); font-size: var(--text-size-label); line-height: var(--text-line-title); }
+.plannerCalendarEmpty span { max-width: 170px; font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
 
 .plannerSettingDialog { width: min(100%, 480px); }
 
@@ -393,7 +396,7 @@ button.dialogSubmit.danger:hover { background: var(--color-danger-strong); }
   flex: 0 0 auto;
 }
 
-.plannerPlanHeader h2 { margin: 0; color: var(--color-text-primary); font-size: calc(17px * var(--ui-scale)); }
+.plannerPlanHeader h2 { margin: 0; color: var(--color-text-primary); font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 .plannerPlanActions { display: flex; align-items: center; gap: calc(8px * var(--ui-scale)); }
 .plannerActionMenu { position: relative; }
 
@@ -408,8 +411,9 @@ button.plannerAddButton {
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -458,7 +462,8 @@ button.plannerRowMenuButton:hover { color: var(--color-text-primary); background
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -507,8 +512,9 @@ button.plannerRowMenuButton:hover { color: var(--color-text-primary); background
   padding: 0 calc(9px * var(--ui-scale));
   color: var(--color-text-muted);
   background: var(--color-canvas-subtle);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
 }
 
 .plannerTableHeader > span,
@@ -519,7 +525,8 @@ button.plannerRowMenuButton:hover { color: var(--color-text-primary); background
   padding: 0 calc(9px * var(--ui-scale));
   border-top: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
 }
 .plannerTableRow:hover { background: var(--color-surface-raised); }
 .plannerTableRow.dragging { opacity: 0.42; }
@@ -560,12 +567,12 @@ button.plannerExpand {
 .plannerItemIcon { width: 26px; height: 26px; display: grid; place-items: center; flex: 0 0 auto; margin-right: 7px; color: var(--color-text-muted); }
 .plannerItemIcon svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .plannerItemTitle { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
-.plannerItemTitle strong { overflow: hidden; color: var(--color-text-primary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.plannerItemTitle small { color: var(--color-text-subtle); font-size: 10px; }
+.plannerItemTitle strong { overflow: hidden; color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); text-overflow: ellipsis; white-space: nowrap; }
+.plannerItemTitle small { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .plannerItemTitleButton { min-width: 0; display: inline-flex; padding: 0; border: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
 .plannerMuted { color: var(--color-text-subtle); }
 
-.plannerStatusChip { display: inline-flex; padding: 3px 7px; border: 1px solid; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+.plannerStatusChip { display: inline-flex; padding: 3px 7px; border: 1px solid; border-radius: 6px; font-size: var(--text-size-badge); line-height: var(--text-line-control); white-space: nowrap; }
 .plannerStatusChip.gray { border-color: var(--color-border-strong); color: var(--color-text-secondary); background: var(--color-surface-subtle); }
 .plannerStatusChip.blue { border-color: var(--color-info-200); color: var(--color-info-700); background: var(--color-info-50); }
 .plannerStatusChip.green { border-color: var(--color-success-border); color: var(--color-success-strong); background: var(--color-success-surface); }
@@ -576,7 +583,7 @@ button.plannerExpand {
 .plannerStatusChip.custom { background: var(--color-canvas-subtle); }
 
 .plannerDeadlineCell { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-.plannerDeadlineMark { width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 50%; font-size: 10px; font-weight: 800; }
+.plannerDeadlineMark { width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 50%; font-size: var(--text-size-micro); line-height: var(--text-line-tight); font-weight: var(--text-weight-bold); }
 .plannerDeadlineMark.pending { border: 1px solid var(--color-border-strong); }
 .plannerDeadlineMark.complete { color: var(--color-success-strong); background: var(--color-success-surface); }
 .plannerDeadlineMark.late,
@@ -591,7 +598,7 @@ button.plannerExpand {
 .plannerRowProgress b { height: 100%; display: block; border-radius: inherit; background: var(--color-action-primary); }
 .plannerPlanEmpty { margin: 28px; color: var(--color-text-muted); text-align: center; }
 .plannerShowMore { min-height: 44px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; border-top: 1px solid var(--color-border-subtle); background: transparent; }
-.plannerShowMore button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 0; border-radius: 6px; color: var(--color-text-secondary); background: transparent; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.plannerShowMore button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 0; border-radius: 6px; color: var(--color-text-secondary); background: transparent; font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); cursor: pointer; }
 .plannerShowMore button:hover { color: var(--color-action-primary-hover); background: var(--color-action-surface); }
 .plannerShowMore svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; transform: rotate(90deg); }
 
@@ -605,17 +612,17 @@ button.plannerExpand {
 .plannerItemDialog .customSelectButton { min-height: 43px; height: 43px; padding: 9px 12px; border: 1px solid var(--color-border-strong); border-radius: 8px; color: var(--color-text-primary); background: var(--color-surface); font: inherit; }
 
 .plannerChapterMode { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0; }
-.plannerChapterMode legend { grid-column: 1 / -1; margin-bottom: 2px; color: var(--color-text-secondary-strong); font-size: 14px; font-weight: 700; }
+.plannerChapterMode legend { grid-column: 1 / -1; margin-bottom: 2px; color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
 .plannerChapterMode label { position: relative; display: grid; gap: 5px; padding: 12px; border: 1px solid var(--color-border-strong); border-radius: 9px; cursor: pointer; }
 .plannerChapterMode label.selected { border-color: var(--color-focus-ring); background: var(--color-action-surface); }
 .plannerChapterMode input { position: absolute; width: 1px; opacity: 0; }
-.plannerChapterMode strong { color: var(--color-text-primary); font-size: 13px; }
-.plannerChapterMode small { color: var(--color-text-muted); font-size: 11px; line-height: 1.4; }
+.plannerChapterMode strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.plannerChapterMode small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .plannerStatusEditor { display: grid; gap: 6px; }
 .plannerStatusEditorHeader,
 .plannerStatusEditorRow { display: grid; grid-template-columns: 28px minmax(150px, 1fr) 62px 150px 32px; align-items: center; gap: 9px; }
-.plannerStatusEditorHeader { padding: 0 7px; color: var(--color-text-muted); font-size: 11px; font-weight: 700; }
+.plannerStatusEditorHeader { padding: 0 7px; color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
 .plannerStatusEditorRow { position: relative; padding: 7px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); transition: opacity 120ms ease, border-color 120ms ease; }
 .plannerStatusEditorRow.dragging { opacity: 0.42; }
 .plannerStatusEditorRow.dropBefore::before,
@@ -634,23 +641,23 @@ button.plannerExpand {
 button.plannerColorSwatch { width: 25px; height: 25px; padding: 0; border: 3px solid var(--color-surface); border-radius: 50%; outline: 1px solid var(--color-border-strong); cursor: pointer; }
 button.plannerColorSwatch:hover { outline-color: var(--color-focus-ring); }
 .plannerColorPopover { position: fixed; z-index: 70; width: 190px; padding: 12px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); box-shadow: 0 16px 38px rgb(var(--color-shadow-rgb) / 0.18); }
-.plannerColorPopover > strong { display: block; margin-bottom: 9px; color: var(--color-text-secondary-strong); font-size: 11px; }
+.plannerColorPopover > strong { display: block; margin-bottom: 9px; color: var(--color-text-secondary-strong); font-size: var(--text-size-badge); line-height: var(--text-line-control); }
 .plannerPresetColorList { display: flex; flex-wrap: wrap; gap: 8px; }
 .plannerPresetColorList button { width: 24px; height: 24px; padding: 0; border: 3px solid var(--color-surface); border-radius: 50%; outline: 1px solid var(--color-border-strong); cursor: pointer; }
-.plannerColorPopover > .plannerCustomColorPicker { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 11px; font-weight: 700; }
+.plannerColorPopover > .plannerCustomColorPicker { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
 .plannerCustomColorPicker .noteCustomColorTrigger { width: 28px; height: 28px; }
 
 .plannerCompletionHeading { position: relative; display: flex; align-items: center; gap: 5px; }
 button.plannerStatusHelp { width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--color-text-muted); background: transparent; cursor: pointer; }
 .plannerStatusHelp svg { width: 15px; }
-.plannerCompletionPopup { position: absolute; z-index: 21; top: calc(100% + 7px); right: 0; width: 260px; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-secondary); background: var(--color-surface); box-shadow: 0 14px 32px rgb(var(--color-shadow-rgb) / 0.16); font-size: 11px; font-weight: 500; line-height: 1.5; }
-.plannerCompletionToggle { display: flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; cursor: pointer; }
+.plannerCompletionPopup { position: absolute; z-index: 21; top: calc(100% + 7px); right: 0; width: 260px; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 8px; color: var(--color-text-secondary); background: var(--color-surface); box-shadow: 0 14px 32px rgb(var(--color-shadow-rgb) / 0.16); font-size: var(--text-size-meta); font-weight: var(--text-weight-medium); line-height: var(--text-line-meta); }
+.plannerCompletionToggle { display: flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: var(--text-size-action-small); line-height: var(--text-line-control); cursor: pointer; }
 .plannerCompletionToggle input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--color-action-primary); }
 
 button.plannerStatusRemove { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-danger); background: var(--color-surface); cursor: pointer; }
 button.plannerStatusRemove:hover { border-color: var(--color-danger-border); background: var(--color-danger-surface); }
 .plannerStatusRemove svg { width: 16px; height: 16px; }
-button.plannerAddStatus { width: fit-content; display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--color-border); border-radius: 7px; color: var(--color-text-secondary-strong); background: var(--color-surface); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+button.plannerAddStatus { width: fit-content; display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--color-border); border-radius: 7px; color: var(--color-text-secondary-strong); background: var(--color-surface); font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); cursor: pointer; }
 .plannerAddStatus svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 @media (min-width: 521px) {
@@ -669,9 +676,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerPage .plannerTasks:not(.editorTasks) .plannerTasksHeader h2 {
     flex: 0 0 auto;
-    font-size: calc(20px * var(--ui-scale));
-    font-weight: 750;
-    line-height: 1.2;
+    font-size: var(--text-size-page);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-heading);
   }
   .plannerPage .plannerTasks:not(.editorTasks) .plannerTasksHeaderControls {
     flex: 0 1 auto;
@@ -775,9 +782,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerPage .plannerCalendarHeader h2 {
     flex: 0 0 auto;
-    font-size: calc(20px * var(--ui-scale));
-    font-weight: 750;
-    line-height: 1.2;
+    font-size: var(--text-size-page);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-heading);
   }
   .plannerCalendarHeaderDivider {
     width: 1px;
@@ -792,8 +799,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     margin: 0;
   }
   .plannerPage .plannerMonthNavigation strong {
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
   .plannerPage .plannerMonthNavigation button {
     width: calc(32px * var(--ui-scale));
@@ -812,8 +820,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     align-items: center;
     padding: 0 8px;
     border-bottom: 1px solid var(--color-border-subtle);
-    font-size: 10px;
-    font-weight: 650;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
+    font-weight: var(--text-weight-semibold);
   }
   .plannerPage .plannerCalendarGrid {
     min-height: 0;
@@ -841,7 +850,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     overflow: hidden;
     border: 0;
     border-radius: 0;
-    font-size: 11px;
+    font-size: var(--text-size-badge);
+    line-height: var(--text-line-control);
     text-align: left;
     cursor: default;
   }
@@ -863,7 +873,7 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     display: inline-grid;
     place-items: center;
     border-radius: 50%;
-    font-weight: 700;
+    font-weight: var(--text-weight-bold);
   }
   .plannerCalendarDay > button.today .plannerCalendarDayNumber {
     color: var(--color-success-text);
@@ -897,8 +907,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   .plannerCalendarEventChip > b {
     min-width: 0;
     overflow: hidden;
-    font-size: 10px;
-    font-weight: 650;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
+    font-weight: var(--text-weight-semibold);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -914,7 +925,7 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerCalendarEventChip.contestCalendarRange > b {
     color: color-mix(in srgb, var(--planner-calendar-event-color), var(--color-text-primary) 32%);
-    font-weight: 750;
+    font-weight: var(--text-weight-bold);
   }
   .plannerCalendarEventChip.contestCalendarRange.rangeStarts {
     width: calc(100% + 8px * var(--ui-scale));
@@ -937,7 +948,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   .plannerCalendarDayEvents > small {
     padding-left: 4px;
     color: var(--color-text-subtle);
-    font-size: 9px;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
   }
   .plannerPage .plannerCalendarAgenda {
     min-height: 0;
@@ -965,7 +977,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     padding: 0 4px;
     border-radius: 0;
     background: transparent;
-    font-size: 12px;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
   }
   .plannerPage .plannerCalendarTabs button:hover { background: transparent; color: var(--color-action-primary-hover); }
   .plannerPage .plannerCalendarTabs button.active { color: var(--color-action-primary); background: transparent; }
@@ -999,14 +1012,16 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   .plannerPage .plannerAgendaList time {
     grid-column: 3;
     grid-row: 1;
-    font-size: 10px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     white-space: nowrap;
   }
-  .plannerPage .plannerAgendaList strong { font-size: 12px; }
-  .plannerPage .plannerAgendaList small { font-size: 10px; }
+  .plannerPage .plannerAgendaList strong { font-size: var(--text-size-label); line-height: var(--text-line-title); }
+  .plannerPage .plannerAgendaList small { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
   .plannerPage .plannerAgendaGroup > h3 {
     margin: 16px 0 6px;
-    font-size: 10px;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
   }
   .plannerPage .plannerAgendaGroup + .plannerAgendaGroup {
     margin-top: 8px;
@@ -1014,12 +1029,13 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerPage .plannerContestAgenda > h4 {
     margin: 12px 0 2px;
-    font-size: 12px;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
   }
   .plannerPage .plannerContestAgenda article { min-height: 60px; }
   .plannerPage .plannerCalendarEmpty { padding: 24px; }
-  .plannerPage .plannerCalendarEmpty strong { font-size: 14px; }
-  .plannerPage .plannerCalendarEmpty span { max-width: 240px; font-size: 12px; }
+  .plannerPage .plannerCalendarEmpty strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
+  .plannerPage .plannerCalendarEmpty span { max-width: 240px; font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 }
 
 @media (min-width: 521px) and (max-width: 760px) {
@@ -1098,8 +1114,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     color: var(--color-text-primary);
     background: transparent;
     font: inherit;
-    font-size: 16px;
-    font-weight: 750;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -1149,8 +1166,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     color: var(--color-text-secondary-strong);
     background: transparent;
     font: inherit;
-    font-size: 14px;
-    font-weight: 650;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }
@@ -1226,7 +1244,7 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     padding: 8px 2px 12px;
     border-bottom: 1px solid var(--color-border);
   }
-  .plannerPlanHeader h2 { font-size: 16px; }
+  .plannerPlanHeader h2 { font-size: var(--text-size-section); line-height: var(--text-line-heading); }
   .plannerPlanHeader .plannerBlockTitle svg { width: 19px; height: 19px; }
   .plannerPlanActions { display: none; }
   .plannerTableScroll { display: none; }
@@ -1308,8 +1326,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .plannerMobilePlanIdentity strong { color: var(--color-text-primary); font-size: 13px; }
-  .plannerMobilePlanIdentity small { color: var(--color-text-subtle); font-size: 10px; }
+  .plannerMobilePlanIdentity strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+  .plannerMobilePlanIdentity small { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
   .plannerMobilePlanSummary {
     min-width: 76px;
     max-width: 112px;
@@ -1317,7 +1335,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     justify-items: end;
     gap: 5px;
     color: var(--color-text-muted);
-    font-size: 10px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
   .plannerMobilePlanStatus {
     max-width: 100%;
@@ -1430,11 +1449,11 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   .plannerPage.mobileSection-tasks .plannerTaskRow.pinned { background: color-mix(in srgb, var(--color-action-surface), var(--color-surface) 38%); }
   .plannerPage.mobileSection-tasks button.plannerTaskCheck { width: 20px; height: 20px; margin-left: 2px; }
   .plannerPage.mobileSection-tasks .plannerTaskCopy { gap: 4px; }
-  .plannerPage.mobileSection-tasks .plannerTaskCopy strong { font-size: 14px; }
-  .plannerPage.mobileSection-tasks .plannerTaskCopy small { font-size: 11px; }
+  .plannerPage.mobileSection-tasks .plannerTaskCopy strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
+  .plannerPage.mobileSection-tasks .plannerTaskCopy small { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
   .plannerPage.mobileSection-tasks .plannerTaskMeta { justify-items: end; text-align: right; }
-  .plannerPage.mobileSection-tasks .plannerTaskMeta time { font-size: 10px; text-align: right; }
-  .plannerPage.mobileSection-tasks .plannerTaskPriority { font-size: 10px; }
+  .plannerPage.mobileSection-tasks .plannerTaskMeta time { font-size: var(--text-size-meta); line-height: var(--text-line-meta); text-align: right; }
+  .plannerPage.mobileSection-tasks .plannerTaskPriority { font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
   .plannerPage.mobileSection-tasks .plannerTaskEmpty { min-height: calc(100dvh - var(--app-header-height) - 84px); padding: 32px 18px; }
 
   .plannerPage.mobileSection-tasks .plannerMobileTaskActions {
@@ -1519,8 +1538,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   .plannerMobileFilters label > span {
     margin-bottom: 7px;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .plannerMobileFilters fieldset > div {
@@ -1537,8 +1557,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     color: var(--color-text-muted);
     background: var(--color-surface);
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -1558,7 +1579,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     color: var(--color-text-primary);
     background: var(--color-surface);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-size-field-small);
+    line-height: var(--text-line-control);
   }
 
   .plannerTaskMobileView form {
@@ -1656,7 +1678,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     min-width: 0;
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1664,7 +1687,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     margin: 0;
     padding: 42px 12px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
     text-align: center;
   }
   .plannerMobileStatusAddAction {
@@ -1706,8 +1730,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   .plannerMobileStatusColors legend {
     margin-bottom: 8px;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
   .plannerMobileStatusColors > div {
     display: grid;
@@ -1778,12 +1803,13 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerMobileStatusCompletion strong {
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
   .plannerMobileStatusCompletion small {
     color: var(--color-text-muted);
-    font-size: 11px;
-    line-height: 1.45;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .plannerReorganizeBody {
@@ -1799,8 +1825,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     padding: 13px 16px;
     border-bottom: 1px solid var(--color-border-subtle);
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
   .plannerReorganizeBody[aria-busy='true'] .plannerReorganizeTree {
     pointer-events: none;
@@ -1891,11 +1917,13 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerReorganizeIdentity strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
   .plannerReorganizeIdentity small {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .plannerCreateItemSheet {
@@ -1932,7 +1960,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerItemDetailsProgress > div > strong {
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
   }
   .plannerItemDetailsStatus {
     width: fit-content;
@@ -1942,7 +1971,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     gap: 6px;
     overflow: hidden;
     color: var(--color-text-secondary-strong);
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1963,7 +1993,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
   }
   .plannerItemDetailsProgress > small {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-align: right;
   }
   .plannerItemDetailsList {
@@ -1980,15 +2011,15 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     padding: 10px 2px;
     border-bottom: 1px solid var(--color-border-subtle);
   }
-  .plannerItemDetailsList dt { color: var(--color-text-muted); font-size: 12px; }
-  .plannerItemDetailsList dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 13px; font-weight: 650; text-align: right; }
+  .plannerItemDetailsList dt { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+  .plannerItemDetailsList dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: var(--text-size-body-small); line-height: var(--text-line-body); font-weight: var(--text-weight-semibold); text-align: right; }
   .plannerItemDetailsSynopsis {
     display: grid;
     gap: 8px;
     padding-bottom: 4px;
   }
-  .plannerItemDetailsSynopsis h3 { margin: 0; color: var(--color-text-primary); font-size: 14px; }
-  .plannerItemDetailsSynopsis p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+  .plannerItemDetailsSynopsis h3 { margin: 0; color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+  .plannerItemDetailsSynopsis p { margin: 0; color: var(--color-text-secondary); font-size: var(--text-size-body-small); line-height: var(--text-line-body); white-space: pre-wrap; }
 
   .plannerTaskMobileView .plannerTaskPin {
     min-height: 62px;
@@ -2025,8 +2056,9 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     border: 1px solid;
     border-radius: 9px;
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -2081,23 +2113,24 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     border-bottom: 0;
   }
 
-  .plannerMonthNavigation strong { font-size: 14px; }
+  .plannerMonthNavigation strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
   .plannerMonthNavigation button { width: 38px; height: 38px; }
   .plannerMonthNavigation svg { width: 18px; }
-  .plannerWeekdays { height: 28px; font-size: 10px; }
+  .plannerWeekdays { height: 28px; font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
   .plannerCalendarDay > button {
     width: min(40px, calc((100vw - 28px) / 7));
     height: 40px;
     grid-template-rows: 25px 5px;
-    font-size: 12px;
+    font-size: var(--text-size-badge);
+    line-height: var(--text-line-control);
   }
 
   .plannerCalendarDay > button i { height: 5px; }
   .plannerCalendarDay > button i b { width: 4px; height: 4px; }
   .plannerDayPopover { width: min(230px, calc(100vw - 28px)); max-height: 220px; padding: 11px; }
-  .plannerDayPopover > strong { font-size: 12px; }
-  .plannerDayPopover b { font-size: 11px; }
-  .plannerDayPopover small { font-size: 10px; }
+  .plannerDayPopover > strong { font-size: var(--text-size-label); line-height: var(--text-line-title); }
+  .plannerDayPopover b { font-size: var(--text-size-badge); line-height: var(--text-line-control); }
+  .plannerDayPopover small { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
   .plannerCalendarAgenda {
     height: auto;
@@ -2128,7 +2161,8 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     padding: 7px 4px;
     border-radius: 0;
     background: transparent;
-    font-size: 14px;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
   }
 
   .plannerCalendarTabs button.active {
@@ -2153,16 +2187,16 @@ button.plannerAddStatus { width: fit-content; display: inline-flex; align-items:
     padding: 11px 2px;
   }
   .plannerAgendaList article > i { width: 6px; height: 6px; margin-top: 5px; }
-  .plannerAgendaList time { font-size: 11px; }
-  .plannerAgendaList strong { font-size: 13px; }
-  .plannerAgendaList small { font-size: 11px; }
-  .plannerAgendaList > p { margin-top: 30px; font-size: 13px; }
-  .plannerAgendaGroup > h3 { margin-top: 14px; font-size: 11px; }
-  .plannerContestAgenda > h4 { margin-top: 12px; font-size: 13px; }
+  .plannerAgendaList time { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+  .plannerAgendaList strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
+  .plannerAgendaList small { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+  .plannerAgendaList > p { margin-top: 30px; font-size: var(--text-size-body-small); line-height: var(--text-line-body); }
+  .plannerAgendaGroup > h3 { margin-top: 14px; font-size: var(--text-size-label); line-height: var(--text-line-title); }
+  .plannerContestAgenda > h4 { margin-top: 12px; font-size: var(--text-size-title); line-height: var(--text-line-title); }
   .plannerContestAgenda article { grid-template-columns: 7px minmax(0, 1fr); }
   .plannerContestAgenda article > span { grid-column: 2; }
-  .plannerCalendarEmpty strong { font-size: 14px; }
-  .plannerCalendarEmpty span { max-width: 240px; font-size: 12px; }
+  .plannerCalendarEmpty strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
+  .plannerCalendarEmpty span { max-width: 240px; font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 }
 
 @media (max-width: 520px) and (hover: hover) and (pointer: fine) {

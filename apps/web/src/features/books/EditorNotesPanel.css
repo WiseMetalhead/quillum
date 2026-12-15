@@ -29,8 +29,9 @@ button.editorAddNoteButton {
   border-radius: 7px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -77,7 +78,8 @@ button.editorAddNoteButton svg { width: 15px; height: 15px; }
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
   outline: 0;
 }
 
@@ -142,7 +144,8 @@ button.editorAddNoteButton svg { width: 15px; height: 15px; }
 .editorNoteCardTitle strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 12px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -185,31 +188,31 @@ button.editorAddNoteButton svg { width: 15px; height: 15px; }
 .editorAudioNoteDetail > header > button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
 .editorAudioNoteDetail > header > button:hover { color: var(--color-action-primary-hover); background: var(--color-action-surface); }
 .editorAudioNoteDetail > header svg { width: 18px; height: 18px; }
-.editorAudioNoteDetail h2 { margin: 0; overflow: hidden; color: var(--color-text-primary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.editorAudioNoteDetail header span { color: var(--color-text-muted); font-size: 10px; }
+.editorAudioNoteDetail h2 { margin: 0; overflow: hidden; color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); text-overflow: ellipsis; white-space: nowrap; }
+.editorAudioNoteDetail header span { color: var(--color-text-muted); font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
 .editorAudioNotePlayer { display: grid; place-items: center; min-height: 190px; padding: 22px 14px; border-radius: 9px; background: transparent; }
 .editorAudioNoteDetail > .audioTranscriptionPanel { width: 100%; gap: 12px; padding: 12px; }
 .editorAudioNoteDetail > .audioTranscriptionPanel.hasText { row-gap: 14px; }
 .editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionHeader { gap: 8px; }
-.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionHeader strong { font-size: 12px; font-weight: 700; }
+.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionHeader strong { font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
 .editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionHeader svg { width: 16px; height: 16px; }
-.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionHeader small { padding: 2px 6px; font-size: 9px; }
-.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionText p { color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 400; line-height: 1.55; }
+.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionHeader small { padding: 2px 6px; font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionText p { color: var(--color-text-secondary-strong); font-size: var(--text-size-body-small); font-weight: var(--text-weight-regular); line-height: var(--text-line-body); }
 .editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionProgress,
 .editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionFailure,
-.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionError { font-size: 11px; }
+.editorAudioNoteDetail > .audioTranscriptionPanel .audioTranscriptionError { font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .editorAudioNoteDetail dl { display: grid; gap: 9px; margin: 0; }
-.editorAudioNoteDetail dl div { display: flex; justify-content: space-between; gap: 12px; color: var(--color-text-muted); font-size: 11px; }
+.editorAudioNoteDetail dl div { display: flex; justify-content: space-between; gap: 12px; color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .editorAudioNoteDetail dd { margin: 0; color: var(--color-text-secondary-strong); }
-button.editorAudioOpenBoards { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: auto; padding: 8px 12px; border: 1px solid var(--color-action-primary); border-radius: 7px; color: var(--color-text-on-accent); background: var(--color-action-primary); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+button.editorAudioOpenBoards { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: auto; padding: 8px 12px; border: 1px solid var(--color-action-primary); border-radius: 7px; color: var(--color-text-on-accent); background: var(--color-action-primary); font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); cursor: pointer; }
 button.editorAudioOpenBoards svg { width: 17px; height: 17px; }
 
 .editorNoteCardContent {
   display: -webkit-box;
   overflow: hidden;
   color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
@@ -228,7 +231,7 @@ button.editorAudioOpenBoards svg { width: 17px; height: 17px; }
 .editorNoteCardContent .noteTaskCheck { width: 12px; height: 12px; flex: 0 0 auto; margin-top: 3px; border: 1px solid var(--color-text-subtle); border-radius: 3px; color: var(--color-text-on-accent); background: transparent; font-size: 9px; line-height: 10px; text-align: center; }
 .editorNoteCardContent ul.noteTaskList li.checked .noteTaskCheck { border-color: var(--color-action-primary); background: var(--color-action-primary); }
 .editorNoteCardContent ul.noteTaskList li.checked > span:last-child { color: var(--color-text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-.editorNoteCardContent strong { color: var(--color-text-secondary-strong); font-weight: 750; }
+.editorNoteCardContent strong { color: var(--color-text-secondary-strong); font-weight: var(--text-weight-bold); }
 .editorNoteCardContent em { font-style: italic; }
 .editorNoteCardContent s { text-decoration-thickness: 1px; }
 
@@ -238,7 +241,8 @@ button.editorAudioOpenBoards svg { width: 17px; height: 17px; }
   justify-content: space-between;
   gap: 10px;
   color: var(--color-text-muted);
-  font-size: 9px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .editorNoteCardMeta > span {
@@ -265,8 +269,8 @@ button.editorAudioOpenBoards svg { width: 17px; height: 17px; }
   place-items: center;
   padding: 24px 18px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-align: center;
 }
 
@@ -304,8 +308,9 @@ button.editorAudioOpenBoards svg { width: 17px; height: 17px; }
   color: var(--color-text-primary);
   background: transparent;
   font: inherit;
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   outline: 0;
 }
 
@@ -324,8 +329,9 @@ button.editorNoteHeaderTitleButton {
   color: var(--color-text-primary);
   background: transparent;
   font: inherit;
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -401,8 +407,8 @@ button.editorNoteHeaderTitleButton:hover {
   border-radius: 7px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-reading);
   outline: 0;
 }
 
@@ -420,11 +426,11 @@ button.editorNoteHeaderTitleButton:hover {
 .editorNoteForm .tiptap figure { max-width: 100%; margin: 12px auto; }
 .editorNoteForm .tiptap figure.ProseMirror-selectednode { border-radius: 8px; outline: 2px solid var(--color-action-primary); outline-offset: 3px; }
 .editorNoteForm .tiptap figure img { display: block; max-width: 100%; max-height: 220px; margin: auto; border-radius: 7px; object-fit: contain; }
-.editorNoteForm .tiptap figcaption { color: var(--color-text-muted); font-size: 10px; text-align: center; }
+.editorNoteForm .tiptap figcaption { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-reading); text-align: center; }
 
 .editorNoteSection { margin-top: 16px; }
-.editorNoteSection h3 { margin: 0 0 10px; color: var(--color-text-strong); font-size: 12px; font-weight: 650; }
-.editorNoteSection .customSelectButton { width: 100%; min-height: 34px; height: 34px; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-secondary); background: var(--color-surface); font-size: 11px; }
+.editorNoteSection h3 { margin: 0 0 10px; color: var(--color-text-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-semibold); }
+.editorNoteSection .customSelectButton { width: 100%; min-height: 34px; height: 34px; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-secondary); background: var(--color-surface); font-size: var(--text-size-field-small); line-height: var(--text-line-control); }
 
 .editorNoteColors { display: flex; flex-wrap: wrap; gap: 12px; }
 .editorNoteColors button { width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 50%; cursor: pointer; }
@@ -440,7 +446,7 @@ button.editorNoteHeaderTitleButton:hover {
 .editorNoteTagChoices { display: flex; flex-wrap: wrap; gap: 7px; }
 .editorNoteTagChoices label { position: relative; cursor: pointer; }
 .editorNoteTagChoices input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.editorNoteTagChoices span { display: inline-flex; min-height: 27px; align-items: center; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 5px; color: var(--color-text-muted); background: var(--color-surface); font-size: 11px; font-weight: 650; }
+.editorNoteTagChoices span { display: inline-flex; min-height: 27px; align-items: center; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 5px; color: var(--color-text-muted); background: var(--color-surface); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-semibold); }
 .editorNoteTagChoices input:checked + span { border-color: color-mix(in srgb, var(--tag-color), var(--color-action-primary) 25%); color: var(--color-action-primary-hover); background: color-mix(in srgb, var(--tag-color), var(--color-surface) 78%); }
 
 .editorNoteAddTagButton,
@@ -463,7 +469,7 @@ button.editorNoteHeaderTitleButton:hover {
 .editorNoteInlineCreate svg { width: 15px; height: 15px; }
 
 .editorNoteInlineCreate { display: flex; gap: 8px; margin-top: 8px; }
-.editorNoteInlineCreate input { min-width: 0; height: 30px; flex: 1; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 6px; font-size: 11px; }
+.editorNoteInlineCreate input { min-width: 0; height: 30px; flex: 1; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 6px; font-size: var(--text-size-field-small); line-height: var(--text-line-control); }
 .editorNoteInlineCreate button:disabled { color: var(--color-border-strong); cursor: not-allowed; }
 
 .editorNoteOptions {
@@ -484,8 +490,9 @@ button.editorNoteHeaderTitleButton:hover {
   border-radius: 6px;
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 

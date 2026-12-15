@@ -47,12 +47,14 @@
 .exportStructure h3,
 .exportSettings h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .exportStructure header span {
   color: var(--color-text-muted);
-  font-size: 0.82rem;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .exportTree {
@@ -92,17 +94,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--color-text-primary);
-  font-weight: 650;
+  font-weight: var(--text-weight-semibold);
 }
 
 .exportNodeMeta {
   color: var(--color-text-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   white-space: nowrap;
 }
 
 .exportFormatField { display: grid; gap: 7px; }
-.exportFormatField > span { color: var(--color-text-secondary-strong); font-size: 14px; font-weight: 700; }
+.exportFormatField > span { color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
 
 .exportFormatTrigger {
   width: 100%;
@@ -124,9 +127,9 @@
 .exportFormatTrigger:hover,
 .exportFormatTrigger:focus-visible { border-color: var(--color-action-border); background: var(--color-action-surface); outline: none; }
 .exportFormatTrigger > span:first-child { min-width: 0; display: grid; gap: 3px; }
-.exportFormatTrigger strong { color: var(--color-text-primary); font-size: 0.9rem; }
-.exportFormatTrigger small { color: var(--color-text-muted); font-size: 0.76rem; line-height: 1.35; }
-.exportFormatChange { flex: 0 0 auto; color: var(--color-action-primary); font-size: 0.78rem; font-weight: 700; }
+.exportFormatTrigger strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.exportFormatTrigger small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
+.exportFormatChange { flex: 0 0 auto; color: var(--color-action-primary); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
 button.dialogSubmit.exportSubmit:disabled { cursor: not-allowed; }
 button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
 
@@ -166,8 +169,8 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.exportFormatPickerDialog h2 { margin: 0 0 4px; font-size: var(--dialog-title-size); }
-.exportFormatPickerDialog header p { margin: 0; color: var(--color-text-muted); font-size: var(--dialog-copy-size); }
+.exportFormatPickerDialog h2 { margin: 0 0 4px; font-size: var(--dialog-title-size); line-height: var(--text-line-heading); }
+.exportFormatPickerDialog header p { margin: 0; color: var(--color-text-muted); font-size: var(--dialog-copy-size); line-height: var(--text-line-body); }
 
 .exportFormatPickerClose {
   width: var(--dialog-close-size);
@@ -213,8 +216,8 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
 .exportFormatPickerTile:hover,
 .exportFormatPickerTile:focus-visible { border-color: var(--color-action-border-subtle); background: var(--color-canvas); outline: none; }
 .exportFormatPickerTile.active { border-color: var(--color-action-border); background: var(--color-action-surface); }
-.exportFormatPickerTile strong { font-size: 13px; }
-.exportFormatPickerTile small { color: var(--color-text-muted); font-size: 11px; line-height: 1.35; }
+.exportFormatPickerTile strong { font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.exportFormatPickerTile small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .exportFormatPickerDialog > footer {
   display: flex;
@@ -235,7 +238,8 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   border-radius: 7px;
   font: inherit;
   font-size: var(--dialog-action-size);
-  font-weight: 700;
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -265,8 +269,8 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   gap: 10px;
   min-height: 32px;
   color: var(--color-text-secondary-strong);
-  font-size: 0.9rem;
-  line-height: 1.35;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
   cursor: pointer;
 }
 
@@ -318,7 +322,8 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
 
 .exportJobStatus span {
   color: var(--color-text-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .exportDownloadButton {
@@ -341,7 +346,7 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   background: var(--color-surface);
   color: var(--color-text-secondary-strong);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -383,12 +388,14 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
     gap: 7px;
     padding-block: 5px;
     font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-body);
   }
 
   .exportFormatField > span,
   .exportFormatTrigger strong,
   .exportOption {
     font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-title);
   }
 
   .exportFormatTrigger {
@@ -405,12 +412,14 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
     gap: 9px;
     padding: 9px 10px;
     font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-body);
   }
 
   .exportDialogBody .spaceButton {
     min-height: var(--dialog-action-height);
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
   }
 }
 
@@ -534,8 +543,8 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
 
   .exportFormatPickerDialog.mobileBottomSheet h2 {
     margin: 0;
-    font-size: 16px;
-    line-height: 1.3;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 

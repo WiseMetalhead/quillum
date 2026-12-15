@@ -6,7 +6,7 @@
   display: grid;
   gap: 8px;
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: var(--text-line-reading);
 }
 
 .responsiveConfirmationCopy p {
@@ -20,6 +20,7 @@
 
   .responsiveConfirmationCopy {
     font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-body);
   }
 }
 

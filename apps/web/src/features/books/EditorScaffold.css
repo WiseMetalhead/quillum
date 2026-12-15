@@ -36,8 +36,9 @@
   color: var(--color-danger-text);
   background: var(--color-danger-surface);
   box-shadow: 0 8px 24px rgb(var(--color-shadow-rgb) / 14%);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
   text-align: center;
   transform: translateX(-50%);
 }
@@ -191,8 +192,9 @@ body.resizingEditorPanels * {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: calc(14px * var(--ui-scale));
-  font-weight: 750;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

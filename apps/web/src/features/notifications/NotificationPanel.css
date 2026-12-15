@@ -38,8 +38,9 @@ button.notificationButton:disabled {
   border-radius: 999px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: var(--text-size-micro);
+  line-height: var(--text-line-tight);
+  font-weight: var(--text-weight-bold);
 }
 .notificationPopover {
   position: absolute;
@@ -89,7 +90,8 @@ button.notificationButton:disabled {
 }
 .notificationPopover h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 .notificationPopover > header span {
   min-width: 20px;
@@ -100,8 +102,9 @@ button.notificationButton:disabled {
   border-radius: 999px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 .notificationPopover > header button {
   display: inline-flex;
@@ -112,8 +115,9 @@ button.notificationButton:disabled {
   color: var(--color-text-secondary);
   background: transparent;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 .notificationPopover > header button:disabled {
@@ -137,12 +141,13 @@ button.notificationButton:disabled {
   color: var(--color-text-muted);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 .notificationTabs button.active {
   color: var(--color-action-primary);
-  font-weight: 750;
+  font-weight: var(--text-weight-bold);
 }
 .notificationTabs button.active::after {
   content: "";
@@ -190,8 +195,9 @@ button.notificationButton:disabled {
 }
 .notificationGroupCount {
   color: var(--color-action-primary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 .notificationGroupToggle {
   width: 18px;
@@ -248,15 +254,15 @@ article.unread .notificationUnreadDot {
 }
 .notificationCopy strong {
   color: var(--color-text-primary);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 .notificationBody {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 .notificationBody.collapsed {
   max-height: calc(1.45em * 3);
@@ -270,8 +276,8 @@ article.unread .notificationUnreadDot {
 }
 .notificationMarkdown {
   color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-reading);
 }
 .notificationMarkdown > :first-child { margin-top: 0; }
 .notificationMarkdown > :last-child { margin-bottom: 0; }
@@ -292,7 +298,8 @@ article.unread .notificationUnreadDot {
 .notificationMarkdown pre { overflow-x: auto; padding: 7px; border-radius: 5px; background: var(--color-canvas-subtle); }
 .notificationCopy time {
   color: var(--color-text-subtle);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 article.read {
   opacity: 0.72;
@@ -304,8 +311,9 @@ article.read {
   color: var(--color-action-primary);
   background: transparent;
   font: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 .notificationState {
@@ -313,7 +321,8 @@ article.read {
   padding: 34px 20px;
   color: var(--color-text-muted);
   text-align: center;
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 .notificationLoadingState {
   min-height: 150px;
@@ -335,8 +344,9 @@ article.read {
   color: var(--color-action-primary);
   background: transparent;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 @media (max-width: 560px) {

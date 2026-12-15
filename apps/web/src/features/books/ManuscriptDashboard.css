@@ -222,8 +222,8 @@ button.dashboardIconButton:focus-visible {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--color-text-primary);
-  font-size: clamp(20px, 1.6vw, 25px);
-  line-height: 1.16;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
@@ -231,8 +231,8 @@ button.dashboardIconButton:focus-visible {
   max-width: 100%;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   display: -webkit-box;
   overflow: hidden;
   white-space: normal;
@@ -254,13 +254,15 @@ button.dashboardIconButton:focus-visible {
   justify-content: space-between;
   gap: 12px;
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .dashboardProgressHeader strong {
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
 }
 
 .dashboardProgressTrack {
@@ -281,8 +283,8 @@ button.dashboardIconButton:focus-visible {
 .dashboardProgressBlock p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
 }
 
 .recentSessionsWidget {
@@ -298,8 +300,8 @@ button.dashboardIconButton:focus-visible {
 .recentSessionsWidget h2 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.15;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
@@ -361,8 +363,8 @@ button.recentSessionItem:focus-visible {
 .recentSessionText strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 12px;
-  line-height: 1.25;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -372,8 +374,8 @@ button.recentSessionItem:focus-visible {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -408,9 +410,9 @@ button.recentSessionItem:focus-visible {
   border-radius: 999px;
   color: var(--status-color);
   background: var(--status-bg);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: var(--text-size-micro);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -435,8 +437,8 @@ button.recentSessionItem:focus-visible {
 .statusProgressHeader h2 {
   margin: 0 0 7px;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.15;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
@@ -444,13 +446,13 @@ button.recentSessionItem:focus-visible {
 .statusProgressEmpty {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .statusProgressHeader strong {
   color: var(--color-action-primary);
-  font-size: 20px;
+  font-size: var(--text-size-stat);
   line-height: 1;
 }
 
@@ -496,8 +498,9 @@ button.recentSessionItem:focus-visible {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -513,8 +516,9 @@ button.recentSessionItem:focus-visible {
 
 .statusProgressValue {
   color: var(--color-text-secondary-strong);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
   text-align: right;
   white-space: nowrap;
 }
@@ -539,8 +543,8 @@ button.recentSessionItem:focus-visible {
 .dailyGoalsWidget h2 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.15;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
@@ -567,8 +571,8 @@ button.recentSessionItem:focus-visible {
 
 .dailyGoalRing strong {
   color: var(--color-text-primary);
-  font-size: 20px;
-  line-height: 1;
+  font-size: var(--text-size-stat);
+  line-height: var(--text-line-tight);
 }
 
 .dailyGoalRing svg {
@@ -585,8 +589,8 @@ button.recentSessionItem:focus-visible {
 .dailyGoalMeter p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
@@ -606,8 +610,8 @@ button.recentSessionItem:focus-visible {
 
 .dailyGoalDay > span:first-child {
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--text-size-micro);
+  font-weight: var(--text-weight-bold);
   line-height: 1;
 }
 
@@ -647,9 +651,9 @@ button.recentSessionItem:focus-visible {
   border-radius: 8px;
   color: var(--color-text-secondary-strong);
   background: var(--color-canvas-subtle);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  font-weight: var(--text-weight-semibold);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
@@ -706,8 +710,8 @@ button.recentSessionItem:focus-visible {
 .dashboardMemoWidget h2 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.15;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
@@ -722,8 +726,9 @@ button.dashboardMemoEdit {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -794,14 +799,16 @@ button.dashboardMemoEdit:hover {
 .dashboardWidgetManagerRow strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .dashboardWidgetManagerRow small {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .dashboardWidgetOrderActions {
@@ -849,8 +856,8 @@ button.dashboardMemoEdit:hover {
   overflow: auto;
   padding-right: 3px;
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .dashboardMemoContent h3,
@@ -865,8 +872,8 @@ button.dashboardMemoEdit:hover {
 .dashboardMemoContent h4,
 .dashboardMemoContent h5 {
   color: var(--color-text-primary);
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .dashboardMemoContent ul {
@@ -877,7 +884,7 @@ button.dashboardMemoEdit:hover {
 
 .dashboardMemoContent strong {
   color: var(--color-text-primary);
-  font-weight: 750;
+  font-weight: var(--text-weight-bold);
 }
 
 .dashboardMemoContent em {
@@ -916,14 +923,15 @@ button.dashboardMemoEdit:hover {
 
 .dashboardMemoEmpty strong {
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .dashboardMemoEmpty p {
   max-width: 240px;
   margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .dashboardMemoEditor {
@@ -944,8 +952,8 @@ button.dashboardMemoEdit:hover {
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .dashboardMemoEditor textarea:focus {
@@ -964,7 +972,8 @@ button.dashboardMemoEdit:hover {
 
 .dashboardMemoFooter > span {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   white-space: nowrap;
 }
 
@@ -980,8 +989,9 @@ button.dashboardMemoPrimary {
   padding: 6px 10px;
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1067,7 +1077,8 @@ button.dashboardMemoPrimary:disabled {
     width: 100%;
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1159,7 +1170,8 @@ button.dashboardMemoPrimary:disabled {
     width: 100%;
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1207,8 +1219,8 @@ button.dashboardMemoPrimary:disabled {
     padding: 16px;
     border: 0;
     border-radius: 0;
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: var(--text-size-field);
+    line-height: var(--text-line-control);
     outline: none;
   }
 
@@ -1254,8 +1266,8 @@ button.dashboardMemoPrimary:disabled {
 .writingActivityWidget h2 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.15;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   letter-spacing: 0;
 }
 
@@ -1304,8 +1316,9 @@ button.dashboardMemoPrimary:disabled {
   left: 0;
   width: 26px;
   color: var(--color-text-subtle);
-  font-size: 10px;
-  font-weight: 650;
+  font-size: var(--text-size-micro);
+  line-height: var(--text-line-tight);
+  font-weight: var(--text-weight-semibold);
 }
 
 .writingActivityAxis span {
@@ -1334,8 +1347,8 @@ button.dashboardMemoPrimary:disabled {
   z-index: 2;
   border-top: 1px dashed var(--color-border-strong);
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-badge);
+  font-weight: var(--text-weight-semibold);
   line-height: 1;
   pointer-events: none;
 }
@@ -1363,8 +1376,8 @@ button.dashboardMemoPrimary:disabled {
   position: absolute;
   bottom: var(--bar-value-bottom, 28px);
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-badge);
+  font-weight: var(--text-weight-bold);
   line-height: 1;
   white-space: nowrap;
 }
@@ -1387,8 +1400,9 @@ button.dashboardMemoPrimary:disabled {
   grid-row: 2;
   align-self: end;
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
 }
 
 @media (min-width: 1121px) and (min-height: 650px) and (max-height: 780px) {

@@ -28,7 +28,8 @@
   border-radius: 6px;
   color: var(--color-text-muted);
   background: transparent;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
 }
 
 .editorTasks .plannerTaskStatusFilters button:hover {
@@ -47,12 +48,13 @@
   height: 36px;
   justify-content: center;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
 }
 
 .editorTasks .plannerTaskFilters { padding: 10px 12px; }
 .editorTasks .plannerTaskSelectFilters { grid-template-columns: 1fr; }
-.editorTasks .plannerTaskSelectFilters .customSelectButton { min-height: 34px; height: 34px; font-size: 11px; }
+.editorTasks .plannerTaskSelectFilters .customSelectButton { min-height: 34px; height: 34px; font-size: var(--text-size-field-small); line-height: var(--text-line-control); }
 .editorTasks .plannerTaskList { padding: 0; }
 
 .editorTasksState {
@@ -61,7 +63,8 @@
   place-items: center;
   padding: 20px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-align: center;
 }
 

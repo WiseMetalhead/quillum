@@ -80,8 +80,8 @@
   flex: 1 1 auto;
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .cookieConsent button {
@@ -93,8 +93,9 @@
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
 }
 

@@ -11,10 +11,11 @@ import './MobileSettingsSheet.css'
 type Props = {
   title: string
   onClose: () => void
-  children: ReactNode | ((close: () => void) => ReactNode)
+  children: ReactNode | ((close: () => void, finishAfterExit: (complete: () => void) => void) => ReactNode)
   busy?: boolean
   role?: 'dialog' | 'alertdialog'
   initialFocus?: 'first-control' | 'dialog'
+  backdropClassName?: string
 }
 
 export function MobileSettingsSheet({
@@ -24,6 +25,7 @@ export function MobileSettingsSheet({
   busy = false,
   role = 'dialog',
   initialFocus = 'first-control',
+  backdropClassName = '',
 }: Props) {
   const titleId = useId()
   const sheetRef = useRef<HTMLElement | null>(null)
@@ -33,6 +35,7 @@ export function MobileSettingsSheet({
     backdropStateClass,
     close,
     closing,
+    finishAfterExit,
     setDialogRef,
   } = useMobileDialogTransition({ onClose })
   const blocked = busy || closing
@@ -108,11 +111,15 @@ export function MobileSettingsSheet({
     }
   }, [initialFocus])
 
-  const content = typeof children === 'function' ? children(closeSheet) : children
+  const content = typeof children === 'function'
+    ? children(closeSheet, (complete) => {
+      if (!blocked) finishAfterExit(complete)
+    })
+    : children
 
   return createPortal(
     <div
-      className={`accountSheetBackdrop ${backdropStateClass}`}
+      className={`accountSheetBackdrop ${backdropClassName} ${backdropStateClass}`}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closeSheet()

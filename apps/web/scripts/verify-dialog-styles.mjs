@@ -89,8 +89,8 @@ for (const foreignSelector of ['.fieldError', '.imageUploadOverlay', '.exportDia
   }
 }
 
-if (!manuscriptExportDialogCss.includes('.exportFormatPickerDialog.mobileBottomSheet')) {
-  throw new Error('The export dialog stylesheet must own its mobile format picker styles.')
+if (!manuscriptExportDialogCss.includes('.accountSheetBackdrop.exportFormatPickerSheetBackdrop')) {
+  throw new Error('The export dialog stylesheet must own the layer of its mobile format picker sheet.')
 }
 
 if (!glossaryPageCss.includes('.glossarySidebar > button.glossaryMobileSidebarClose')) {

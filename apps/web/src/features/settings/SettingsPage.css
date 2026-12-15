@@ -3517,7 +3517,7 @@ button.dangerButton.compact {
     min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-    grid-template-rows: minmax(0, 1fr) 160px;
+    grid-template-rows: minmax(0, 1fr) auto;
     overflow: hidden;
   }
 
@@ -3576,7 +3576,7 @@ button.dangerButton.compact {
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 22px 24px;
+    padding: var(--dialog-body-inset) var(--dialog-inset-inline);
     border-left: 1px solid var(--color-border-subtle);
     scrollbar-gutter: stable;
   }
@@ -3603,17 +3603,20 @@ button.dangerButton.compact {
   }
 
   .storageMediaDialogLayout > .storageActions {
-    height: 160px;
     grid-column: 2;
     grid-row: 2;
     align-content: start;
-    padding: 16px 24px;
+    gap: 8px;
+    padding: 13px var(--dialog-inset-inline);
     border-top: 1px solid var(--color-border-subtle);
     border-left: 1px solid var(--color-border-subtle);
   }
 
-  .storageMediaDialogLayout:has(> .audioTranscriptionPanel) > .storageActions {
+  .storageMediaDialogLayout .storageActionButton {
     height: auto;
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
   }
 }
 

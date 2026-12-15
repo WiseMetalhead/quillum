@@ -1483,6 +1483,20 @@ button.dialogImportButton:disabled {
   height: 18px;
 }
 
+@media (min-width: 521px) {
+  .createOneShotDialog button.dialogImportButton,
+  .editorAccessDialog button.editorAccessRevoke {
+    min-height: var(--dialog-action-height);
+    gap: 7px;
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
+
+  .editorAccessDialog .editorAccessGrantField .customSelectButton {
+    min-height: var(--dialog-field-height);
+  }
+}
+
 .importStep {
   min-width: 0;
   display: grid;

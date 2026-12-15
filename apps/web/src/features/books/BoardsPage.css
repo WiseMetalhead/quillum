@@ -496,6 +496,31 @@ button.boardsEditorTitleButton:hover { border-color: var(--color-border); backgr
   .boardsPage.editorOpen { isolation: auto; }
   .boardsEditorBackdrop,
   .boardsEditorBackdrop > .boardsEditor { animation: none; }
+
+  .boardsEditorBackdrop > .boardsEditor:not(.boardsEditorLoading) {
+    grid-template-rows: 54px minmax(0, 1fr);
+  }
+
+  .boardsEditor > header {
+    padding-inline: var(--dialog-inset-inline);
+  }
+
+  .boardsEditor > header button.boardsEditorDesktopClose {
+    width: var(--dialog-close-size);
+    height: var(--dialog-close-size);
+  }
+
+  .boardsEditor .boardsEditorLifecycleActions {
+    gap: 8px;
+  }
+
+  .boardsEditor .boardsEditorLifecycleActions button,
+  .boardsEditor .boardsAudioRecordActions button,
+  .boardsEditor .boardsAudioError button {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
 }
 
 @media (max-width: 1180px) {

@@ -145,6 +145,20 @@ button.ideasTextTitleButton:hover { border-color: var(--color-border); backgroun
 .ideasTextEditorActionGroup svg { width: 17px; height: 17px; }
 .ideasTextEditorMobileSaveStatus { display: none; }
 
+@media (min-width: 521px) {
+  .ideasTextEditor .standardDialogContent > .ideasTextEditorActions {
+    min-height: 0;
+    gap: 8px;
+    padding: 13px var(--dialog-inset-inline);
+  }
+
+  .ideasTextEditor .ideasTextEditorActionGroup button {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
+}
+
 .ideasTargetBackdrop { z-index: 1120; }
 .ideasTargetDialog { width: min(100%, 520px); }
 .ideasTargetList { min-height: 180px; max-height: min(62dvh, 520px); display: grid; align-content: start; gap: 5px; padding: 10px; overflow-y: auto; }

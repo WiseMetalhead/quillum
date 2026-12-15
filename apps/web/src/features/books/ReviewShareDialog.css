@@ -631,3 +631,32 @@
 .reviewShareList li .spaceButton {
   flex: 0 0 auto;
 }
+
+@media (min-width: 521px) {
+  .reviewShareDialogBody {
+    gap: var(--dialog-body-inset);
+    padding: 0 var(--dialog-inset-inline) var(--dialog-body-inset);
+  }
+
+  .reviewShareScopes label {
+    min-height: 66px;
+    padding: 10px 12px;
+  }
+
+  .reviewShareAuthorDisplay label,
+  .reviewShareFields input,
+  .reviewShareNewLink input {
+    min-height: var(--dialog-field-height);
+    height: auto;
+  }
+
+  .reviewShareAuthorDisplay label {
+    padding: 7px 10px;
+  }
+
+  .reviewShareDialogBody .spaceButton:not(.iconOnly) {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
+}

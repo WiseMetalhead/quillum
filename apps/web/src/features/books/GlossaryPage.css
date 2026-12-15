@@ -2009,6 +2009,15 @@
   height: 18px;
 }
 
+@media (min-width: 521px) {
+  .standardDialogContent footer .glossaryDialogImportAction {
+    min-height: var(--dialog-action-height);
+    gap: 7px;
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
+}
+
 .glossaryConfirmDialog {
   width: min(100%, 480px);
 }

@@ -2,6 +2,17 @@
   --app-header-height: 60px;
   --ui-scale: 1;
 
+  /* Centered dialogs use the media picker's proportions. */
+  --dialog-inset-inline: 22px;
+  --dialog-body-inset: 18px;
+  --dialog-title-size: 17px;
+  --dialog-copy-size: 13px;
+  --dialog-close-size: 30px;
+  --dialog-field-height: 38px;
+  --dialog-action-height: 34px;
+  --dialog-action-padding: 8px 12px;
+  --dialog-action-size: 12px;
+
   /* Brand scale */
   --color-brand-50: #fff7f2;
   --color-brand-100: #ffe8dc;

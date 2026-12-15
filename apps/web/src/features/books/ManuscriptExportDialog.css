@@ -162,16 +162,16 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 22px 14px;
+  padding: 20px var(--dialog-inset-inline) 14px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.exportFormatPickerDialog h2 { margin: 0 0 4px; font-size: 17px; }
-.exportFormatPickerDialog header p { margin: 0; color: var(--color-text-muted); font-size: 13px; }
+.exportFormatPickerDialog h2 { margin: 0 0 4px; font-size: var(--dialog-title-size); }
+.exportFormatPickerDialog header p { margin: 0; color: var(--color-text-muted); font-size: var(--dialog-copy-size); }
 
 .exportFormatPickerClose {
-  width: 30px;
-  height: 30px;
+  width: var(--dialog-close-size);
+  height: var(--dialog-close-size);
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -192,7 +192,7 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  padding: 18px 22px;
+  padding: var(--dialog-body-inset) var(--dialog-inset-inline);
   overflow-y: auto;
 }
 
@@ -220,21 +220,21 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 13px 22px;
+  padding: 13px var(--dialog-inset-inline);
   border-top: 1px solid var(--color-border-subtle);
 }
 
 .exportFormatPickerSecondaryAction,
 .exportFormatPickerPrimaryAction {
-  min-height: 34px;
+  min-height: var(--dialog-action-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 8px 12px;
+  padding: var(--dialog-action-padding);
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--dialog-action-size);
   font-weight: 700;
   cursor: pointer;
 }
@@ -357,6 +357,61 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
 
 .inspectorRail .editorExportButton {
   margin-top: auto;
+}
+
+@media (min-width: 521px) {
+  .exportDialogBody {
+    gap: 18px;
+    padding: var(--dialog-body-inset) var(--dialog-inset-inline);
+  }
+
+  .exportDialog > footer {
+    padding: 13px var(--dialog-inset-inline);
+  }
+
+  .exportSettings {
+    gap: 12px;
+  }
+
+  .exportStructure header {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .exportTreeRow {
+    min-height: var(--dialog-field-height);
+    gap: 7px;
+    padding-block: 5px;
+    font-size: var(--dialog-copy-size);
+  }
+
+  .exportFormatField > span,
+  .exportFormatTrigger strong,
+  .exportOption {
+    font-size: var(--dialog-copy-size);
+  }
+
+  .exportFormatTrigger {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .exportOption {
+    min-height: 28px;
+    gap: 8px;
+  }
+
+  .exportJobStatus {
+    gap: 9px;
+    padding: 9px 10px;
+    font-size: var(--dialog-copy-size);
+  }
+
+  .exportDialogBody .spaceButton {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
 }
 
 @media (max-width: 760px) {

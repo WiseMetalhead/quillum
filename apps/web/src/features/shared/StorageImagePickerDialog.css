@@ -1,9 +1,9 @@
 .storagePickerBackdrop { position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--color-overlay); backdrop-filter: blur(3px); }
 .storagePickerDialog { width: min(680px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px)); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); box-shadow: 0 24px 60px rgb(var(--color-shadow-rgb) / .22); }
-.storagePickerDialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 14px; border-bottom: 1px solid var(--color-border-subtle); }
-.storagePickerDialog h2 { margin: 0 0 4px; font-size: 17px; }
-.storagePickerDialog header p { margin: 0; color: var(--color-text-muted); font-size: 13px; }
-.storagePickerClose { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; padding: 0; border: 0; border-radius: 7px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
+.storagePickerDialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px var(--dialog-inset-inline) 14px; border-bottom: 1px solid var(--color-border-subtle); }
+.storagePickerDialog h2 { margin: 0 0 4px; font-size: var(--dialog-title-size); }
+.storagePickerDialog header p { margin: 0; color: var(--color-text-muted); font-size: var(--dialog-copy-size); }
+.storagePickerClose { width: var(--dialog-close-size); height: var(--dialog-close-size); display: grid; place-items: center; flex: 0 0 auto; padding: 0; border: 0; border-radius: 7px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
 .storagePickerClose:hover, .storagePickerClose:focus-visible { color: var(--color-action-primary-hover); background: var(--color-surface-subtle); outline: none; }
 .storagePickerClose svg { width: 20px; height: 20px; }
 .storagePickerGroups { display: flex; gap: 5px; padding: 12px 22px; overflow-x: auto; border-bottom: 1px solid var(--color-border-subtle); }
@@ -11,8 +11,8 @@
 .storagePickerGroup:hover, .storagePickerGroup:focus-visible { color: var(--color-action-primary-hover); border-color: var(--color-action-border-subtle); background: var(--color-canvas); outline: none; }
 .storagePickerGroup.active { color: var(--color-action-primary); border-color: var(--color-action-border); background: var(--color-action-surface); }
 .storagePickerMobileFilterRow { display: none; }
-.storagePickerGrid { position: relative; height: 284px; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-content: start; gap: 10px; padding: 18px 22px; overflow-y: auto; }
-.storagePickerEmpty { grid-column: 1 / -1; align-self: center; color: var(--color-text-muted); font-size: 13px; text-align: center; }
+.storagePickerGrid { position: relative; height: 284px; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-content: start; gap: 10px; padding: var(--dialog-body-inset) var(--dialog-inset-inline); overflow-y: auto; }
+.storagePickerEmpty { grid-column: 1 / -1; align-self: center; color: var(--color-text-muted); font-size: var(--dialog-copy-size); text-align: center; }
 .storagePickerLoading { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; color: var(--color-action-primary); background: rgb(var(--color-surface-rgb) / 68%); cursor: progress; }
 .storagePickerLoading svg { width: 38px; height: 38px; }
 .storagePickerTile { width: 100%; min-width: 0; display: grid; justify-items: center; padding: 4px; border: 1px solid transparent; border-radius: 8px; color: var(--color-text-secondary); background: transparent; font: inherit; text-align: center; cursor: pointer; box-sizing: border-box; }
@@ -20,8 +20,8 @@
 .storagePickerTile:hover, .storagePickerTile:focus-visible { border-color: var(--color-action-border-subtle); background: var(--color-canvas); outline: none; }
 .storagePickerTile.active:hover { background: var(--color-action-surface-strong); }
 .storagePickerTile img { width: 100%; max-width: 100%; aspect-ratio: 1; display: block; object-fit: cover; border-radius: 5px; background: var(--color-surface-subtle); }
-.storagePickerDialog > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 13px 22px; border-top: 1px solid var(--color-border-subtle); }
-.storagePickerSecondaryAction, .storagePickerPrimaryAction { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.storagePickerDialog > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 13px var(--dialog-inset-inline); border-top: 1px solid var(--color-border-subtle); }
+.storagePickerSecondaryAction, .storagePickerPrimaryAction { min-height: var(--dialog-action-height); display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: var(--dialog-action-padding); border-radius: 7px; font: inherit; font-size: var(--dialog-action-size); font-weight: 700; cursor: pointer; }
 .storagePickerSecondaryAction { border: 1px solid var(--color-border-strong); color: var(--color-text-secondary-strong); background: var(--color-surface); }
 .storagePickerSecondaryAction:hover, .storagePickerSecondaryAction:focus-visible { border-color: var(--color-action-border-subtle); color: var(--color-action-primary-hover); background: var(--color-canvas); outline: none; }
 .storagePickerPrimaryAction { border: 1px solid var(--color-action-primary); color: var(--color-text-on-accent); background: var(--color-action-primary); }

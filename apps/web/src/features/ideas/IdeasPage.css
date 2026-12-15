@@ -299,6 +299,13 @@ button.ideasImageTitleButton:hover { border-color: var(--color-border); backgrou
 .ideasViewerActions svg { width: 17px; height: 17px; }
 .ideasImageSaveStatus .boardsSaveStatusPopover { top: auto; bottom: calc(100% + 8px); }
 
+@media (min-width: 521px) {
+  .ideasViewer .standardDialogContent > .ideasViewerActions {
+    min-height: 0;
+    padding: 13px var(--dialog-inset-inline);
+  }
+}
+
 @media (max-width: 700px) and (min-width: 521px) {
   .ideasToolbar { align-items: stretch; flex-direction: column; gap: 10px; }
   .ideasToolbarActions { flex-wrap: wrap; justify-content: flex-start; }

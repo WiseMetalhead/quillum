@@ -299,6 +299,74 @@ button.dialogSubmit:disabled {
 }
 
 @media (min-width: 521px) {
+  .createOneShotDialog {
+    border-radius: 12px;
+  }
+
+  .createOneShotDialog > header {
+    gap: 16px;
+    padding: 20px var(--dialog-inset-inline) 14px;
+  }
+
+  .createOneShotDialog > header h2 {
+    margin-bottom: 4px;
+    font-size: var(--dialog-title-size);
+  }
+
+  .createOneShotDialog > header p,
+  .createOneShotDialog .dialogField > span,
+  .manuscriptDeleteBody p {
+    font-size: var(--dialog-copy-size);
+  }
+
+  .createOneShotDialog button.dialogClose {
+    width: var(--dialog-close-size);
+    height: var(--dialog-close-size);
+  }
+
+  .createOneShotDialog > form,
+  .manuscriptDeleteBody {
+    padding: var(--dialog-body-inset) var(--dialog-inset-inline);
+  }
+
+  .createOneShotDialog > form,
+  .createOneShotDialog .dialogDetailsStep {
+    gap: 14px;
+  }
+
+  .createOneShotDialog .dialogField input:not([type="checkbox"], [type="radio"], [type="file"]),
+  .createOneShotDialog .dialogField .customSelectButton {
+    height: var(--dialog-field-height);
+    min-height: var(--dialog-field-height);
+    padding: 7px 10px;
+    font-size: var(--dialog-copy-size);
+  }
+
+  .createOneShotDialog .dialogField textarea {
+    padding: 8px 10px;
+    font-size: var(--dialog-copy-size);
+  }
+
+  .createOneShotDialog footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .createOneShotDialog form > footer,
+  .manuscriptDeleteDialog > footer {
+    padding: 13px var(--dialog-inset-inline);
+  }
+
+  .createOneShotDialog form > footer {
+    margin: 0 calc(-1 * var(--dialog-inset-inline)) calc(-1 * var(--dialog-body-inset));
+  }
+
+  .createOneShotDialog :is(button.dialogCancel, button.dialogSubmit, button.dialogDelete) {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
+
   .createOneShotDialog.dialogScrollLayout {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -317,16 +385,16 @@ button.dialogSubmit:disabled {
     min-height: 0;
     display: grid;
     align-content: start;
-    gap: 19px;
+    gap: 14px;
     overflow-y: auto;
-    padding: 22px 24px;
+    padding: var(--dialog-body-inset) var(--dialog-inset-inline);
     overscroll-behavior: contain;
   }
 
   .dialogScrollLayout > form > footer {
     position: static;
     margin: 0;
-    padding: 16px 24px 24px;
+    padding: 13px var(--dialog-inset-inline);
   }
 
   .dialogBackdrop {

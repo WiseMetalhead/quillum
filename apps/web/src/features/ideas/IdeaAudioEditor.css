@@ -34,6 +34,22 @@ button.ideasAudioTitleButton:hover { border-color: var(--color-border); backgrou
 
 @keyframes ideasAudioPulse { 50% { transform: scale(1.08); opacity: .62; } }
 
+@media (min-width: 521px) {
+  .ideasAudioEditor .standardDialogContent > .ideasAudioEditorActions {
+    min-height: 0;
+    gap: 8px;
+    padding: 13px var(--dialog-inset-inline);
+  }
+
+  .ideasAudioEditor .ideasAudioEditorActionGroup button,
+  .ideasAudioRecordActions button,
+  .ideasAudioError button {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+  }
+}
+
 @media (max-width: 520px) {
   .ideasAudioEditorBackdrop.mobileFullViewBackdrop { position: fixed; z-index: 19; inset: var(--app-header-height) 0 0; display: block; }
   .ideasAudioEditor { position: absolute; inset: 0; width: 100%; height: 100%; }

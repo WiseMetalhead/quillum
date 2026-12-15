@@ -17,6 +17,10 @@
   .responsiveConfirmationDialog {
     width: min(100%, 480px);
   }
+
+  .responsiveConfirmationCopy {
+    font-size: var(--dialog-copy-size);
+  }
 }
 
 @media (max-width: 520px) {

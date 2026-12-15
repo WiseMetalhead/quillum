@@ -77,7 +77,8 @@ export function GlossaryArticleDetails({
         active={!collapsed && tab === 'relations'} editable={editing} onOpenArticle={onOpenRelatedArticle} />
     ),
     media: (
-      <GlossaryArticleMediaGallery article={article} manuscriptId={manuscriptId} active={!collapsed && tab === 'media'} />
+      <GlossaryArticleMediaGallery article={article} manuscriptId={manuscriptId}
+        active={!collapsed && tab === 'media'} editing={editing} onError={onError} />
     ),
     aliases: (
       <GlossaryArticleAliases articleId={article.id} aliases={article.aliases} manuscriptId={manuscriptId}

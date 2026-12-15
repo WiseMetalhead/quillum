@@ -42,6 +42,7 @@ const mediaIcons: Record<string, IconName> = {
   glossary_thumbnail: 'notebook-light',
   glossary_cover: 'notebook-bookmark-light',
   glossary_illustration: 'gallery-light',
+  glossary_attachment: 'gallery-light',
   idea_image: 'lightbulb-light',
   audio_note: 'microphone-3-linear',
 }

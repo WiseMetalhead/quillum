@@ -1022,10 +1022,12 @@ class GlossaryAsset(models.Model):
     KIND_THUMBNAIL = "thumbnail"
     KIND_COVER = "cover"
     KIND_ILLUSTRATION = "illustration"
+    KIND_ATTACHMENT = "attachment"
     KIND_CHOICES = [
         (KIND_THUMBNAIL, "Thumbnail"),
         (KIND_COVER, "Cover"),
         (KIND_ILLUSTRATION, "Illustration"),
+        (KIND_ATTACHMENT, "Attachment"),
     ]
 
     article = models.ForeignKey(
@@ -1061,6 +1063,11 @@ class GlossaryAsset(models.Model):
                 fields=["article", "kind"],
                 condition=models.Q(kind="cover"),
                 name="unique_glossary_article_cover",
+            ),
+            models.UniqueConstraint(
+                fields=["article", "media"],
+                condition=models.Q(kind="attachment"),
+                name="unique_glossary_article_media_attachment",
             ),
         ]
         indexes = [models.Index(fields=["article", "kind", "created_at"])]

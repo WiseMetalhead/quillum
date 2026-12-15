@@ -53,6 +53,7 @@ from .glossary import (
     glossary_article_cover,
     glossary_article_detail,
     glossary_article_export,
+    glossary_article_media_attachment,
     glossary_article_thumbnail,
     glossary_articles,
     glossary_asset_content,
@@ -341,6 +342,11 @@ urlpatterns = [
         "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/assets/",
         glossary_article_assets,
         name="glossary-article-assets",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/attachments/",
+        glossary_article_media_attachment,
+        name="glossary-article-media-attachment",
     ),
     path(
         "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/aliases/",

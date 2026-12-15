@@ -36,5 +36,19 @@ test('manuscript export keeps room for the tree and settings with compact contro
   assert.match(css, /\.exportTree \{[^}]*overflow: auto;/)
   assert.match(css, /\.exportDialogBody \.spaceButton \{[^}]*min-height: var\(--dialog-action-height\);/)
   assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.exportDialogBody \{[^}]*grid-template-columns: 1fr;/)
-  assert.match(css, /\.exportFormatPickerDialog\.mobileBottomSheet/)
+})
+
+test('phone export opens the shared format sheet above the export view', async () => {
+  const [picker, css] = await Promise.all([
+    source('features/books/ManuscriptExportFormatPickerDialog.tsx'),
+    source('features/books/ManuscriptExportDialog.css'),
+  ])
+  assert.match(picker, /if \(isMobile\) \{\s*return \(\s*<MobileSettingsSheet/)
+  assert.match(picker, /className="mobileChoiceList exportFormatPickerMobileOptions"/)
+  assert.match(picker, /finishAfterExit\(\(\) => onSelect\(selected\)\)/)
+  assert.match(picker, /type="button" className="dialogCancel spaceButton" onClick=\{close\}/)
+  assert.match(picker, /className="exportFormatPickerDialog" role="dialog"/)
+  const viewLayer = Number(css.match(/\.dialogBackdrop\.exportDialogBackdrop \{\s*z-index: (\d+)/)?.[1])
+  const sheetLayer = Number(css.match(/\.accountSheetBackdrop\.exportFormatPickerSheetBackdrop \{\s*z-index: (\d+)/)?.[1])
+  assert.ok(sheetLayer > viewLayer)
 })

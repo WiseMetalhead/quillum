@@ -14,6 +14,7 @@ type Props = {
   articleId: string
   aliases: GlossaryArticleAlias[]
   manuscriptId: string
+  editing: boolean
   onAliasesChange: (aliases: GlossaryArticleAlias[]) => void
   onError: (error: string) => void
 }
@@ -123,7 +124,7 @@ function AliasDialog(props: AliasDialogProps) {
 }
 
 export function GlossaryArticleAliases({
-  articleId, aliases, manuscriptId, onAliasesChange, onError,
+  articleId, aliases, manuscriptId, editing, onAliasesChange, onError,
 }: Props) {
   const { t } = useTranslation()
   const [aliasDialogOpen, setAliasDialogOpen] = useState(false)
@@ -188,19 +189,23 @@ export function GlossaryArticleAliases({
             <li key={alias.id} className="glossaryAliasRow">
               <button type="button" className="glossaryAliasEdit spaceButton" aria-haspopup="dialog"
                 disabled={!online || aliasBusyId !== null} onClick={() => openAliasDialog(alias)}>{alias.name}</button>
-              <button type="button" className="glossaryAliasDelete spaceButton" disabled={!online || aliasBusyId !== null}
-                aria-label={t('glossary.deleteAlias', { name: alias.name })} onClick={() => void deleteAlias(alias)}>
-                <Icon name="trash-bin-trash-light" />
-              </button>
+              {editing && (
+                <button type="button" className="glossaryAliasDelete spaceButton" disabled={!online || aliasBusyId !== null}
+                  aria-label={t('glossary.deleteAlias', { name: alias.name })} onClick={() => void deleteAlias(alias)}>
+                  <Icon name="trash-bin-trash-light" />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       ) : <p className="glossaryAttributeEmpty">{t('glossary.noAliases')}</p>}
-      <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
-        aria-haspopup="dialog" disabled={!online || aliasBusyId !== null} onClick={() => openAliasDialog(null)}>
-        <Icon name="add-square-light" />
-        {t('glossary.addAlias')}
-      </button>
+      {editing && (
+        <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
+          aria-haspopup="dialog" disabled={!online || aliasBusyId !== null} onClick={() => openAliasDialog(null)}>
+          <Icon name="add-square-light" />
+          {t('glossary.addAlias')}
+        </button>
+      )}
       {aliasDialogOpen && <AliasDialog
         alias={editingAlias}
         initialFocusRef={aliasInputRef}

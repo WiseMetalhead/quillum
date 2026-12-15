@@ -81,7 +81,7 @@ export function GlossaryArticleDetails({
     ),
     aliases: (
       <GlossaryArticleAliases articleId={article.id} aliases={article.aliases} manuscriptId={manuscriptId}
-        onAliasesChange={onAliasesChange} onError={onError} />
+        editing={editing} onAliasesChange={onAliasesChange} onError={onError} />
     ),
   }
 

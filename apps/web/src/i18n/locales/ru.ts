@@ -2544,6 +2544,7 @@ export const ru = {
     },
     attributes: {
       overview: 'Обзор',
+      detailsHeading: 'Характеристики',
       empty: 'Заполненных атрибутов пока нет.',
       loading: 'Загружаем атрибуты',
       createField: 'Создать атрибут',
@@ -2780,6 +2781,7 @@ export const ru = {
     aliases: 'Алиасы',
     noAliases: 'Альтернативных имён пока нет.',
     addAlias: 'Добавить альтернативное имя',
+    addAliasShort: 'Добавить алиас',
     editAlias: 'Редактировать альтернативное имя',
     aliasDialogLead: 'Имена, прозвища и другие варианты учитываются в орфографическом словаре рукописи.',
     aliasName: 'Альтернативное имя',
@@ -2803,6 +2805,12 @@ export const ru = {
       cover: 'Обложка статьи',
       illustration: 'Иллюстрация',
       attachment: 'Прикреплённое изображение',
+    },
+    mediaSources: {
+      thumbnail: 'Миниатюра',
+      cover: 'Обложка',
+      illustration: 'Из текста',
+      attachment: 'Прикреплено к статье',
     },
     unknownCategory: 'Другое',
     articleContent: 'Содержимое статьи',

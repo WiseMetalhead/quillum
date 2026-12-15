@@ -2546,6 +2546,7 @@ export const en = {
     },
     attributes: {
       overview: 'Overview',
+      detailsHeading: 'Attributes',
       empty: 'No attributes filled in.',
       loading: 'Loading attributes',
       createField: 'Create attribute',
@@ -2780,6 +2781,7 @@ export const en = {
     aliases: 'Aliases',
     noAliases: 'No alternative names yet.',
     addAlias: 'Add alternative name',
+    addAliasShort: 'Add alias',
     editAlias: 'Edit alternative name',
     aliasDialogLead: 'Names, nicknames, and other forms are included in the manuscript spelling dictionary.',
     aliasName: 'Alternative name',
@@ -2803,6 +2805,12 @@ export const en = {
       cover: 'Article cover',
       illustration: 'Illustration',
       attachment: 'Attached image',
+    },
+    mediaSources: {
+      thumbnail: 'Thumbnail',
+      cover: 'Cover',
+      illustration: 'From the text',
+      attachment: 'Attached to article',
     },
     unknownCategory: 'Other',
     articleContent: 'Article content',

@@ -110,6 +110,7 @@ export function GlossaryArticleMediaGallery({ article, manuscriptId, active, edi
                 <Icon name="close-light" />
               </button>
             )}
+            <span className="glossaryArticleMediaSource">{t(`glossary.mediaSources.${asset.kind}`)}</span>
           </li>
         ))}
       </ul>

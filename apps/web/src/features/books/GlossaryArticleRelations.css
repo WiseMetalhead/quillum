@@ -31,7 +31,7 @@
   margin: 0;
 }
 
-.glossaryRelationActions,
+.glossaryRelationGroupHeader,
 .glossaryRelationPalette,
 .glossaryRelationRowHeading,
 .glossaryRelationObject,
@@ -49,10 +49,15 @@
 }
 
 .glossaryRelationGroup h3 {
-  color: var(--color-text-secondary-strong);
+  color: var(--color-text-primary);
   font-size: var(--text-size-title);
+  font-weight: var(--text-weight-bold);
   line-height: var(--text-line-title);
-  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.glossaryRelationGroupHeader > .glossaryArticleInlineAction {
+  margin-inline-start: auto;
 }
 
 .glossaryRelationGroup ul,
@@ -64,16 +69,19 @@
 
 .glossaryRelationGroup > ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
-  column-gap: 16px;
+  gap: 6px;
+  margin-block-start: 6px;
 }
 
 .glossaryRelationRow {
+  --glossary-relation-color: var(--color-border-strong);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
-  border-top: 1px solid var(--color-border-subtle);
-  padding-block: 6px;
+  border-inline-start: 3px solid var(--glossary-relation-color);
+  border-radius: 0 7px 7px 0;
+  padding: 6px 10px 6px 12px;
+  background: var(--color-surface-raised);
 }
 
 .glossaryRelationRowContent {
@@ -86,7 +94,13 @@
 }
 
 .glossaryRelationRowHeading {
+  align-items: baseline;
   min-height: 36px;
+}
+
+.glossaryRelationRowHeading > button.glossaryArticleLink {
+  min-width: 0;
+  font-weight: var(--text-weight-semibold);
 }
 
 .glossaryRelationRowContent p {
@@ -95,7 +109,12 @@
 }
 
 .glossaryRelationType {
-  color: var(--color-text-secondary);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--glossary-relation-color) 17%, var(--color-surface-raised));
+  color: var(--color-text-primary);
   font-size: var(--text-size-meta);
   line-height: var(--text-line-meta);
   font-weight: var(--text-weight-semibold);
@@ -376,20 +395,8 @@ button.glossaryRelationPreset:is(:hover, :focus-visible, [aria-pressed='true']) 
 }
 
 @media (max-width: 520px) {
-  .glossaryRelationGroup > ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .glossaryRelationRow {
-    align-items: center;
-  }
-
   .glossaryRelationRowHeading {
     min-height: 0;
-  }
-
-  .glossaryRelationActions {
-    justify-content: center;
   }
 
   .glossaryRelationCandidates button {

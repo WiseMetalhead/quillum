@@ -183,7 +183,8 @@ export function GlossaryArticleAliases({
   return (
     <div className="glossaryArticleAliases">
       {!online && <p className="glossaryAliasesOffline" role="status">{t('glossary.aliasesOffline')}</p>}
-      {aliases.length > 0 ? (
+      {aliases.length === 0 && <p className="glossaryAttributeEmpty">{t('glossary.noAliases')}</p>}
+      {(aliases.length > 0 || editing) && (
         <ul className="glossaryAliasList">
           {aliases.map((alias) => (
             <li key={alias.id} className="glossaryAliasRow">
@@ -197,14 +198,16 @@ export function GlossaryArticleAliases({
               )}
             </li>
           ))}
+          {editing && (
+            <li className="glossaryAliasAddItem">
+              <button type="button" className="spaceButton glossaryArticleInlineAction glossaryAliasAdd"
+                aria-haspopup="dialog" disabled={!online || aliasBusyId !== null} onClick={() => openAliasDialog(null)}>
+                <Icon name="add-square-light" />
+                {t('glossary.addAliasShort')}
+              </button>
+            </li>
+          )}
         </ul>
-      ) : <p className="glossaryAttributeEmpty">{t('glossary.noAliases')}</p>}
-      {editing && (
-        <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
-          aria-haspopup="dialog" disabled={!online || aliasBusyId !== null} onClick={() => openAliasDialog(null)}>
-          <Icon name="add-square-light" />
-          {t('glossary.addAlias')}
-        </button>
       )}
       {aliasDialogOpen && <AliasDialog
         alias={editingAlias}

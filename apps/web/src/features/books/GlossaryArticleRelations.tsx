@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
@@ -76,6 +76,13 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
 
   const menuRelation = relations?.find((row) => row.id === menuId)
   const menuOpen = active && editable && mobile && Boolean(menuRelation)
+  const addRelationAction = editable && (
+    <button type="button" className="spaceButton glossaryArticleInlineAction"
+      disabled={!online} aria-haspopup="dialog" onClick={() => setEditing('new')}>
+      <Icon name="add-square-light" />
+      {t('glossary.relations.add')}
+    </button>
+  )
 
   function askDelete(row: GlossaryRelation) {
     setDeleteError('')
@@ -125,6 +132,9 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
 
   return (
     <div className="glossaryArticleRelations">
+      {groups.length === 0 && addRelationAction && (
+        <div className="glossaryRelationGroupHeader">{addRelationAction}</div>
+      )}
       {!online && <p role="status">{t('glossary.relations.offline')}</p>}
       {online && error && (
         <div role="alert">
@@ -136,21 +146,24 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
         </div>
       )}
       {active && online && !relations && !error && <TadpoleLoadingState label={t('glossary.relations.loading')} />}
-      {relations?.length === 0 && <p>{t('glossary.relations.empty')}</p>}
-      {groups.map((rows) => {
+      {relations?.length === 0 && <p className="glossaryAttributeEmpty">{t('glossary.relations.empty')}</p>}
+      {groups.map((rows, index) => {
         const { categoryId, categoryKey, categoryName } = rows[0].target
         return (
           <section className="glossaryRelationGroup" key={categoryId}>
-            <h3>{categoryKey ? t('glossary.systemCategories.' + categoryKey + '.name') : categoryName}</h3>
+            <header className="glossaryRelationGroupHeader">
+              <h3>{categoryKey ? t('glossary.systemCategories.' + categoryKey + '.name') : categoryName}</h3>
+              {index === 0 && addRelationAction}
+            </header>
             <ul>
               {rows.toSorted((first, second) => collator.compare(first.target.title, second.target.title)).map((row) => (
-                <li className="glossaryRelationRow" key={row.id}>
+                <li className="glossaryRelationRow" key={row.id}
+                  style={row.color ? { '--glossary-relation-color': row.color } as CSSProperties : undefined}>
                   <div className="glossaryRelationRowContent">
                     <div className="glossaryRelationRowHeading">
-                      {row.color && <span className="glossaryRelationSwatch" style={{ backgroundColor: row.color }} aria-hidden="true" />}
-                      <span className="glossaryRelationType">{row.type.name ?? t('glossary.relations.types.' + row.type.key)}</span>
                       <GlossaryArticleLink title={row.target.title} article={articlePreviews.get(row.target.id)}
                         disabled={!online} onOpen={() => onOpenArticle(row.target.id)} />
+                      <span className="glossaryRelationType">{row.type.name ?? t('glossary.relations.types.' + row.type.key)}</span>
                     </div>
                     {row.description && <p>{row.description}</p>}
                   </div>
@@ -177,15 +190,6 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
           </section>
         )
       })}
-      {editable && (
-        <div className="glossaryRelationActions">
-          <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
-            disabled={!online} aria-haspopup="dialog" onClick={() => setEditing('new')}>
-            <Icon name="add-square-light" />
-            {t('glossary.relations.add')}
-          </button>
-        </div>
-      )}
       {menuRelation && (
         <MobileLibraryActionSheet open={menuOpen} title={menuRelation.target.title}
           dismissOnSelect onClose={() => setMenuId(null)} actions={[

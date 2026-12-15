@@ -30,7 +30,9 @@ export function GlossaryAttributeValueDialog({
 }) {
   const { t } = useTranslation()
   const [confirmDiscard, setConfirmDiscard] = useState(false)
-  const [section, setSection] = useState<AttributeSection>(standardFields ? 'standard' : 'custom')
+  const [section, setSection] = useState<AttributeSection>(
+    standardFields && !creating && !sheetOpen ? 'standard' : 'custom',
+  )
   const tabsId = useId()
   const hasTabs = Boolean(standardFields)
   const activeSection = hasTabs ? section : 'custom'

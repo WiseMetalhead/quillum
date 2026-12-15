@@ -2701,6 +2701,7 @@ export const be = {
     },
     attributes: {
       overview: 'Агляд',
+      detailsHeading: 'Характарыстыкі',
       empty: 'Запоўненых атрыбутаў пакуль няма.',
       loading: 'Загружаем атрыбуты',
       createField: 'Стварыць атрыбут',
@@ -2937,6 +2938,7 @@ export const be = {
     aliases: 'Аліясы',
     noAliases: 'Альтэрнатыўных назваў пакуль няма.',
     addAlias: 'Дадаць альтэрнатыўнае імя',
+    addAliasShort: 'Дадаць аліяс',
     editAlias: 'Рэдагаваць альтэрнатыўнае імя',
     aliasDialogLead: 'Імёны, мянушкі і іншыя варыянты ўлічваюцца ў арфаграфічным слоўніку рукапісу.',
     aliasName: 'Альтэрнатыўнае імя',
@@ -2960,6 +2962,12 @@ export const be = {
       cover: 'Вокладка артыкула',
       illustration: 'Ілюстрацыя',
       attachment: 'Далучаная выява',
+    },
+    mediaSources: {
+      thumbnail: 'Мініяцюра',
+      cover: 'Вокладка',
+      illustration: 'З тэксту',
+      attachment: 'Далучана да артыкула',
     },
     unknownCategory: 'Іншае',
     articleContent: 'Змесціва артыкула',

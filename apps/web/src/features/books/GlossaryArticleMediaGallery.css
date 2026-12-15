@@ -50,12 +50,25 @@
 }
 
 .glossaryArticleMediaAdd > svg {
-  width: 20px;
-  height: 20px;
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--color-action-surface);
 }
 
 .glossaryArticleMediaStrip button.glossaryArticleMediaAdd:hover:not(:disabled) {
   background: var(--color-action-surface);
+}
+
+.glossaryArticleMediaSource {
+  display: block;
+  margin-block-start: 5px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  overflow-wrap: anywhere;
 }
 
 .glossaryArticleMediaStrip button.glossaryArticleMediaDetach {
@@ -90,7 +103,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .glossaryArticleMediaStrip > li:where(:not(:hover, :has(> button:focus-visible))) > .glossaryArticleMediaDetach {
+  .glossaryArticleMediaStrip > li:where(:not(:has(> button:is(:hover, :focus-visible)))) > .glossaryArticleMediaDetach {
     opacity: 0;
     pointer-events: none;
   }

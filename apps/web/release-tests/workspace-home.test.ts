@@ -4,9 +4,11 @@ import test from 'node:test'
 import {
   MANUSCRIPTS_PATH,
   authenticatedAppPath,
+  authenticatedEntryPath,
   authorWorkspaceRequiredForPath,
   canonicalAppPath,
   sectionFromPath,
+  workspaceStartPath,
 } from '../src/appRoutes.ts'
 
 const writer = { feedEnabled: true, isSuperuser: false }
@@ -43,14 +45,33 @@ test('library landing retains explicit routes available in the active workspace'
   assert.equal(authorWorkspaceRequiredForPath('/workspace'), false)
 })
 
-test('installed app and offline retry use Manuscripts and the shell omits home-data prefetch', async () => {
+test('only neutral entry uses the known manuscript in the active workspace', () => {
+  const grantedId = 'c3d2539a-3cae-423e-ad6d-3419aaa2114e'
+  const user = {
+    ...writer,
+    startPage: 'last_manuscript' as const,
+    lastOpenedManuscripts: { author: manuscriptId, editor: grantedId },
+  }
+  const target = (pathname: string, search = '', hash = '') => ({ pathname, search, hash })
+
+  assert.equal(authenticatedEntryPath(target('/login'), user, 'author'), `/manuscripts/${manuscriptId}`)
+  assert.equal(authenticatedEntryPath(target('/'), user, 'editor'), `/manuscripts/${grantedId}/editor`)
+  assert.equal(workspaceStartPath(user, 'editor'), `/manuscripts/${grantedId}/editor`)
+  assert.equal(workspaceStartPath({ ...user, startPage: 'manuscripts' }, 'author'), MANUSCRIPTS_PATH)
+  assert.equal(workspaceStartPath({ ...user, lastOpenedManuscripts: { author: manuscriptId, editor: null } }, 'editor'), MANUSCRIPTS_PATH)
+  assert.equal(authenticatedEntryPath(target('/manuscripts'), user, 'author'), MANUSCRIPTS_PATH)
+  assert.equal(authenticatedEntryPath(target('/settings', '?tab=account'), user, 'author'), '/settings')
+  assert.equal(authenticatedEntryPath(target(`/manuscripts/${grantedId}/boards`), user, 'author'), `/manuscripts/${grantedId}/boards`)
+})
+
+test('installed app uses the neutral entry and offline retry opens the library', async () => {
   const [manifest, offlinePage, app, navigation] = await Promise.all([
     readFile(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
     readFile(new URL('../public/offline.html', import.meta.url), 'utf8'),
     readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
     readFile(new URL('../src/api/navigationData.ts', import.meta.url), 'utf8'),
   ])
-  assert.equal(JSON.parse(manifest).start_url, MANUSCRIPTS_PATH)
+  assert.equal(JSON.parse(manifest).start_url, '/')
   assert.match(offlinePage, /href="\/manuscripts"/)
   assert.doesNotMatch(app, /app\.workspace|<EditorDashboardPage|<DashboardPage/)
   assert.doesNotMatch(navigation, /dashboard\/(stats|recent-work|useful-links)/)

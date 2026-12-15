@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import type {
   ChangeEvent,
   FormEvent,
@@ -31,7 +31,7 @@ type AccountTabProps = {
   showAccountExport: boolean
 }
 
-type AccountChoice = 'language' | 'timezone' | 'theme'
+type AccountChoice = 'language' | 'timezone' | 'theme' | 'startPage'
 
 type AccountDialogProps = {
   title: string
@@ -135,6 +135,7 @@ export function AccountTab({
   const [isSavingLanguage, setIsSavingLanguage] = useState(false)
   const [isSavingTimezone, setIsSavingTimezone] = useState(false)
   const [isSavingTheme, setIsSavingTheme] = useState(false)
+  const [isSavingStartPage, setIsSavingStartPage] = useState(false)
   const [isSavingEmail, setIsSavingEmail] = useState(false)
   const [deleteStep, setDeleteStep] = useState<'warning' | 'password' | null>(null)
   const [deleteError, setDeleteError] = useState('')
@@ -152,6 +153,14 @@ export function AccountTab({
   ])).sort(), [user.timezone])
   const languageLabel = t(languageLabelKeys[normalizeLanguage(user.language) ?? 'en'])
   const themeLabel = t(`theme.${user.theme}`)
+  const startPageOptions = [
+    { value: 'manuscripts', label: t('account.startPageManuscripts') },
+    { value: 'last_manuscript', label: t('account.startPageLastManuscript') },
+  ]
+  const startPageLabel = startPageOptions.find((option) => option.value === user.startPage)?.label
+    ?? t('account.startPageManuscripts')
+  const startPageLabelId = useId()
+  const startPageHelpId = useId()
 
   function openServicePage(event: MouseEvent<HTMLAnchorElement>, path: string) {
     event.preventDefault()
@@ -259,6 +268,19 @@ export function AccountTab({
       onError(err instanceof Error ? err.message : t('account.themeFailed'))
     } finally {
       setIsSavingTheme(false)
+    }
+  }
+
+  async function saveStartPage(value: string) {
+    onError('')
+    setIsSavingStartPage(true)
+    try {
+      await updateProfile({ startPage: value }, t('account.startPageUpdated'))
+      setMobileChoice(null)
+    } catch (err) {
+      onError(err instanceof Error ? err.message : t('account.startPageFailed'))
+    } finally {
+      setIsSavingStartPage(false)
     }
   }
 
@@ -553,7 +575,15 @@ export function AccountTab({
               .map((timezone) => ({ value: timezone, label: timezone })),
             save: saveTimezone,
           }
-        : null
+        : mobileChoice === 'startPage'
+          ? {
+              title: t('account.startPage'),
+              value: user.startPage,
+              busy: isSavingStartPage,
+              options: startPageOptions,
+              save: saveStartPage,
+            }
+          : null
 
   return (
     <div className="settingsStack accountSettingsStack">
@@ -611,6 +641,23 @@ export function AccountTab({
               </CustomSelect>
               {isSavingTheme && <small>{t('common.saving')}</small>}
             </label>
+            <div className="accountLanguageRow">
+              <span className="accountFieldLabel accountStartPageLabel">
+                <span id={startPageLabelId}>{t('account.startPage')}</span>
+                <span className="accountStartPageInfo" tabIndex={0} aria-label={t('account.startPageHelpLabel')}
+                  aria-describedby={startPageHelpId}>
+                  <Icon name="info-square-light" />
+                  <span id={startPageHelpId} className="accountStartPageTooltip" role="tooltip">
+                    {t('account.startPageHelp')}
+                  </span>
+                </span>
+              </span>
+              <CustomSelect aria-labelledby={startPageLabelId} value={user.startPage} disabled={isSavingStartPage}
+                onChange={(event) => void saveStartPage(event.currentTarget.value)}>
+                {startPageOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+              </CustomSelect>
+              {isSavingStartPage && <small>{t('common.saving')}</small>}
+            </div>
           </div>
         </section>
 
@@ -668,6 +715,8 @@ export function AccountTab({
             }}
           />
           <MobileAccountRow icon="sun-light" title={t('theme.label')} subtitle={themeLabel} disabled={isSavingTheme} onClick={() => setMobileChoice('theme')} />
+          <MobileAccountRow icon="notebook-light" title={t('account.startPage')} subtitle={startPageLabel}
+            disabled={isSavingStartPage} onClick={() => setMobileChoice('startPage')} />
         </section>
 
         {servicePages.length > 0 && (

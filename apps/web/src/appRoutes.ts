@@ -3,6 +3,16 @@ import type { AppSection, User, WorkspaceKind } from './types'
 
 export const MANUSCRIPTS_PATH = '/manuscripts'
 
+export function isDefaultEntryPath(path: string) {
+  return ['/', '/workspace', '/workspace/', '/login', '/registration', '/forgot-password'].includes(path)
+}
+
+export function workspaceStartPath(user: Pick<User, 'startPage' | 'lastOpenedManuscripts'>, workspace: WorkspaceKind) {
+  const manuscriptId = user.startPage === 'last_manuscript' ? user.lastOpenedManuscripts[workspace] : null
+  if (!manuscriptId) return MANUSCRIPTS_PATH
+  return `${MANUSCRIPTS_PATH}/${manuscriptId}${workspace === 'editor' ? '/editor' : ''}`
+}
+
 export function canonicalAppPath(path: string) {
   if (['/', '/workspace', '/workspace/', '/books', '/books/', '/manuscripts/'].includes(path)) {
     return MANUSCRIPTS_PATH
@@ -57,6 +67,18 @@ export function authenticatedAppPath(
     return canonicalPath
   }
   return MANUSCRIPTS_PATH
+}
+
+export function authenticatedEntryPath(
+  { pathname, search, hash }: Pick<Location, 'pathname' | 'search' | 'hash'>,
+  user: Pick<User, 'isSuperuser' | 'feedEnabled' | 'startPage' | 'lastOpenedManuscripts'>,
+  workspace: WorkspaceKind,
+) {
+  const authPage = ['/login', '/registration', '/forgot-password'].includes(pathname)
+  if (isDefaultEntryPath(pathname) && (authPage || (!search && !hash))) {
+    return workspaceStartPath(user, workspace)
+  }
+  return authenticatedAppPath(pathname, user, workspace)
 }
 
 export function sectionFromPath(path: string): AppSection {

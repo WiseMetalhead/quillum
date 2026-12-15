@@ -37,11 +37,14 @@ import {
 import {
   MANUSCRIPTS_PATH,
   authenticatedAppPath,
+  authenticatedEntryPath,
   authorWorkspaceRequiredForPath,
   canonicalAppPath,
+  isDefaultEntryPath,
   manuscriptRouteFromPath,
   sectionFromPath,
   seriesRouteFromPath,
+  workspaceStartPath,
 } from './appRoutes'
 import { setInterfaceLanguage } from './i18n'
 import './App.css'
@@ -267,10 +270,12 @@ function App() {
     setView('dashboard')
   }, [])
 
-  const showCurrentAuthenticatedRoute = useCallback((currentUser: User, workspace: WorkspaceKind) => {
+  const showCurrentAuthenticatedRoute = useCallback((currentUser: User, workspace: WorkspaceKind, entering = false) => {
     const { pathname, search, hash } = window.location
-    const path = authenticatedAppPath(pathname, currentUser, workspace)
     const authPath = ['/login', '/registration', '/forgot-password'].includes(pathname)
+    const path = entering
+      ? authenticatedEntryPath(window.location, currentUser, workspace)
+      : authenticatedAppPath(pathname, currentUser, workspace)
     if (path !== pathname) {
       window.history.replaceState({}, '', authPath ? path : `${path}${search}${hash}`)
     }
@@ -318,7 +323,7 @@ function App() {
       setRouteSearch('')
       setView('onboarding')
     } else if (session.authenticated && session.user) {
-      showCurrentAuthenticatedRoute(session.user, sessionWorkspace)
+      showCurrentAuthenticatedRoute(session.user, sessionWorkspace, true)
     } else if (
       window.location.pathname === '/registration'
       && session.openRegistration
@@ -603,7 +608,7 @@ function App() {
     if (!allowInvitationReturn) {
       window.history.replaceState({}, '', MANUSCRIPTS_PATH)
     }
-    showCurrentAuthenticatedRoute(nextUser, authenticatedWorkspace)
+    showCurrentAuthenticatedRoute(nextUser, authenticatedWorkspace, true)
   }
 
   async function navigateNotification(path: string, kind: NotificationKind) {
@@ -641,7 +646,7 @@ function App() {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
 
-  async function switchWorkspace(nextWorkspace: WorkspaceKind, destination = MANUSCRIPTS_PATH) {
+  async function switchWorkspace(nextWorkspace: WorkspaceKind, destination?: string) {
     if (editorOfflineMode || nextWorkspace === activeWorkspace) return
     clearError()
     try {
@@ -656,7 +661,7 @@ function App() {
       setProfileMenuOpen(false)
       setShowMainNavigation(false)
       dismissMobileMenu()
-      const destinationUrl = new URL(destination, window.location.origin)
+      const destinationUrl = new URL(destination ?? workspaceStartPath(payload.user, payload.activeWorkspace), window.location.origin)
       const targetPath = authenticatedAppPath(destinationUrl.pathname, payload.user, payload.activeWorkspace)
       setManuscriptLibrarySection('all')
       window.history.pushState({}, '', `${targetPath}${destinationUrl.search}${destinationUrl.hash}`)
@@ -733,6 +738,8 @@ function App() {
       theme: getThemePreference(),
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     })
+    const { pathname, search, hash } = window.location
+    if (!isDefaultEntryPath(pathname)) parameters.set('next', `${pathname}${search}${hash}`)
     window.location.assign(`${API_BASE}/api/auth/oidc/login/?${parameters.toString()}`)
   }
 

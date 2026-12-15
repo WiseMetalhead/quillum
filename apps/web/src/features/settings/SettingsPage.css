@@ -2266,6 +2266,49 @@ button.dangerButton.compact {
   font-weight: var(--text-weight-bold);
 }
 
+.accountStartPageLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.accountStartPageInfo {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--color-primary);
+  cursor: help;
+}
+
+.accountStartPageInfo > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.accountStartPageTooltip {
+  position: absolute;
+  z-index: 30;
+  inset-block-end: 100%;
+  left: 50%;
+  visibility: hidden;
+  width: max-content;
+  max-width: min(260px, 65vw);
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+  box-shadow: 0 8px 24px rgb(var(--color-shadow-rgb) / 20%);
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-medium);
+  line-height: var(--text-line-meta);
+  transform: translateX(-50%);
+}
+
+.accountStartPageInfo:is(:hover, :focus) .accountStartPageTooltip {
+  visibility: visible;
+}
+
 .accountFieldValue {
   min-width: 0;
   overflow: hidden;

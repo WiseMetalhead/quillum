@@ -25,6 +25,7 @@ from django.db.models import F, Q, Subquery
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.middleware.csrf import get_token
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -90,6 +91,7 @@ from .services import delete_account_data
 from .sessions import revoke_user_sessions
 from .tiers import image_upload_limit, user_tier_payload
 from .timezones import validate_timezone_name
+from .workspace_landing import last_opened_manuscripts
 
 User = get_user_model()
 AVATAR_ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
@@ -142,6 +144,8 @@ def user_payload(user):
         "language": user.language,
         "timezone": user.timezone,
         "theme": user.theme,
+        "startPage": user.start_page,
+        "lastOpenedManuscripts": last_opened_manuscripts(user),
         "tier": user.tier,
         "authorName": user.author_name,
         "authorEmail": user.author_email,
@@ -712,6 +716,11 @@ def oidc_login(request):
         except EditorFlowError as exc:
             return JsonResponse({"error": exc.code}, status=exc.status)
 
+    return_path = request.GET.get("next", "/")
+    if not return_path.startswith("/") or not url_has_allowed_host_and_scheme(
+        return_path, allowed_hosts=set()
+    ):
+        return_path = "/"
     request.session[OIDC_FLOW_SESSION_KEY] = {
         "started": True,
         "reauthenticate": reauthenticate_flow,
@@ -720,6 +729,7 @@ def oidc_login(request):
         "language": str(request.GET.get("language", User.LANGUAGE_EN)),
         "theme": str(request.GET.get("theme", User.THEME_SYSTEM)),
         "timezone": str(request.GET.get("timezone", "UTC")),
+        "returnPath": return_path,
     }
     callback_uri = request.build_absolute_uri("/api/auth/oidc/callback/")
     parameters = {"prompt": "login", "max_age": 0} if reauthenticate_flow else {}
@@ -819,7 +829,8 @@ def oidc_callback(request):
         if invitation_flow:
             clear_invitation_claim(request)
             set_active_workspace(request, WORKSPACE_EDITOR)
-        return HttpResponseRedirect("/manuscripts")
+            return HttpResponseRedirect("/manuscripts")
+        return HttpResponseRedirect(flow.get("returnPath", "/"))
     except Exception as exc:
         code = exc.code if isinstance(exc, OidcLoginError) else "oidc_login_failed"
         if not isinstance(exc, OidcLoginError):
@@ -1133,6 +1144,13 @@ def profile(request):
             return JsonResponse({"error": "theme_unsupported"}, status=400)
         user.theme = theme
         changed_fields.append("theme")
+
+    if "startPage" in data:
+        start_page = data.get("startPage")
+        if start_page not in [value for value, _label in User.START_PAGE_CHOICES]:
+            return JsonResponse({"error": "start_page_unsupported"}, status=400)
+        user.start_page = start_page
+        changed_fields.append("start_page")
 
     author_fields = {
         "authorName": "author_name",

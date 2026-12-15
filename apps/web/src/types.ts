@@ -1,6 +1,7 @@
 export type TwoFactorMethod = 'none' | 'totp' | 'email'
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type WorkspaceKind = 'author' | 'editor'
+export type StartPage = 'manuscripts' | 'last_manuscript'
 
 export type User = {
   id: number
@@ -11,6 +12,8 @@ export type User = {
   language: string
   timezone: string
   theme: ThemePreference
+  startPage: StartPage
+  lastOpenedManuscripts: Record<WorkspaceKind, string | null>
   authorName: string
   authorEmail: string
   authorWebsite: string

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, apiQuery } from '../../api/client'
+import { ApiError, apiQuery, apiRequest } from '../../api/client'
 import { clearPrivateMediaCache } from '../shared/privateMediaCache'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import type { Manuscript } from './ManuscriptTypes'
@@ -92,6 +92,13 @@ export function ManuscriptSpace({
         )
         if (active) {
           setManuscript(payload.manuscript)
+          const workspace = accessMode === 'editor' ? 'editor' : 'author'
+          if (navigator.onLine) {
+            void apiRequest(`/api/auth/workspaces/${workspace}/recent-manuscript/${payload.manuscript.id}/`, {
+              method: 'POST',
+              invalidateQueryCache: false,
+            }).catch(() => undefined)
+          }
         }
       } catch (err) {
         if (active) {

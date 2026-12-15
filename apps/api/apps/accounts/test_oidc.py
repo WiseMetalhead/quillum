@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import pytest
+from django.http import HttpResponseRedirect
 
 from apps.accounts import views
 from apps.accounts.models import OidcIdentity
@@ -84,7 +85,20 @@ def test_oidc_creates_user_without_a_local_password(django_user_model, language)
 
 
 @pytest.mark.django_db
-def test_oidc_sign_in_redirects_to_manuscripts(client, django_user_model, monkeypatch):
+@pytest.mark.parametrize(
+    ("requested", "destination"),
+    [
+        ("/", "/"),
+        (
+            "/manuscripts/example/editor?item=example#part",
+            "/manuscripts/example/editor?item=example#part",
+        ),
+        ("//other.example.test/", "/"),
+    ],
+)
+def test_oidc_sign_in_keeps_internal_destination(
+    client, django_user_model, monkeypatch, requested, destination
+):
     claims = {
         "iss": "https://idp.example.test/oidc",
         "sub": "manuscripts-landing",
@@ -93,16 +107,18 @@ def test_oidc_sign_in_redirects_to_manuscripts(client, django_user_model, monkey
     monkeypatch.setattr(
         views,
         "oidc_client",
-        lambda: SimpleNamespace(authorize_access_token=lambda _request: {"userinfo": claims}),
+        lambda: SimpleNamespace(
+            authorize_redirect=lambda *_args, **_kwargs: HttpResponseRedirect("/provider"),
+            authorize_access_token=lambda _request: {"userinfo": claims},
+        ),
     )
-    session = client.session
-    session[views.OIDC_FLOW_SESSION_KEY] = {"started": True}
-    session.save()
+    monkeypatch.setattr(views, "oidc_configured", lambda: True)
+    assert client.get("/api/auth/oidc/login/", {"next": requested}).status_code == 302
 
     response = client.get("/api/auth/oidc/callback/")
 
     assert response.status_code == 302
-    assert response.url == "/manuscripts"
+    assert response.url == destination
     user = django_user_model.objects.get(username="landing-writer")
     assert client.session["_auth_user_id"] == str(user.pk)
 

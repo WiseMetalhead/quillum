@@ -1,10 +1,10 @@
 .newsFeed {
   display: grid;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
 }
 
 .newsCard {
-  padding: 22px 24px;
+  padding: calc(22px * var(--ui-scale)) calc(24px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: rgb(var(--color-surface-rgb) / 0.95);
@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
   color: var(--color-text-muted);
   font-size: 12px;
 }
@@ -28,9 +28,9 @@
 }
 
 .newsCard h2 {
-  margin: 9px 0 4px;
+  margin: calc(9px * var(--ui-scale)) 0 calc(4px * var(--ui-scale));
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: calc(20px * var(--ui-scale));
   line-height: 1.3;
 }
 

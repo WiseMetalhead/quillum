@@ -5,7 +5,7 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
   overflow: hidden;
   color: var(--color-text-strong);
   background: var(--color-surface);
@@ -26,7 +26,7 @@
 
 .glossarySidebar {
   min-width: 0;
-  padding: 14px 18px 24px;
+  padding: calc(14px * var(--ui-scale)) calc(18px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow-y: auto;
   border-right: 1px solid var(--glossary-border);
   background: var(--color-surface-raised);
@@ -35,16 +35,16 @@
 .glossarySidebarBody > button,
 .glossaryCategoryList > div > button {
   width: 100%;
-  height: 40px;
+  height: calc(40px * var(--ui-scale));
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
+  gap: calc(12px * var(--ui-scale));
+  padding: 0 calc(12px * var(--ui-scale));
   border: 0;
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -57,8 +57,8 @@
 }
 
 .glossarySidebar button svg {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
   flex: 0 0 auto;
   stroke-width: 1.5;
 }
@@ -152,7 +152,7 @@
   }
 
   .glossaryPage.sidebarCollapsed {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: calc(72px * var(--ui-scale)) minmax(0, 1fr);
   }
 
   .glossarySidebarBody {
@@ -177,8 +177,8 @@
   }
 
   .glossaryPage.sidebarCollapsed > .glossarySidebar[data-sidebar-preview-expanded='true'] {
-    padding-right: 18px;
-    padding-left: 18px;
+    padding-right: calc(18px * var(--ui-scale));
+    padding-left: calc(18px * var(--ui-scale));
   }
 
   .glossaryPage.sidebarCollapsed > .glossarySidebar[data-sidebar-preview-expanded='true'] .glossaryCategoryList > div {
@@ -215,12 +215,12 @@
 }
 
 .glossaryHeader {
-  min-height: 74px;
+  min-height: calc(74px * var(--ui-scale));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 10px 24px 10px 28px;
+  gap: calc(20px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(10px * var(--ui-scale)) calc(28px * var(--ui-scale));
   border-bottom: 1px solid var(--glossary-border);
 }
 
@@ -231,7 +231,7 @@
 .glossaryHeader h1 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: calc(20px * var(--ui-scale));
   font-weight: 750;
   line-height: 1.2;
 }
@@ -259,7 +259,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
+  gap: calc(7px * var(--ui-scale));
 }
 
 .glossaryHeader .primary,
@@ -274,12 +274,12 @@
 }
 
 .glossaryHeader .primary {
-  height: 34px;
+  height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 11px;
+  gap: calc(6px * var(--ui-scale));
+  padding: 0 calc(11px * var(--ui-scale));
   border: 0;
   border-radius: 7px;
   color: var(--color-text-on-accent);
@@ -339,9 +339,9 @@
 }
 
 .glossaryHeaderActions .customSelectButton {
-  min-height: 34px;
-  height: 34px;
-  padding: 0 30px 0 10px;
+  min-height: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
+  padding: 0 calc(30px * var(--ui-scale)) 0 calc(10px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 7px;
   color: var(--color-text-secondary);
@@ -433,8 +433,8 @@
 
 .glossaryCards {
   display: grid;
-  gap: 12px;
-  padding: 8px 24px 32px 28px;
+  gap: calc(12px * var(--ui-scale));
+  padding: calc(8px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(32px * var(--ui-scale)) calc(28px * var(--ui-scale));
 }
 
 .glossaryCards.grid {
@@ -447,12 +447,12 @@
 
 .glossaryCards article {
   min-width: 0;
-  min-height: 112px;
+  min-height: calc(112px * var(--ui-scale));
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) 30px;
-  gap: 13px;
+  grid-template-columns: calc(76px * var(--ui-scale)) minmax(0, 1fr) calc(30px * var(--ui-scale));
+  gap: calc(13px * var(--ui-scale));
   align-items: center;
-  padding: 13px;
+  padding: calc(13px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 9px;
   background: var(--color-surface);
@@ -467,8 +467,8 @@
 
 .glossaryCards article > img,
 .glossaryCards article > .glossaryThumbnailPlaceholder {
-  width: 76px;
-  height: 76px;
+  width: calc(76px * var(--ui-scale));
+  height: calc(76px * var(--ui-scale));
   border-radius: 50%;
   object-fit: cover;
 }
@@ -490,10 +490,10 @@
 }
 
 .glossaryCardText h2 {
-  margin: 0 0 4px;
+  margin: 0 0 calc(4px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-strong);
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale));
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -622,8 +622,8 @@
 }
 
 .glossaryBack {
-  width: 34px;
-  height: 34px;
+  width: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -677,20 +677,21 @@
 }
 
 .glossaryArticleIntro {
-  min-height: 82px;
+  --glossary-article-thumbnail-size: calc(62px * var(--ui-scale));
+  min-height: calc(82px * var(--ui-scale));
   display: grid;
-  grid-template-columns: 34px 62px minmax(0, 1fr) auto;
-  gap: 13px;
+  grid-template-columns: calc(34px * var(--ui-scale)) var(--glossary-article-thumbnail-size) minmax(0, 1fr) auto;
+  gap: calc(13px * var(--ui-scale));
   align-items: center;
-  padding: 10px 18px;
+  padding: calc(10px * var(--ui-scale)) calc(18px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
 .glossaryArticleIntro > img,
 .glossaryArticleIntro > .glossaryThumbnailPlaceholder {
-  width: 62px;
-  height: 62px;
+  width: var(--glossary-article-thumbnail-size);
+  height: var(--glossary-article-thumbnail-size);
   border-radius: 50%;
   object-fit: cover;
 }
@@ -702,8 +703,8 @@
 
 .glossaryThumbnailEditor {
   position: relative;
-  width: 62px;
-  height: 62px;
+  width: var(--glossary-article-thumbnail-size);
+  height: var(--glossary-article-thumbnail-size);
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -714,8 +715,8 @@
 
 .glossaryThumbnailEditor > img,
 .glossaryThumbnailEditor > .glossaryThumbnailPlaceholder {
-  width: 62px;
-  height: 62px;
+  width: var(--glossary-article-thumbnail-size);
+  height: var(--glossary-article-thumbnail-size);
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -754,7 +755,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: calc(11px * var(--ui-scale));
 }
 
 .glossaryArticleTitleRow h1 {
@@ -762,7 +763,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: calc(20px * var(--ui-scale));
   font-weight: 750;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -786,12 +787,12 @@
 .glossaryArticleActions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: calc(5px * var(--ui-scale));
 }
 
 .glossaryArticleActions button {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   display: grid;
   place-items: center;
   padding: 0;
@@ -1001,9 +1002,9 @@
   z-index: 6;
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 52px;
-  padding: 7px 14px;
+  gap: calc(4px * var(--ui-scale));
+  min-height: calc(52px * var(--ui-scale));
+  padding: calc(7px * var(--ui-scale)) calc(14px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   border-radius: 0;
   background: var(--color-surface);
@@ -2267,9 +2268,9 @@ button.glossaryImageRemoveButton {
   .glossaryHeader {
     align-items: flex-start;
     flex-direction: column;
-    gap: 10px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    gap: calc(10px * var(--ui-scale));
+    padding-top: calc(12px * var(--ui-scale));
+    padding-bottom: calc(12px * var(--ui-scale));
   }
 
   .glossaryHeaderActions {

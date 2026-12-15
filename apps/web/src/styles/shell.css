@@ -1,9 +1,28 @@
 .shell {
+  --workspace-sidebar-width: calc(280px * var(--ui-scale));
+  --workspace-toolbar-height: calc(62px * var(--ui-scale));
   min-height: 100dvh;
   padding-top: var(--app-header-height);
   background:
     linear-gradient(180deg, var(--color-surface) 0%, var(--color-canvas) 52%, var(--color-canvas-subtle) 100%);
   color: var(--color-text-primary);
+}
+
+.shell :where([role="dialog"], [role="alertdialog"], dialog) {
+  --ui-scale: 1;
+}
+
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+  .shell.authenticatedShell {
+    --ui-scale: 0.9;
+    --app-header-height: calc(60px * var(--ui-scale));
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1180px) and (hover: hover) and (pointer: fine) {
+  .shell.authenticatedShell {
+    --workspace-sidebar-width: calc(230px * var(--ui-scale));
+  }
 }
 
 .appHeader {
@@ -15,8 +34,8 @@
   height: var(--app-header-height);
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 28px;
+  gap: calc(20px * var(--ui-scale));
+  padding: 0 calc(28px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   background: rgb(var(--color-surface-rgb) / 0.92);
   box-shadow: 0 10px 30px rgb(var(--color-shadow-rgb) / 0.04);
@@ -28,17 +47,17 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(9px * var(--ui-scale));
   flex: 0 0 auto;
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: calc(18px * var(--ui-scale));
   font-weight: 800;
   letter-spacing: 0;
 }
 
 .brandMark {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,8 +65,8 @@
 }
 
 .brandMark img {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   display: block;
 }
 
@@ -85,16 +104,16 @@ button.brandButton:disabled {
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(6px * var(--ui-scale));
 }
 
 .manuscriptNav {
-  gap: 6px;
+  gap: calc(6px * var(--ui-scale));
 }
 
 .headerDivider {
   width: 1px;
-  height: 28px;
+  height: calc(28px * var(--ui-scale));
   flex: 0 0 auto;
   background: var(--color-border);
 }
@@ -106,8 +125,8 @@ button.brandButton:disabled {
 }
 
 button.sectionMenuButton {
-  width: 34px;
-  height: 34px;
+  width: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
   display: grid;
   place-items: center;
   padding: 0;
@@ -125,8 +144,8 @@ button.sectionMenuButton:hover {
 }
 
 .sectionMenuButton svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -152,16 +171,17 @@ button.sectionMenuButton:hover {
 }
 
 .navItem {
-  min-height: 36px;
+  min-height: calc(36px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: calc(8px * var(--ui-scale));
+  padding: 0 calc(12px * var(--ui-scale));
   border: 0;
   border-radius: 8px;
   color: var(--color-text-secondary);
   background: transparent;
   font: inherit;
+  font-size: calc(1em * var(--ui-scale));
   font-weight: 600;
   cursor: pointer;
 }
@@ -177,8 +197,8 @@ button.sectionMenuButton:hover {
 }
 
 .navIcon {
-  width: 19px;
-  height: 19px;
+  width: calc(19px * var(--ui-scale));
+  height: calc(19px * var(--ui-scale));
   flex: 0 0 auto;
 }
 
@@ -186,7 +206,7 @@ button.sectionMenuButton:hover {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(10px * var(--ui-scale));
   margin-left: auto;
 }
 
@@ -249,8 +269,8 @@ button.themeToggle:focus-visible {
 }
 
 .notificationButton svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
 }
 
 .profileMenu {
@@ -486,6 +506,12 @@ button.mobileNavigationUser {
   font-size: 13px;
 }
 
+.profileButton > .avatar {
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
+}
+
 .avatar img,
 .avatarPreview img {
   width: 100%;
@@ -601,7 +627,7 @@ button.mobileWorkspaceSwitcherItem {
 
 .workspace {
   min-height: calc(100dvh - var(--app-header-height));
-  padding: 28px 40px 40px;
+  padding: calc(28px * var(--ui-scale)) calc(40px * var(--ui-scale)) calc(40px * var(--ui-scale));
 }
 
 .workspaceInner {

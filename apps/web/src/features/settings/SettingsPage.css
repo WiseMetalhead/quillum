@@ -6,8 +6,8 @@
 
 .settingsStack {
   display: grid;
-  gap: 18px;
-  max-width: 940px;
+  gap: calc(18px * var(--ui-scale));
+  max-width: calc(940px * var(--ui-scale));
 }
 
 .editorSettingsStack {
@@ -17,7 +17,7 @@
 
 .editorSettingsSection {
   display: grid;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .editorSettingsSectionHeader,
@@ -29,7 +29,7 @@
 
 .editorSettingsSectionHeader {
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(20px * var(--ui-scale));
 }
 
 .editorInviteActions,
@@ -66,11 +66,11 @@
 }
 
 .editorSettingsRow {
-  min-height: 58px;
+  min-height: calc(58px * var(--ui-scale));
   display: grid;
   align-items: center;
-  gap: 16px;
-  padding: 10px 12px;
+  gap: calc(16px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
 }
 
 .editorSettingsRow + .editorSettingsRow {
@@ -82,11 +82,11 @@
 }
 
 .editorConnectionRow {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: calc(40px * var(--ui-scale)) minmax(0, 1fr) auto;
 }
 
 .editorConnectionRow.readOnly {
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: calc(40px * var(--ui-scale)) minmax(0, 1fr);
 }
 
 .editorSettingsIdentity {
@@ -102,8 +102,8 @@
 }
 
 .editorConnectionAvatar {
-  width: 38px;
-  height: 38px;
+  width: calc(38px * var(--ui-scale));
+  height: calc(38px * var(--ui-scale));
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -134,7 +134,7 @@
 
 .accountDesktopLayout {
   display: grid;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .accountMobileOnly {
@@ -145,7 +145,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   align-items: stretch;
-  gap: 20px;
+  gap: calc(20px * var(--ui-scale));
 }
 
 .riskZoneCard {
@@ -323,13 +323,13 @@
 .settingsGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 24px;
+  gap: calc(24px * var(--ui-scale));
 }
 
 .settingsPanel,
 .settingsPage .panel {
   max-width: 100%;
-  padding: 26px;
+  padding: calc(26px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: rgb(var(--color-surface-rgb) / 0.95);
@@ -342,7 +342,7 @@
 
 .settingsPanel h2,
 .settingsPage .panel h2 {
-  margin-bottom: 16px;
+  margin-bottom: calc(16px * var(--ui-scale));
 }
 
 .settingsPanel p,
@@ -367,12 +367,12 @@
   background: var(--color-surface);
 }
 .feedSourceSettingRow {
-  min-height: 58px;
+  min-height: calc(58px * var(--ui-scale));
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  padding: 10px 12px;
+  gap: calc(16px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
 }
 .feedSourceSettingRow + .feedSourceSettingRow { border-top: 1px solid var(--color-border); }
 .feedSourceSettingIcon {
@@ -500,12 +500,12 @@
 .authorProfileSectionHeader h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
+  font-size: calc(17px * var(--ui-scale));
 }
 
 .authorProfileRows {
   display: grid;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
 }
 
 .authorProfileRows.links {
@@ -521,7 +521,7 @@
   display: grid;
   grid-template-columns: 32px minmax(150px, 0.55fr) minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
 }
 
 .authorProfileRow.noIcon {
@@ -529,8 +529,8 @@
 }
 
 .authorProfileRows.links .authorProfileRow {
-  min-height: 58px;
-  padding: 10px 12px;
+  min-height: calc(58px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
 }
 
 .authorProfileRows.links .authorProfileRow + .authorProfileRow {
@@ -905,9 +905,9 @@
   min-width: 0;
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
   overflow: hidden;
-  padding: 24px;
+  padding: calc(24px * var(--ui-scale));
 }
 
 .storageInitialMain {
@@ -971,12 +971,12 @@
 }
 
 .storageGroupButton {
-  min-height: 34px;
+  min-height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: calc(7px * var(--ui-scale));
   width: fit-content;
-  padding: 8px 12px;
+  padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
   border: 1px solid var(--color-border-strong);
   border-radius: 7px;
   background: var(--color-surface);
@@ -1028,7 +1028,7 @@
   grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
   grid-auto-rows: max-content;
   align-content: start;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
   overflow-y: auto;
 }
 
@@ -1256,14 +1256,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
   color: var(--color-text-muted);
   font-size: 13px;
 }
 
 .storagePageButton {
-  width: 34px;
-  height: 34px;
+  width: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -1678,7 +1678,7 @@
 
 .securityPanel {
   display: grid;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .securityCard {
@@ -1702,7 +1702,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .securitySectionHeader h2,
@@ -1835,7 +1835,7 @@
 .passkeyInlineForm {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 10px;
+  gap: calc(10px * var(--ui-scale));
   align-items: center;
 }
 
@@ -1979,11 +1979,11 @@
 
 .twoFactorOption {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  gap: 14px;
+  grid-template-columns: calc(34px * var(--ui-scale)) minmax(0, 1fr) auto;
+  gap: calc(14px * var(--ui-scale));
   align-items: center;
-  min-height: 58px;
-  padding: 10px 12px;
+  min-height: calc(58px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale));
 }
 
 .twoFactorOption + .twoFactorOption,
@@ -1998,27 +1998,27 @@
 }
 
 .methodIcon {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   display: grid;
   place-items: center;
   color: var(--color-action-primary);
 }
 
 .methodIcon svg {
-  width: 22px;
-  height: 22px;
+  width: calc(22px * var(--ui-scale));
+  height: calc(22px * var(--ui-scale));
 }
 
 button.securityToggle {
-  width: 58px;
-  min-width: 58px;
-  max-width: 58px;
-  height: 30px;
-  min-height: 30px;
+  width: calc(58px * var(--ui-scale));
+  min-width: calc(58px * var(--ui-scale));
+  max-width: calc(58px * var(--ui-scale));
+  height: calc(30px * var(--ui-scale));
+  min-height: calc(30px * var(--ui-scale));
   position: relative;
   display: block;
-  flex: 0 0 58px;
+  flex: 0 0 calc(58px * var(--ui-scale));
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -2032,10 +2032,10 @@ button.securityToggle {
 
 button.securityToggle span {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 24px;
-  height: 24px;
+  top: calc(3px * var(--ui-scale));
+  left: calc(3px * var(--ui-scale));
+  width: calc(24px * var(--ui-scale));
+  height: calc(24px * var(--ui-scale));
   border-radius: 999px;
   background: var(--color-surface);
   box-shadow: 0 2px 5px rgb(var(--color-shadow-rgb) / 0.18);
@@ -2060,7 +2060,7 @@ button.securityToggle:hover:not(:disabled)[aria-checked="true"] {
 }
 
 button.securityToggle[aria-checked="true"] span {
-  transform: translateX(28px);
+  transform: translateX(calc(28px * var(--ui-scale)));
 }
 
 button.securityToggle:disabled {
@@ -2146,7 +2146,7 @@ button.dangerButton.compact {
 .accountSummaryCard {
   grid-template-columns: 128px minmax(0, 1fr);
   align-items: start;
-  gap: 28px;
+  gap: calc(28px * var(--ui-scale));
 }
 
 .avatarUploadButton {
@@ -2183,7 +2183,7 @@ button.dangerButton.compact {
 .accountDetails {
   min-width: 0;
   display: grid;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .accountEditableRow,
@@ -2192,7 +2192,7 @@ button.dangerButton.compact {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
 }
 
 .accountEditableRow.nameRow {
@@ -2216,7 +2216,7 @@ button.dangerButton.compact {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 22px;
+  font-size: calc(22px * var(--ui-scale));
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2238,7 +2238,7 @@ button.dangerButton.compact {
 }
 
 .accountLanguageRow .customSelectButton {
-  min-height: 42px;
+  min-height: calc(42px * var(--ui-scale));
   border-radius: 8px;
 }
 
@@ -3825,18 +3825,23 @@ button.dangerButton.compact {
 }
 
 @media (min-width: 521px) {
+  .passkeyInlineForm > input,
+  .securityInlineGrid > input {
+    padding: calc(10px * var(--ui-scale)) calc(11px * var(--ui-scale));
+  }
+
   .settingsPage button:where(
     :not(.sectionNavigationButton):not(.iconAction):not(.avatarUploadButton):not(.inputTrailButton):not(.customSelectButton):not(.securityToggle):not(.storageTile):not(.spaceButton)
   ),
   .settingsPage .accountExportDownload,
   .settingsPage .tierPromotionButton {
-    height: 34px;
-    min-height: 34px;
+    height: calc(34px * var(--ui-scale));
+    min-height: calc(34px * var(--ui-scale));
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    padding: 8px 12px;
+    gap: calc(7px * var(--ui-scale));
+    padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
     border-radius: 7px;
     font: inherit;
     font-size: 12px;
@@ -3850,7 +3855,7 @@ button.dangerButton.compact {
   ) svg,
   .settingsPage .accountExportDownload svg,
   .settingsPage .tierPromotionButton svg {
-    width: 17px;
-    height: 17px;
+    width: calc(17px * var(--ui-scale));
+    height: calc(17px * var(--ui-scale));
   }
 }

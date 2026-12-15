@@ -2,8 +2,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: calc(24px * var(--ui-scale));
+  margin-bottom: calc(24px * var(--ui-scale));
 }
 
 .sidebarPage {
@@ -11,13 +11,13 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
   overflow: hidden;
 }
 
 .sectionSidebar {
   min-width: 0;
-  padding: 14px 18px 24px;
+  padding: calc(14px * var(--ui-scale)) calc(18px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface-raised);
@@ -30,26 +30,26 @@
 
 .sectionNavigationButton {
   width: 100%;
-  height: 40px;
+  height: calc(40px * var(--ui-scale));
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
+  gap: calc(12px * var(--ui-scale));
+  padding: 0 calc(12px * var(--ui-scale));
   border: 0;
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: transparent;
   appearance: none;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
   font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
 .sectionNavigationButton svg {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
   flex: 0 0 auto;
   fill: none;
   stroke: currentColor;
@@ -74,7 +74,7 @@
 .sectionBody {
   min-width: 0;
   min-height: 0;
-  padding: 32px 36px 40px;
+  padding: calc(32px * var(--ui-scale)) calc(36px * var(--ui-scale)) calc(40px * var(--ui-scale));
   overflow-y: auto;
 }
 
@@ -84,7 +84,7 @@
 
 @media (min-width: 861px) {
   .collapsibleSidebarPage {
-    --collapsible-sidebar-expanded-width: 280px;
+    --collapsible-sidebar-expanded-width: var(--workspace-sidebar-width);
   }
 
   .sidebarPage.collapsibleSidebarPage {
@@ -92,7 +92,7 @@
   }
 
   .sidebarPage.collapsibleSidebarPage.sidebarCollapsed {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: calc(72px * var(--ui-scale)) minmax(0, 1fr);
   }
 
   .collapsibleSectionSidebar {
@@ -128,7 +128,7 @@
 
   .sectionSidebarToggle {
     width: 100%;
-    min-height: 40px;
+    min-height: calc(40px * var(--ui-scale));
     display: flex;
     align-items: center;
     gap: 12px;
@@ -172,8 +172,8 @@
     position: relative;
     z-index: 30;
     width: var(--collapsible-sidebar-expanded-width);
-    padding-right: 18px;
-    padding-left: 18px;
+    padding-right: calc(18px * var(--ui-scale));
+    padding-left: calc(18px * var(--ui-scale));
     background: var(--color-surface-raised);
     box-shadow: 14px 0 32px rgb(var(--color-shadow-rgb) / 16%);
   }
@@ -550,15 +550,15 @@ button.contextualSearchFilterChip:focus-visible {
 }
 
 .headerWorkspaceSearchHost {
-  width: clamp(150px, 22vw, 300px);
-  min-width: 140px;
+  width: clamp(calc(150px * var(--ui-scale)), 22vw, calc(300px * var(--ui-scale)));
+  min-width: calc(140px * var(--ui-scale));
   flex: 0 1 auto;
   margin-top: 0;
   transition: width 220ms ease;
 }
 
 .headerWorkspaceSearchHost:focus-within {
-  width: clamp(240px, 32vw, 420px);
+  width: clamp(calc(240px * var(--ui-scale)), 32vw, calc(420px * var(--ui-scale)));
 }
 
 .headerWorkspaceSearchHost .workspaceSearch,
@@ -571,10 +571,10 @@ button.contextualSearchFilterChip:focus-visible {
 }
 
 .headerWorkspaceSearchHost .workspaceSearch {
-  height: 36px;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 8px;
-  padding: 0 10px;
+  height: calc(36px * var(--ui-scale));
+  grid-template-columns: calc(18px * var(--ui-scale)) minmax(0, 1fr);
+  gap: calc(8px * var(--ui-scale));
+  padding: 0 calc(10px * var(--ui-scale));
   border-radius: 8px;
 }
 
@@ -585,14 +585,18 @@ button.contextualSearchFilterChip:focus-visible {
 }
 
 .headerWorkspaceSearchHost .workspaceSearch svg {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
 }
 
 .headerWorkspaceSearchHost .workspaceSearch input,
 .mobileOverlayWorkspaceSearchHost .workspaceSearch input {
   color: var(--color-text-primary);
   color-scheme: light;
+}
+
+.headerWorkspaceSearchHost .workspaceSearch input {
+  font-size: calc(14px * var(--ui-scale));
 }
 
 .headerWorkspaceSearchHost .workspaceSearch input::placeholder,

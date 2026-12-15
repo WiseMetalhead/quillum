@@ -150,12 +150,12 @@
 }
 
 .editorDocumentHeader {
-  min-height: 62px;
+  min-height: var(--workspace-toolbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 18px;
+  gap: calc(16px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(18px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -170,12 +170,12 @@
 .editorDocumentTitle {
   min-width: 0;
   flex: 1;
-  gap: 8px;
+  gap: calc(8px * var(--ui-scale));
 }
 
 button.documentTitleButton {
-  max-width: min(52vw, 620px);
-  padding: 5px 7px;
+  max-width: min(52vw, calc(620px * var(--ui-scale)));
+  padding: calc(5px * var(--ui-scale)) calc(7px * var(--ui-scale));
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -196,9 +196,9 @@ button.documentTitleButton:hover {
 }
 
 .editorAccessDocumentTitle {
-  max-width: min(52vw, 620px);
+  max-width: min(52vw, calc(620px * var(--ui-scale)));
   display: block;
-  padding: 5px 7px;
+  padding: calc(5px * var(--ui-scale)) calc(7px * var(--ui-scale));
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -212,9 +212,9 @@ button.documentTitleButton:hover {
 }
 
 .editorDocumentTitle input {
-  width: min(52vw, 620px);
-  height: 34px;
-  padding: 5px 7px;
+  width: min(52vw, calc(620px * var(--ui-scale)));
+  height: calc(34px * var(--ui-scale));
+  padding: calc(5px * var(--ui-scale)) calc(7px * var(--ui-scale));
   border: 1px solid var(--color-action-border);
   border-radius: 5px;
   color: var(--color-text-primary);
@@ -411,29 +411,29 @@ button.saveStatusButton.error {
 .editorToolbar {
   position: relative;
   z-index: 4;
-  min-height: 52px;
+  min-height: calc(52px * var(--ui-scale));
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 7px 14px;
+  gap: calc(4px * var(--ui-scale));
+  padding: calc(7px * var(--ui-scale)) calc(14px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
 .editorToolbar button {
-  min-width: 34px;
-  min-height: 34px;
+  min-width: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 6px 9px;
+  gap: calc(6px * var(--ui-scale));
+  padding: calc(6px * var(--ui-scale)) calc(9px * var(--ui-scale));
   border: 0;
   border-radius: 6px;
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
 }
 
 .editorToolbar .formatSelectorButton {
@@ -466,11 +466,11 @@ button.saveStatusButton.error {
 }
 
 .editorToolbar svg {
-  width: 15px;
-  height: 15px;
+  width: calc(15px * var(--ui-scale));
+  height: calc(15px * var(--ui-scale));
 }
 
-.editorToolbar svg.mingcuteToolbarIcon { width: 14px; height: 14px; }
+.editorToolbar svg.mingcuteToolbarIcon { width: calc(14px * var(--ui-scale)); height: calc(14px * var(--ui-scale)); }
 
 .toolbarDivider {
   width: 1px;
@@ -882,7 +882,7 @@ button.saveStatusButton.error {
 }
 
 .editorToolbar button.formatSelectorButton {
-  min-width: 132px;
+  min-width: calc(132px * var(--ui-scale));
   justify-content: space-between;
 }
 

@@ -1,5 +1,6 @@
 :root {
   --app-header-height: 60px;
+  --ui-scale: 1;
 
   /* Brand scale */
   --color-brand-50: #fff7f2;

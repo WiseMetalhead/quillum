@@ -250,9 +250,9 @@ button.chapterItem.active {
 }
 
 /* Shared One-Shot and Book contents navigator. */
-.contentsPanel { padding: 18px 12px 12px; }
-.contentsPanel > header { position: relative; padding: 0 6px 16px; }
-.contentsPanel > header h2 { color: var(--color-text-primary); font-size: 16px; font-weight: 750; }
+.contentsPanel { padding: calc(18px * var(--ui-scale)) calc(12px * var(--ui-scale)); }
+.contentsPanel > header { position: relative; padding: 0 6px calc(16px * var(--ui-scale)); }
+.contentsPanel > header h2 { color: var(--color-text-primary); font-size: calc(16px * var(--ui-scale)); font-weight: 750; }
 .contentsAddControl { position: relative; }
 
 .contentsAddMenu {
@@ -345,8 +345,8 @@ button.chapterItem.active {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 28px;
   align-items: center;
-  margin: 2px 5px;
-  padding-left: calc(var(--tree-depth) * 17px);
+  margin: calc(2px * var(--ui-scale)) calc(5px * var(--ui-scale));
+  padding-left: calc(var(--tree-depth) * 17px * var(--ui-scale));
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
 }
@@ -354,10 +354,10 @@ button.chapterItem.active {
 .bookTreeItem:hover { background: var(--color-canvas-subtle); }
 .bookTreeItem.active { color: var(--color-action-primary); background: var(--color-action-surface); }
 .bookTreeRow {
-  min-height: 39px;
+  min-height: calc(39px * var(--ui-scale));
   grid-template-columns: 16px 19px minmax(0, 1fr);
-  gap: 7px;
-  padding: 7px 2px 7px 4px;
+  gap: calc(7px * var(--ui-scale));
+  padding: calc(7px * var(--ui-scale)) 2px calc(7px * var(--ui-scale)) 4px;
   border: 0;
   color: inherit;
   background: transparent;

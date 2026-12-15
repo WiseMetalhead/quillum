@@ -3,8 +3,8 @@
 }
 button.notificationButton {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
   display: grid;
   place-items: center;
   padding: 0;

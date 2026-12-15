@@ -12,7 +12,7 @@
 .manuscriptDashboard {
   height: calc(100dvh - var(--app-header-height));
   min-height: 0;
-  padding: 24px 28px;
+  padding: calc(24px * var(--ui-scale)) calc(28px * var(--ui-scale));
   overflow: hidden;
   background: var(--color-canvas-subtle);
 }
@@ -23,7 +23,7 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(320px, 0.72fr) minmax(0, 2.28fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .manuscriptDashboardWidgets {
@@ -52,8 +52,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   align-content: start;
-  gap: 22px;
-  padding: 30px 22px 24px;
+  gap: calc(22px * var(--ui-scale));
+  padding: calc(30px * var(--ui-scale)) calc(22px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow: hidden;
 }
 

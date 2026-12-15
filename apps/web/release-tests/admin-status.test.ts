@@ -139,7 +139,7 @@ test('routine desktop admin actions share the compact button contract', async ()
 
   const compactRule = adminCss.match(/\.adminCompactAction,[\s\S]*?\{([\s\S]*?)\}/)
   assert.ok(compactRule, 'compact admin action rule is missing')
-  assert.match(compactRule[1], /min-height: 34px/)
+  assert.match(compactRule[1], /min-height: calc\(34px \* var\(--ui-scale\)\)/)
   assert.match(compactRule[1], /font-size: 12px/)
 
   for (const source of [settings, tiers, maintenance, servicePages]) {

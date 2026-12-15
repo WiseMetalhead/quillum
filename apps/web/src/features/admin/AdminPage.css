@@ -34,20 +34,20 @@
 
 .adminStack {
   display: grid;
-  gap: 18px;
-  max-width: 980px;
+  gap: calc(18px * var(--ui-scale));
+  max-width: calc(980px * var(--ui-scale));
 }
 
 .adminNotificationsStack { width: 100%; max-width: none; align-content: start; }
 .adminServicePagesStack { width: 100%; height: 100%; min-height: 0; max-width: none; align-content: start; }
-.adminServicePagesContent { width: 100%; display: grid; gap: 18px; }
+.adminServicePagesContent { width: 100%; display: grid; gap: calc(18px * var(--ui-scale)); }
 .adminServicePagesContent > .adminServicePageCard { width: 100%; max-width: none; }
-.adminServicePageCard { display: grid; gap: 14px; }
-.adminServicePageHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.adminServicePageCard { display: grid; gap: calc(14px * var(--ui-scale)); }
+.adminServicePageHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(20px * var(--ui-scale)); }
 .adminServicePageTitle { min-width: 0; display: flex; align-items: flex-start; gap: 12px; }
 .adminServicePageTitle > svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--color-action-primary); }
 .adminServicePageTitle > div { min-width: 0; }
-.adminServicePageHeader h2 { margin: 1px 0 5px; font-size: 18px; }
+.adminServicePageHeader h2 { margin: 1px 0 calc(5px * var(--ui-scale)); font-size: calc(18px * var(--ui-scale)); }
 .adminServicePageHeader p { margin: 0; color: var(--color-text-muted); }
 .adminServicePageSwitch { display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
 .adminServicePageSwitch button { position: relative; width: 42px; height: 24px; flex: 0 0 auto; padding: 2px; border: 0; border-radius: 999px; background: var(--color-border-strong); cursor: pointer; }
@@ -62,7 +62,7 @@
 .adminServicePageEditor { display: grid; gap: 7px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
 .adminServicePageEditor textarea { width: 100%; min-height: 260px; resize: vertical; padding: 13px 14px; border: 1px solid var(--color-border-strong); border-radius: 8px; color: var(--color-text-primary); background: var(--color-surface); font: 13px/1.55 var(--font-mono, monospace); }
 .adminServicePageEditor small { color: var(--color-text-muted); font-weight: 400; }
-.adminServicePageActions { display: flex; flex-wrap: nowrap; align-items: center; gap: 9px; }
+.adminServicePageActions { display: flex; flex-wrap: nowrap; align-items: center; gap: calc(9px * var(--ui-scale)); }
 .adminServicePageActions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .adminServicePageActions button svg { width: 17px; height: 17px; }
 .adminServicePageActionSpacer { flex: 1 1 auto; }
@@ -360,8 +360,13 @@
 .adminCampaignPreview { min-height: 100px; padding: 14px; border: 1px dashed var(--color-border-strong); border-radius: 7px; background: var(--color-canvas-subtle); }
 .adminCampaignPreview > strong { display: block; margin-bottom: 8px; color: var(--color-text-primary); }
 .adminCampaignCounts { font-size: 11px; }
-.adminCampaignActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.adminCampaignActions input[type="datetime-local"] { width: auto; min-height: 34px; padding: 6px 8px; font-size: 12px; }
+.adminCampaignActions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8px * var(--ui-scale)); }
+.adminCampaignActions input[type="datetime-local"] {
+  width: auto;
+  min-height: calc(34px * var(--ui-scale));
+  padding: calc(6px * var(--ui-scale)) calc(8px * var(--ui-scale));
+  font-size: 12px;
+}
 
 @media (max-width: 620px) {
   .adminNotificationTestFields { grid-template-columns: 1fr; }
@@ -406,7 +411,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminUsersMain {
@@ -414,7 +419,7 @@
   min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminAuditLayout {
@@ -424,20 +429,20 @@
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminUsersFilters {
   display: grid;
-  gap: 18px;
-  padding: 24px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(24px * var(--ui-scale));
 }
 
 .adminUsersHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminUsersTitle {
@@ -469,7 +474,7 @@
 .adminUsersFilterRow {
   display: grid;
   grid-template-columns: minmax(190px, 1.5fr) repeat(2, minmax(140px, 0.75fr)) auto;
-  gap: 12px;
+  gap: calc(12px * var(--ui-scale));
   align-items: end;
 }
 
@@ -486,11 +491,11 @@
 
 .adminUsersFilterRow input,
 .adminUsersFilterRow .customSelectButton {
-  margin-top: 6px;
+  margin-top: calc(6px * var(--ui-scale));
   min-width: 0;
-  height: 38px;
-  padding: 8px 10px;
-  font-size: 13px;
+  height: calc(38px * var(--ui-scale));
+  padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
 }
 
 .adminUsersFilterRow .customSelectButton,
@@ -507,14 +512,14 @@
 .adminCompactAction,
 .adminUsersApplyButton,
 .adminUsersResetButton {
-  min-height: 34px;
-  height: 34px;
+  min-height: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
+  padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
   border-radius: 7px;
-  gap: 7px;
+  gap: calc(7px * var(--ui-scale));
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -649,7 +654,7 @@
   position: relative;
   min-height: 0;
   overflow: auto;
-  padding: 18px 24px 0;
+  padding: calc(18px * var(--ui-scale)) calc(24px * var(--ui-scale)) 0;
 }
 
 .auditTable.adminUsersTable {
@@ -1394,7 +1399,7 @@
 
 .auditTable th,
 .auditTable td {
-  padding: 10px 8px;
+  padding: calc(10px * var(--ui-scale)) calc(8px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
@@ -2177,7 +2182,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -2188,8 +2193,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 18px 22px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(18px * var(--ui-scale)) calc(22px * var(--ui-scale));
 }
 
 .adminStatusRefreshControls {
@@ -2225,24 +2230,24 @@
 .adminStatusServiceGrid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(calc(210px * var(--ui-scale)), 1fr));
+  gap: calc(14px * var(--ui-scale));
 }
 
 .adminStatusDesktopOverview {
   min-width: 0;
   display: grid;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminApplicationCard {
   width: 100%;
-  min-height: 94px;
+  min-height: calc(94px * var(--ui-scale));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 18px 26px;
+  gap: calc(24px * var(--ui-scale));
+  padding: calc(18px * var(--ui-scale)) calc(26px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 12px;
   color: var(--color-text-primary);
@@ -2284,8 +2289,8 @@
 }
 
 .adminApplicationLogo {
-  width: 40px;
-  height: 40px;
+  width: calc(40px * var(--ui-scale));
+  height: calc(40px * var(--ui-scale));
   flex: 0 0 auto;
   object-fit: contain;
 }
@@ -2351,15 +2356,15 @@
 
 .adminServiceCard {
   min-width: 220px;
-  min-height: 126px;
+  min-height: calc(126px * var(--ui-scale));
   display: grid;
   flex: 1 0 220px;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   align-content: start;
   align-items: end;
-  gap: 16px 12px;
-  padding: 16px;
+  gap: calc(16px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  padding: calc(16px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   color: var(--color-text-primary);
@@ -2668,7 +2673,7 @@
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminStatusDetailPanel {
@@ -2677,7 +2682,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
   overflow-y: auto;
 }
 

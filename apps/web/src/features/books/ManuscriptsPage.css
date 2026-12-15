@@ -7,7 +7,7 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
   overflow: hidden;
   color: var(--color-text-strong);
   background: var(--color-surface);
@@ -20,7 +20,7 @@
 
 .manuscriptLibrarySidebar {
   min-width: 0;
-  padding: 14px 18px 24px;
+  padding: calc(14px * var(--ui-scale)) calc(18px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface-raised);
@@ -38,18 +38,18 @@
 .manuscriptLibraryNavigation button,
 button.manuscriptLibraryDrawer {
   width: 100%;
-  height: 40px;
+  height: calc(40px * var(--ui-scale));
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: calc(18px * var(--ui-scale)) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
+  gap: calc(12px * var(--ui-scale));
+  padding: 0 calc(12px * var(--ui-scale));
   border: 0;
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -68,8 +68,8 @@ button.manuscriptLibraryDrawer:hover {
 
 .manuscriptLibraryNavigation svg,
 .manuscriptLibraryDrawer svg {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -102,7 +102,7 @@ button.manuscriptLibraryDrawer:hover {
 }
 
 button.manuscriptLibraryDrawer {
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: calc(18px * var(--ui-scale)) minmax(0, 1fr);
 }
 
 @media (min-width: 861px) {
@@ -316,12 +316,12 @@ button.emptyCreateButton:hover {
 }
 
 .manuscriptToolbar {
-  min-height: 62px;
+  min-height: var(--workspace-toolbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 10px 24px 10px 28px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(10px * var(--ui-scale)) calc(28px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -330,7 +330,7 @@ button.emptyCreateButton:hover {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: calc(20px * var(--ui-scale));
   font-weight: 750;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -338,23 +338,23 @@ button.emptyCreateButton:hover {
 }
 
 .manuscriptToolbar button.newManuscriptButton {
-  height: 34px;
-  min-height: 34px;
-  gap: 6px;
-  padding: 0 10px;
+  height: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
+  gap: calc(6px * var(--ui-scale));
+  padding: 0 calc(10px * var(--ui-scale));
   font-size: 12px;
   line-height: 1;
   box-shadow: none;
 }
 
 .manuscriptToolbar .newManuscriptButton svg {
-  width: 15px;
-  height: 15px;
+  width: calc(15px * var(--ui-scale));
+  height: calc(15px * var(--ui-scale));
 }
 
 .manuscriptToolbar .newManuscriptButton svg:last-child {
-  width: 14px;
-  height: 14px;
+  width: calc(14px * var(--ui-scale));
+  height: calc(14px * var(--ui-scale));
   margin-left: 0;
 }
 
@@ -473,8 +473,8 @@ button.manuscriptDrawerButton:hover {
 
 .manuscriptSearch input,
 .manuscriptSort .customSelectButton {
-  height: 34px;
-  min-height: 34px;
+  height: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
@@ -491,8 +491,8 @@ button.manuscriptDrawerButton:hover {
 .manuscriptSearch input::placeholder { color: var(--color-text-subtle); }
 
 .manuscriptSort .customSelectButton {
-  min-width: 160px;
-  padding: 0 10px;
+  min-width: calc(160px * var(--ui-scale));
+  padding: 0 calc(10px * var(--ui-scale));
   appearance: none;
   cursor: pointer;
 }
@@ -502,18 +502,18 @@ button.manuscriptDrawerButton:hover {
   min-height: 420px;
   display: grid;
   place-items: center;
-  padding: 48px 24px;
+  padding: calc(48px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow: auto;
   background: var(--color-surface-raised);
 }
 
 .manuscriptList.hasItems {
   min-height: 420px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(380px * var(--ui-scale))), 1fr));
   align-content: start;
   align-items: stretch;
-  gap: 14px;
-  padding: 18px;
+  gap: calc(14px * var(--ui-scale));
+  padding: calc(18px * var(--ui-scale));
   overflow: auto;
 }
 
@@ -623,7 +623,7 @@ button.emptyCreateButton.secondary:hover {
 .oneShotCard {
   position: relative;
   width: 100%;
-  height: 190px;
+  height: calc(190px * var(--ui-scale));
   overflow: visible;
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -640,9 +640,9 @@ button.emptyCreateButton.secondary:hover {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px;
+  grid-template-columns: calc(112px * var(--ui-scale)) minmax(0, 1fr);
+  gap: calc(16px * var(--ui-scale));
+  padding: calc(12px * var(--ui-scale));
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -673,7 +673,7 @@ button.oneShotCardOpen { cursor: pointer; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 4px 0;
+  padding: calc(4px * var(--ui-scale)) 0;
 }
 
 .manuscriptCardBadges {
@@ -681,8 +681,8 @@ button.oneShotCardOpen { cursor: pointer; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: calc(6px * var(--ui-scale));
+  margin-bottom: calc(10px * var(--ui-scale));
 }
 
 .oneShotKind {
@@ -703,10 +703,10 @@ button.oneShotCardOpen { cursor: pointer; }
 .oneShotCard h2 {
   max-width: 100%;
   display: -webkit-box;
-  margin-bottom: 7px;
+  margin-bottom: calc(7px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale));
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -896,10 +896,10 @@ button.editorAccessRevoke:hover:not(:disabled) {
 .oneShotCard p {
   width: 100%;
   display: -webkit-box;
-  margin-bottom: 12px;
+  margin-bottom: calc(12px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -907,7 +907,7 @@ button.editorAccessRevoke:hover:not(:disabled) {
 
 @media (min-width: 521px) {
   .oneShotCard.editorAvailable {
-    height: 220px;
+    height: calc(220px * var(--ui-scale));
   }
 
   .oneShotCard.series .oneShotCardBody {
@@ -922,12 +922,12 @@ button.editorAccessRevoke:hover:not(:disabled) {
   }
 
   .oneShotCard.series p {
-    height: 38px;
-    min-height: 38px;
-    max-height: 38px;
-    flex: 0 0 38px;
-    margin-bottom: 6px;
-    line-height: 19px;
+    height: calc(38px * var(--ui-scale));
+    min-height: calc(38px * var(--ui-scale));
+    max-height: calc(38px * var(--ui-scale));
+    flex: 0 0 calc(38px * var(--ui-scale));
+    margin-bottom: calc(6px * var(--ui-scale));
+    line-height: calc(19px * var(--ui-scale));
     -webkit-line-clamp: 2;
   }
 
@@ -1792,21 +1792,21 @@ button.importRowAction.danger {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
 }
 
 .seriesToolbarIdentity h1 {
   max-width: 320px;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: calc(18px * var(--ui-scale));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 button.seriesBackButton {
-  height: 34px;
-  min-height: 34px;
+  height: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1839,8 +1839,8 @@ button.seriesBackButton:hover {
   min-height: 420px;
   display: grid;
   place-items: center;
-  gap: 14px;
-  padding: 48px 18px;
+  gap: calc(14px * var(--ui-scale));
+  padding: calc(48px * var(--ui-scale)) calc(18px * var(--ui-scale));
   overflow: auto;
   background: var(--color-surface-raised);
 }
@@ -1850,7 +1850,7 @@ button.seriesBackButton:hover {
   place-items: stretch;
   align-content: start;
   grid-auto-rows: max-content;
-  padding: 18px;
+  padding: calc(18px * var(--ui-scale));
 }
 
 .seriesUnnumberedBooks {
@@ -1873,7 +1873,7 @@ button.seriesBackButton:hover {
 
 .seriesBookCard {
   position: relative;
-  min-height: 178px;
+  min-height: calc(178px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: var(--color-surface);
@@ -1887,11 +1887,11 @@ button.seriesBackButton:hover {
 
 button.seriesBookCardOpen {
   width: 100%;
-  min-height: 176px;
+  min-height: calc(176px * var(--ui-scale));
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  gap: 18px;
-  padding: 12px 58px 12px 12px;
+  grid-template-columns: calc(108px * var(--ui-scale)) minmax(0, 1fr);
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(12px * var(--ui-scale)) 58px calc(12px * var(--ui-scale)) calc(12px * var(--ui-scale));
   border: 0;
   border-radius: inherit;
   color: inherit;
@@ -1902,7 +1902,7 @@ button.seriesBookCardOpen {
 }
 
 .seriesBookCover {
-  min-height: 152px;
+  min-height: calc(152px * var(--ui-scale));
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1927,7 +1927,7 @@ button.seriesBookCardOpen {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 5px 0;
+  padding: calc(5px * var(--ui-scale)) 0;
 }
 
 .seriesBookMeta {
@@ -1939,10 +1939,10 @@ button.seriesBookCardOpen {
 }
 
 .seriesBookBody h2 {
-  margin-bottom: 7px;
+  margin-bottom: calc(7px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 17px;
+  font-size: calc(17px * var(--ui-scale));
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1984,8 +1984,8 @@ button.seriesBookCardOpen {
 
 @media (max-width: 1180px) {
   .manuscriptsPage {
-    --collapsible-sidebar-expanded-width: 230px;
-    grid-template-columns: 230px minmax(0, 1fr);
+    --collapsible-sidebar-expanded-width: calc(230px * var(--ui-scale));
+    grid-template-columns: var(--collapsible-sidebar-expanded-width) minmax(0, 1fr);
   }
 
   .manuscriptSearch input {

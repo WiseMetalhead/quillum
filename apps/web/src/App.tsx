@@ -1096,7 +1096,7 @@ function App() {
   }
 
   return (
-    <main className={`shell ${view !== 'dashboard' && view !== 'servicePage' ? 'authShell' : ''}`}>
+    <main className={`shell ${view !== 'dashboard' && view !== 'servicePage' ? 'authShell' : ''} ${authenticatedShell ? 'authenticatedShell' : ''}`}>
       <header className={`appHeader ${mobileMenuOpen ? 'mobileMenuOpen' : ''}`}>
         <Brand
           onActivate={authenticatedShell && user ? () => openSection('manuscripts') : undefined}

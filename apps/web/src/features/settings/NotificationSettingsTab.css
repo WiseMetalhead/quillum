@@ -1,34 +1,121 @@
 .settingsStack.notificationSettingsStack { width: 100%; max-width: none; padding-bottom: 0; }
-.notificationSettingsIntro { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.notificationSettingsIntro { display: flex; align-items: center; justify-content: space-between; gap: calc(20px * var(--ui-scale)); }
 .notificationSettingsIntro .notificationSettingsHeading { align-items: center; }
 .notificationSettingsIntro .notificationSettingsHeading h2 { margin: 0; font-size: 20px; }
 .notificationSettingsHeading svg { width: 26px; height: 26px; }
-.notificationTimezone { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 8px 10px; border-radius: 7px; color: var(--color-text-secondary); background: var(--color-canvas-subtle); font-size: 12px; }
+.notificationTimezone {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8px * var(--ui-scale));
+  flex: 0 0 auto;
+  padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  border-radius: 7px;
+  color: var(--color-text-secondary);
+  background: var(--color-canvas-subtle);
+  font-size: 12px;
+}
 .notificationTimezone svg { width: 18px; height: 18px; color: var(--color-action-primary); }
-.notificationRuleCard { display: grid; gap: 18px; }
-.notificationRuleCard > header { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.notificationRuleCard { display: grid; gap: calc(18px * var(--ui-scale)); }
+.notificationRuleCard > header {
+  display: grid;
+  grid-template-columns: calc(38px * var(--ui-scale)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(12px * var(--ui-scale));
+}
 .notificationRuleCard h3 { margin: 1px 0 5px; color: var(--color-text-primary); font-size: 16px; }
 .notificationRuleCard header p { margin: 0; font-size: 13px; }
-.notificationRuleIcon { width: 38px; height: 38px; display: grid; place-items: center; color: var(--color-action-primary); }
-.notificationRuleIcon svg { width: 25px; height: 25px; }
+.notificationRuleIcon {
+  width: calc(38px * var(--ui-scale));
+  height: calc(38px * var(--ui-scale));
+  display: grid;
+  place-items: center;
+  color: var(--color-action-primary);
+}
+.notificationRuleIcon svg { width: calc(25px * var(--ui-scale)); height: calc(25px * var(--ui-scale)); }
 .notificationRuleSwitch,
 .notificationEmailOption { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
 .notificationRuleSwitch button.securityToggle,
 .notificationEmailOption button.securityToggle { transform: scale(0.86); transform-origin: right center; }
 .notificationChoiceGroup input,
 .notificationManuscriptResults input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-action-primary); cursor: pointer; }
-.notificationRuleOptions { display: grid; gap: 16px; padding-top: 16px; border-top: 1px solid var(--color-border); }
-.notificationRuleEnabledOption { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border); color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
-.notificationRuleSaveButton { min-width: 94px; min-height: 36px; padding: 8px 14px; border: 1px solid var(--color-action-primary); border-radius: 7px; color: var(--color-text-on-accent); background: var(--color-action-primary); font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+.notificationRuleOptions {
+  display: grid;
+  gap: calc(16px * var(--ui-scale));
+  padding-top: calc(16px * var(--ui-scale));
+  border-top: 1px solid var(--color-border);
+}
+.notificationRuleEnabledOption {
+  min-height: calc(42px * var(--ui-scale));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(18px * var(--ui-scale));
+  padding-bottom: calc(16px * var(--ui-scale));
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+.notificationRuleSaveButton {
+  min-width: calc(94px * var(--ui-scale));
+  min-height: calc(36px * var(--ui-scale));
+  padding: calc(8px * var(--ui-scale)) calc(14px * var(--ui-scale));
+  border: 1px solid var(--color-action-primary);
+  border-radius: 7px;
+  color: var(--color-text-on-accent);
+  background: var(--color-action-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
 .notificationRuleSaveButton:hover:not(:disabled) { border-color: var(--color-action-primary-hover); background: var(--color-action-primary-hover); }
 .notificationRuleSaveButton:focus-visible { outline: 2px solid var(--color-action-border); outline-offset: 2px; }
 .notificationRuleSaveButton:disabled { border-color: var(--color-border); color: var(--color-text-muted); background: var(--color-canvas-subtle); cursor: default; opacity: 0.78; }
-.notificationRuleField { width: min(206px, 100%); display: grid; gap: 7px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
-.notificationTimeSpinner { min-height: 62px; display: grid; grid-template-columns: minmax(58px, 1fr) auto minmax(58px, 1fr); align-items: center; gap: 2px; padding: 4px 8px; border: 1px solid var(--color-border-strong); border-radius: 8px; color: var(--color-text-primary); background: var(--color-surface); box-shadow: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.03); }
+.notificationRuleField {
+  width: min(calc(206px * var(--ui-scale)), 100%);
+  display: grid;
+  gap: calc(7px * var(--ui-scale));
+  color: var(--color-text-secondary-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+.notificationTimeSpinner {
+  min-height: calc(62px * var(--ui-scale));
+  display: grid;
+  grid-template-columns: minmax(calc(58px * var(--ui-scale)), 1fr) auto minmax(calc(58px * var(--ui-scale)), 1fr);
+  align-items: center;
+  gap: calc(2px * var(--ui-scale));
+  padding: calc(4px * var(--ui-scale)) calc(8px * var(--ui-scale));
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.03);
+}
 .notificationTimeSpinner:focus-within { border-color: var(--color-action-primary); outline: 2px solid var(--color-action-border); outline-offset: 1px; }
-.notificationTimePart { min-width: 0; display: grid; grid-template-rows: 15px 24px 15px; place-items: center; border-radius: 7px; outline: none; }
+.notificationTimePart {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: calc(15px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(15px * var(--ui-scale));
+  place-items: center;
+  border-radius: 7px;
+  outline: none;
+}
 .notificationTimePart:focus-visible { background: var(--color-action-surface); outline: 2px solid var(--color-action-border); outline-offset: -2px; }
-.notificationTimePart > button { width: 28px; height: 15px; display: grid; place-items: center; justify-self: center; padding: 0; border: 0; border-radius: 5px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
+.notificationTimePart > button {
+  width: calc(28px * var(--ui-scale));
+  height: calc(15px * var(--ui-scale));
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
 .notificationTimePart > button:hover { color: var(--color-action-primary-hover); background: transparent; }
 .notificationTimePart > button:focus,
 .notificationTimePart > button:focus-visible { outline: none; }
@@ -36,18 +123,26 @@
 .notificationTimePart strong { min-width: 38px; color: var(--color-text-primary); font-size: 18px; font-variant-numeric: tabular-nums; line-height: 1; text-align: center; }
 .notificationTimeSpinner.empty .notificationTimePart strong { color: var(--color-text-muted); font-size: 14px; }
 .notificationTimeSeparator { color: var(--color-text-secondary-strong); font-size: 18px; font-weight: 800; line-height: 1; }
-.notificationChoiceGroup { margin: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 7px; }
+.notificationChoiceGroup { margin: 0; padding: calc(12px * var(--ui-scale)); border: 1px solid var(--color-border); border-radius: 7px; }
 .notificationChoiceGroup legend { padding: 0 5px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
-.notificationChoiceGroup > div { display: flex; flex-wrap: wrap; gap: 9px 16px; }
+.notificationChoiceGroup > div { display: flex; flex-wrap: wrap; gap: calc(9px * var(--ui-scale)) calc(16px * var(--ui-scale)); }
 .notificationChoiceGroup label { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); cursor: pointer; font-size: 12px; }
-.notificationManuscripts { display: grid; gap: 8px; }
+.notificationManuscripts { display: grid; gap: calc(8px * var(--ui-scale)); }
 .notificationManuscripts > span { color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
 .notificationSelectedManuscripts { display: flex; flex-wrap: wrap; gap: 7px; }
 .notificationSelectedManuscripts button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--color-action-border-subtle); border-radius: 999px; color: var(--color-action-primary); background: var(--color-action-surface); cursor: pointer; font: inherit; font-size: 11px; }
 .notificationSelectedManuscripts svg { width: 14px; height: 14px; }
 .notificationManuscriptResults { max-height: 230px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface); }
 .notificationManuscriptResults > p { margin: 0; padding: 14px; text-align: center; font-size: 12px; }
-.notificationManuscriptResults label { min-height: 42px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 8px 10px; cursor: pointer; }
+.notificationManuscriptResults label {
+  min-height: calc(42px * var(--ui-scale));
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(9px * var(--ui-scale));
+  padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  cursor: pointer;
+}
 .notificationManuscriptResults label + label { border-top: 1px solid var(--color-border); }
 .notificationManuscriptResults label:hover { background: var(--color-action-surface); }
 .notificationManuscriptResults span { overflow: hidden; color: var(--color-text-primary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }

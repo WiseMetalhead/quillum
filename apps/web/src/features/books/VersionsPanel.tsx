@@ -540,7 +540,7 @@ export function VersionsPanel({
                   </div>
                 )}
               </div>
-              <div className={`versionActions ${accessMode === 'editor' ? 'editorAccess' : ''}`}>
+              <div className="versionActions">
                 <button type="button" className="spaceButton" disabled={busyId !== null} onClick={() => void openDetail(version, 'view')}>{t('versions.view')}</button>
                 <button type="button" className="spaceButton" disabled={busyId !== null} onClick={() => void openDetail(version, 'compare')}>{t('versions.compare')}</button>
                 {accessMode === 'owner' && <button type="button" className="spaceButton primary" disabled={busyId !== null} onClick={() => setConfirmAction({ kind: 'restore', version })}>{t('versions.restore')}</button>}

@@ -40,6 +40,8 @@ test('Ideas image, text, and audio notes use the staged responsive contracts', a
   assert.match(textEditorStyles, /\.ideasTextEditorActionGroup button span \{ display: none; \}/)
   assert.match(ideas, /\}, \[items\.length, loading\]\)/)
   assert.match(ideasStyles, /\.ideasViewerImage img \{[\s\S]*?width: 100%;[\s\S]*?height: 100%;[\s\S]*?object-fit: contain;/)
+  assert.match(ideasStyles, /\.ideasFeedInner \{[^}]*width: 100%;[^}]*padding: [^;]*var\(--ideas-feed-gap\)[^;]*;/)
+  assert.match(ideasStyles, /\.ideasMasonry \{[^}]*gap: var\(--ideas-feed-gap\);/)
   assert.match(ideasStyles, /@media \(max-width: 520px\)[\s\S]*?\.ideasToolbar \{[\s\S]*?width: 100%;[\s\S]*?grid-template-columns: minmax\(0, 1fr\);[\s\S]*?justify-content: stretch;/)
   assert.match(ideasStyles, /@media \(max-width: 520px\)[\s\S]*?\.ideasToolbar h1 \{[\s\S]*?min-height: 56px;/)
   assert.match(ideasStyles, /\.ideasViewerBackdrop\.mobileFullViewBackdrop \{[\s\S]*?z-index: 19;[\s\S]*?inset: var\(--app-header-height\) 0 0;/)

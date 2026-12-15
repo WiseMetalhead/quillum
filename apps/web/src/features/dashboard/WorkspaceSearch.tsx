@@ -24,7 +24,7 @@ type Props = {
   onSelect: (result: WorkspaceSearchResult) => void
   contextualSearch?: ActiveContextualWorkspaceSearch | null
   showAuthor?: boolean
-  presentation?: 'hero' | 'header' | 'mobileOverlay'
+  presentation: 'header' | 'mobileOverlay'
   clearOnSelect?: boolean
   disabled?: boolean
   onEscape?: () => void
@@ -54,7 +54,7 @@ export function WorkspaceSearch({
   onSelect,
   contextualSearch = null,
   showAuthor = false,
-  presentation = 'hero',
+  presentation,
   clearOnSelect = false,
   disabled = false,
   onEscape,
@@ -247,7 +247,7 @@ export function WorkspaceSearch({
 
   return (
     <div
-      className={`workspaceSearchHost ${presentation !== 'hero' ? `${presentation}WorkspaceSearchHost` : ''} ${contextualSearch ? 'contextualWorkspaceSearchHost' : ''} ${disabled ? 'disabled' : ''}`.trim()}
+      className={`workspaceSearchHost ${presentation}WorkspaceSearchHost ${contextualSearch ? 'contextualWorkspaceSearchHost' : ''} ${disabled ? 'disabled' : ''}`.trim()}
       ref={rootRef}
     >
       <form className="workspaceSearch" role="search" onSubmit={submitSearch}>

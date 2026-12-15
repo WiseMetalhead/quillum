@@ -44,7 +44,6 @@ test('editor manuscript access opens only the grant-scoped editor capability', a
   const returnMenu = app.slice(returnMenuStart, returnMenuEnd)
 
   assert.match(app, /mode=\{authorWorkspaceActive \? 'owner' : 'editor'\}/)
-  assert.match(app, /if \(route\) return `\/manuscripts\/\$\{route\.manuscriptId\}\/editor`/)
   assert.match(returnMenu, /\{authorWorkspaceActive && \([\s\S]*openSection\('ideas'\)/)
   assert.match(returnMenu, /editorManuscripts\.title/)
   assert.match(library, /apiQuery<\{ items: AvailableManuscript\[\] \}>\([\s\S]{0,80}'\/api\/editor\/manuscripts\/'/)
@@ -94,32 +93,20 @@ test('editor manuscript access copy has English and Russian parity', () => {
 
 test('editor workspace search stays grant-scoped and reuses the shared interaction', async () => {
   const sourceRoot = new URL('../src/', import.meta.url)
-  const [app, editorDashboard, sharedSearch, searchConfig, styles] = await Promise.all([
+  const [app, sharedSearch, searchConfig] = await Promise.all([
     readFile(new URL('App.tsx', sourceRoot), 'utf8'),
-    readFile(new URL('features/dashboard/EditorDashboardPage.tsx', sourceRoot), 'utf8'),
     readFile(new URL('features/dashboard/WorkspaceSearch.tsx', sourceRoot), 'utf8'),
     readFile(new URL('features/dashboard/workspaceSearchConfig.ts', sourceRoot), 'utf8'),
-    readFile(new URL('features/dashboard/EditorDashboardPage.css', sourceRoot), 'utf8'),
   ])
 
-  assert.match(editorDashboard, /endpoint="\/api\/editor\/workspace\/search\/"/)
-  assert.match(editorDashboard, /kinds=\{EDITOR_WORKSPACE_SEARCH_KINDS\}/)
+  assert.match(app, /<HeaderWorkspaceSearch[\s\S]*'\/api\/editor\/workspace\/search\/'/)
+  assert.match(app, /kinds=\{authorWorkspaceActive[\s\S]{0,100}: EDITOR_WORKSPACE_SEARCH_KINDS\}/)
   assert.match(searchConfig, /EDITOR_WORKSPACE_SEARCH_KINDS[\s\S]*'manuscript',[\s\S]*'document'/)
-  assert.match(editorDashboard, /showAuthor/)
+  assert.match(app, /showAuthor=\{!authorWorkspaceActive\}/)
   assert.match(sharedSearch, /window\.setTimeout\(async \(\) => \{/)
   assert.match(sharedSearch, /\}, 250\)/)
   assert.match(sharedSearch, /event\.key === 'ArrowDown'/)
   assert.match(sharedSearch, /navigator\.onLine/)
-  assert.match(styles, /url\('\/workspace-background\.webp'\)/)
-  assert.match(styles, /\.editorWorkspaceHomeWorkspace \{[\s\S]*padding: 0;/)
-  assert.match(styles, /\.editorWorkspaceHomeWorkspace \.workspaceInner \{[\s\S]*width: 100%;/)
-  assert.match(styles, /mask-image: radial-gradient/)
-  assert.match(styles, /mask-image: linear-gradient/)
-  assert.match(styles, /\.editorWorkspaceHero \{[\s\S]*overflow: hidden;/)
-  assert.match(styles, /\.editorWorkspaceHero:has\(\.workspaceSearchResults\) \{[\s\S]{0,80}overflow: visible;/)
-  assert.match(styles, /@media \(min-width: 861px\) \{[\s\S]*\.workspace\.editorWorkspaceHomeWorkspace \{[\s\S]*height: calc\(100dvh - var\(--app-header-height\)\);[\s\S]*overflow-x: hidden;[\s\S]*overflow-y: auto;/)
-  assert.match(styles, /\.editorWorkspaceHomeWorkspace \.workspaceInner,[\s\S]*\.editorWorkspaceHome,[\s\S]*\.editorWorkspaceHero \{[\s\S]*height: 100%;[\s\S]*min-height: 0;/)
-  assert.match(app, /<EditorDashboardPage[\s\S]{0,160}onOpenSearchResult=\{openWorkspaceSearchResult\}/)
   assert.match(app, /if \(authorWorkspaceActive\) prefetchManuscriptData\(nextManuscriptId\)/)
 })
 

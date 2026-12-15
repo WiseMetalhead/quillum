@@ -1,31 +1,57 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import {
+  MANUSCRIPTS_PATH,
+  authenticatedAppPath,
+  authorWorkspaceRequiredForPath,
+  canonicalAppPath,
+  sectionFromPath,
+} from '../src/appRoutes.ts'
 
-test('Writer Workspace home keeps bookmarks before compact bottom statistics', async () => {
-  const sourceRoot = new URL('../src/', import.meta.url)
-  const [dashboard, app, navigation, sharedStyles, responsiveStyles] = await Promise.all([
-    readFile(new URL('features/dashboard/DashboardPage.tsx', sourceRoot), 'utf8'),
-    readFile(new URL('App.tsx', sourceRoot), 'utf8'),
-    readFile(new URL('api/navigationData.ts', sourceRoot), 'utf8'),
-    readFile(new URL('styles/shared.css', sourceRoot), 'utf8'),
-    readFile(new URL('styles/responsive.css', sourceRoot), 'utf8'),
+const writer = { feedEnabled: true, isSuperuser: false }
+const editor = { feedEnabled: false, isSuperuser: false }
+const manuscriptId = 'c85ee872-a0a2-4c0c-824c-6e9a326d483e'
+
+test('both workspaces land on Manuscripts, including from the old home URL', () => {
+  for (const path of ['/', '/workspace', '/workspace/', '/books', '/manuscripts/']) {
+    assert.equal(canonicalAppPath(path), MANUSCRIPTS_PATH)
+  }
+  for (const path of ['/', '/workspace', '/login', '/registration', '/forgot-password', '/manuscripts']) {
+    assert.equal(authenticatedAppPath(path, writer, 'author'), MANUSCRIPTS_PATH)
+    assert.equal(authenticatedAppPath(path, editor, 'editor'), MANUSCRIPTS_PATH)
+  }
+  assert.equal(sectionFromPath(MANUSCRIPTS_PATH), 'manuscripts')
+})
+
+test('library landing retains explicit routes available in the active workspace', () => {
+  const overview = `/manuscripts/${manuscriptId}`
+  const editorPath = `${overview}/editor`
+  for (const path of [overview, `${overview}/boards`, editorPath, '/ideas', '/feed', '/settings']) {
+    assert.equal(authenticatedAppPath(path, writer, 'author'), path)
+  }
+  assert.equal(authenticatedAppPath(`/books/${manuscriptId}/boards`, writer, 'author'), `${overview}/boards`)
+  assert.equal(authenticatedAppPath(`${overview}/boards`, editor, 'editor'), editorPath)
+  assert.equal(authenticatedAppPath(editorPath, editor, 'editor'), editorPath)
+  assert.equal(authenticatedAppPath('/settings', editor, 'editor'), '/settings')
+  assert.equal(authenticatedAppPath('/admin', { ...editor, isSuperuser: true }, 'editor'), '/admin')
+  for (const path of ['/ideas', '/feed', '/admin', `/manuscripts/series/${manuscriptId}`]) {
+    assert.equal(authenticatedAppPath(path, editor, 'editor'), MANUSCRIPTS_PATH)
+  }
+  assert.equal(authorWorkspaceRequiredForPath(`/books/${manuscriptId}/boards`), true)
+  assert.equal(authorWorkspaceRequiredForPath(editorPath), false)
+  assert.equal(authorWorkspaceRequiredForPath('/workspace'), false)
+})
+
+test('installed app and offline retry use Manuscripts and the shell omits home-data prefetch', async () => {
+  const [manifest, offlinePage, app, navigation] = await Promise.all([
+    readFile(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+    readFile(new URL('../public/offline.html', import.meta.url), 'utf8'),
+    readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/api/navigationData.ts', import.meta.url), 'utf8'),
   ])
-
-  const heroIndex = dashboard.indexOf('<section className="workspaceGreeting"')
-  const bookmarksIndex = dashboard.indexOf('<section className="workspaceUsefulLinksCard"')
-  const statsIndex = dashboard.indexOf('<section className="workspaceStatsGrid"')
-
-  assert.ok(heroIndex >= 0)
-  assert.ok(bookmarksIndex > heroIndex)
-  assert.ok(statsIndex > bookmarksIndex)
-  assert.doesNotMatch(dashboard, /workspaceContinue|dashboard\/recent-work|recentWork/)
-  assert.doesNotMatch(navigation, /dashboard\/recent-work/)
-  assert.doesNotMatch(app, /<DashboardPage[\s\S]{0,160}onOpenEditorDocument=/)
-
-  assert.match(sharedStyles, /\.workspaceHomeGrid \{[\s\S]{0,240}grid-template-rows: auto auto minmax\(0, 1fr\) auto;/)
-  assert.match(sharedStyles, /\.workspaceStatsGrid \{[\s\S]{0,180}grid-row: 4;[\s\S]{0,180}1080px/)
-  assert.match(sharedStyles, /min-height: max\(100%, 640px\)/)
-  assert.doesNotMatch(responsiveStyles, /\.workspaceHomeGrid \{[\s\S]{0,100}zoom:/)
-  assert.match(responsiveStyles, /\.workspaceUsefulLinksCard,[\s\S]{0,80}\.workspaceStatsGrid \{[\s\S]{0,80}width: calc\(100% - 32px\)/)
+  assert.equal(JSON.parse(manifest).start_url, MANUSCRIPTS_PATH)
+  assert.match(offlinePage, /href="\/manuscripts"/)
+  assert.doesNotMatch(app, /app\.workspace|<EditorDashboardPage|<DashboardPage/)
+  assert.doesNotMatch(navigation, /dashboard\/(stats|recent-work|useful-links)/)
 })

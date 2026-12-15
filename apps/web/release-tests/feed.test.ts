@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { MANUSCRIPTS_PATH, authenticatedAppPath } from '../src/appRoutes.ts'
 
 const root = new URL('../src/', import.meta.url)
 
@@ -25,8 +26,8 @@ test('Feed navigation is subscription-gated with independent categories and safe
     source('i18n/locales/ru.ts'),
   ])
 
-  assert.ok(app.includes("path === '/feed' && currentUser?.feedEnabled"))
-  assert.ok(app.includes("canonicalPath === '/feed' && !user.feedEnabled"))
+  assert.equal(authenticatedAppPath('/feed', { isSuperuser: false, feedEnabled: true }, 'author'), '/feed')
+  assert.equal(authenticatedAppPath('/feed', { isSuperuser: false, feedEnabled: false }, 'author'), MANUSCRIPTS_PATH)
   assert.ok(app.includes('user.feedEnabled && ('))
   assert.ok(!app.includes("path === '/news'"))
   assert.ok(feed.includes('user.newsEnabled'))

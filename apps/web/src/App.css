@@ -43,7 +43,6 @@
     height: 100%;
   }
 
-  .workspaceHomeWorkspace .appRouteLoadingState,
   .manuscriptLibraryWorkspace .appRouteLoadingState,
   .feedWorkspace .appRouteLoadingState,
   .ideasWorkspace .appRouteLoadingState {

@@ -33,17 +33,6 @@
     padding: 22px 20px 32px;
   }
 
-  .workspace.workspaceHomeWorkspace {
-    height: auto;
-    min-height: calc(100dvh - var(--app-header-height));
-    padding: 0;
-    overflow: visible;
-  }
-
-  .workspaceHomeWorkspace .workspaceInner {
-    height: auto;
-  }
-
   .sidebarWorkspace {
     padding: 0;
   }
@@ -149,73 +138,6 @@
 
   .pageHeader {
     flex-direction: column;
-  }
-
-  .workspaceHomeGrid {
-    height: auto;
-    min-height: calc(100dvh - var(--app-header-height));
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-  }
-
-  .workspaceGreeting {
-    min-height: clamp(400px, 56vh, 520px);
-    padding: 48px 24px 88px;
-  }
-
-  .workspaceGreeting::before,
-  .workspaceGreeting::after {
-    background-position: 61% 52%;
-  }
-
-  .workspaceGreeting h2 {
-    font-size: clamp(34px, 7vw, 48px);
-  }
-
-  .workspaceUsefulLinksCard {
-    grid-row: auto;
-    width: min(calc(100% - 40px), 720px);
-    padding-top: 26px;
-  }
-
-  .workspaceStatsGrid {
-    grid-row: auto;
-    width: min(calc(100% - 40px), 720px);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 6px;
-    padding: 13px 0 28px;
-  }
-
-  .workspaceUsefulLinksBody {
-    grid-template-columns: 1fr;
-  }
-
-  .workspaceBookmarkSection,
-  .workspaceBookmarkSection + .workspaceBookmarkSection {
-    gap: 14px;
-    padding: 0 0 24px;
-    border-left: 0;
-  }
-
-  .workspaceBookmarkSection + .workspaceBookmarkSection {
-    padding-top: 26px;
-    border-top: 1px solid var(--color-border-subtle);
-  }
-
-  .workspaceStatCard + .workspaceStatCard {
-    border-left: 0;
-  }
-
-  .workspaceStatCard {
-    padding: 14px 12px;
-  }
-
-  .workspaceStatCard:nth-child(even) {
-    border-left: 1px solid var(--color-border-subtle);
-  }
-
-  .workspaceStatCard:nth-child(n + 3) {
-    border-top: 1px solid var(--color-border-subtle);
   }
 
   .workspaceCard {
@@ -475,104 +397,6 @@
 
   .workspaceCard {
     padding: 20px;
-  }
-
-  .workspaceGreeting {
-    min-height: clamp(390px, 54vh, 470px);
-    padding: 38px 18px 76px;
-  }
-
-  .workspaceGreeting::before,
-  .workspaceGreeting::after {
-    background-position: 66% 52%;
-  }
-
-  .workspaceGreeting::after {
-    -webkit-mask-image: radial-gradient(ellipse 102% 78% at 50% 22%, #000 0%, #000 56%, transparent 100%);
-    mask-image: radial-gradient(ellipse 102% 78% at 50% 22%, #000 0%, #000 56%, transparent 100%);
-  }
-
-  .workspaceGreeting h2 {
-    font-size: clamp(31px, 9vw, 40px);
-  }
-
-  .workspaceUsefulLinksCard,
-  .workspaceStatsGrid {
-    width: calc(100% - 32px);
-  }
-
-  .workspaceUsefulLinksCard {
-    padding-top: 22px;
-  }
-
-  .workspaceStatsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-bottom: 24px;
-  }
-
-  .workspaceStatCard {
-    grid-template-columns: 25px minmax(0, 1fr);
-    gap: 7px;
-    padding: 13px 9px;
-  }
-
-  .workspaceStatIcon {
-    width: 25px;
-    height: 25px;
-  }
-
-  .workspaceStatIcon svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  .workspaceUsefulLinkForm {
-    grid-template-columns: 1fr 32px;
-  }
-
-  .workspaceUsefulLinkForm input {
-    grid-column: 1 / -1;
-  }
-
-  .workspaceMobileLinkSheetForm {
-    display: grid;
-    gap: 16px;
-    padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .workspaceMobileLinkSheetForm label {
-    min-width: 0;
-    display: grid;
-    gap: 7px;
-    color: var(--color-text-secondary);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .workspaceMobileLinkSheetForm input {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 8px;
-    color: var(--color-text-primary);
-    background: var(--color-surface);
-  }
-
-  .workspaceMobileLinkSheetForm input:focus {
-    border-color: var(--color-action-border);
-    outline: 2px solid var(--color-action-border-subtle);
-    outline-offset: 1px;
-  }
-
-  button.workspaceMobileLinkSave {
-    width: 100%;
-    min-height: 46px;
-    display: block;
-    margin-top: 4px;
-    justify-content: center;
-    text-align: center;
   }
 
   .workspaceCard h2 {

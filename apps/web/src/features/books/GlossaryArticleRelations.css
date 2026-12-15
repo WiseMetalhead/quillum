@@ -20,8 +20,9 @@
 .glossaryRelationColor legend {
   margin-bottom: 8px;
   padding: 0;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-semibold);
 }
 
 .glossaryArticleRelations p,
@@ -49,7 +50,8 @@
 
 .glossaryRelationGroup h3 {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   margin-bottom: 4px;
 }
 
@@ -78,7 +80,8 @@
   flex: 1 1 auto;
   min-width: 0;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
   overflow-wrap: anywhere;
 }
 
@@ -88,13 +91,14 @@
 
 .glossaryRelationRowContent p {
   white-space: pre-wrap;
-  line-height: 1.5;
+  line-height: var(--text-line-body);
 }
 
 .glossaryRelationType {
   color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
 }
 
 .glossaryRelationRow > button.glossaryRelationIconAction {
@@ -163,7 +167,8 @@
 .glossaryRelationObject > span,
 .glossaryRelationCandidates button > span {
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryRelationCandidates {
@@ -307,7 +312,8 @@ button.glossaryRelationPreset:is(:hover, :focus-visible, [aria-pressed='true']) 
   gap: 6px;
   margin: 12px 24px 0;
   background: var(--color-surface-subtle);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   overflow-wrap: anywhere;
 }
 
@@ -435,8 +441,9 @@ button.glossaryRelationPreset:is(:hover, :focus-visible, [aria-pressed='true']) 
 
   .glossaryRelationMobileFieldForm .dialogField > span {
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .glossaryRelationFixed {

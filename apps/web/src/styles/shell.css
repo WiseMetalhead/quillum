@@ -1,9 +1,28 @@
 .shell {
+  --workspace-sidebar-width: calc(280px * var(--ui-scale));
+  --workspace-toolbar-height: calc(62px * var(--ui-scale));
   min-height: 100dvh;
   padding-top: var(--app-header-height);
   background:
     linear-gradient(180deg, var(--color-surface) 0%, var(--color-canvas) 52%, var(--color-canvas-subtle) 100%);
   color: var(--color-text-primary);
+}
+
+.shell :where([role="dialog"], [role="alertdialog"], dialog) {
+  --ui-scale: 1;
+}
+
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+  .shell.authenticatedShell {
+    --ui-scale: 0.9;
+    --app-header-height: calc(60px * var(--ui-scale));
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1180px) and (hover: hover) and (pointer: fine) {
+  .shell.authenticatedShell {
+    --workspace-sidebar-width: calc(230px * var(--ui-scale));
+  }
 }
 
 .appHeader {
@@ -15,8 +34,8 @@
   height: var(--app-header-height);
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 28px;
+  gap: calc(20px * var(--ui-scale));
+  padding: 0 calc(28px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   background: rgb(var(--color-surface-rgb) / 0.92);
   box-shadow: 0 10px 30px rgb(var(--color-shadow-rgb) / 0.04);
@@ -28,17 +47,18 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(9px * var(--ui-scale));
   flex: 0 0 auto;
   color: var(--color-text-primary);
-  font-size: 18px;
-  font-weight: 800;
+  font-size: var(--text-size-brand);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-brand);
   letter-spacing: 0;
 }
 
 .brandMark {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,8 +66,8 @@
 }
 
 .brandMark img {
-  width: 32px;
-  height: 32px;
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   display: block;
 }
 
@@ -85,29 +105,58 @@ button.brandButton:disabled {
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.manuscriptNav {
-  gap: 6px;
+  gap: calc(6px * var(--ui-scale));
 }
 
 .headerDivider {
   width: 1px;
-  height: 28px;
+  height: calc(28px * var(--ui-scale));
   flex: 0 0 auto;
   background: var(--color-border);
 }
 
-.sectionMenu {
-  position: relative;
-  display: flex;
-  align-items: center;
+.manuscriptNav {
+  min-width: 0;
 }
 
-button.sectionMenuButton {
-  width: 34px;
-  height: 34px;
+.manuscriptNavTabs {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+  overflow: clip;
+}
+
+.manuscriptNavGroup {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--ui-scale));
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.manuscriptNavGroup[inert] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(12px);
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s 160ms;
+}
+
+.manuscriptNavMain[inert] {
+  transform: translateX(-12px);
+}
+
+.manuscriptNavGroup .navItem:focus-visible {
+  outline-offset: -2px;
+}
+
+button.manuscriptNavSwitch {
+  width: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
   padding: 0;
@@ -118,51 +167,55 @@ button.sectionMenuButton {
   cursor: pointer;
 }
 
-button.sectionMenuButton:hover {
+button.manuscriptNavSwitch:hover:not(:disabled),
+button.manuscriptNavSwitch[aria-expanded="true"] {
   border-color: var(--color-action-border-subtle);
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface);
 }
 
-.sectionMenuButton svg {
-  width: 20px;
-  height: 20px;
+button.manuscriptNavSwitch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.manuscriptNavSwitch svg {
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 160ms ease;
 }
 
-.sectionDropdown {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 12px);
-  left: 0;
-  width: 180px;
-  padding: 7px;
-  border: 1px solid var(--color-border);
-  border-radius: 9px;
-  background: var(--color-surface);
-  box-shadow: 0 18px 42px rgb(var(--color-shadow-rgb) / 0.14);
+.manuscriptNavSwitch[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
-.sectionDropdown .dropdownItem {
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .manuscriptNavGroup,
+  .manuscriptNavGroup[inert],
+  .manuscriptNavSwitch svg {
+    transition: none;
+  }
 }
 
 .navItem {
-  min-height: 36px;
+  min-height: calc(36px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: calc(8px * var(--ui-scale));
+  padding: 0 calc(12px * var(--ui-scale));
   border: 0;
   border-radius: 8px;
   color: var(--color-text-secondary);
   background: transparent;
   font: inherit;
-  font-weight: 600;
+  font-size: var(--text-size-nav);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -177,8 +230,8 @@ button.sectionMenuButton:hover {
 }
 
 .navIcon {
-  width: 19px;
-  height: 19px;
+  width: calc(19px * var(--ui-scale));
+  height: calc(19px * var(--ui-scale));
   flex: 0 0 auto;
 }
 
@@ -186,7 +239,7 @@ button.sectionMenuButton:hover {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(10px * var(--ui-scale));
   margin-left: auto;
 }
 
@@ -208,7 +261,8 @@ button.guestServicePageReturn {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -249,8 +303,8 @@ button.themeToggle:focus-visible {
 }
 
 .notificationButton svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
 }
 
 .profileMenu {
@@ -353,8 +407,9 @@ button.mobileNavigationItem {
   align-items: center;
   gap: 11px;
   padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--text-size-nav);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
 }
 
 .mobileNavigationItem > svg {
@@ -400,7 +455,8 @@ button.mobileNavigationUser {
 
 .mobileNavigationUser strong {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -464,7 +520,7 @@ button.mobileNavigationUser {
   color: var(--color-text-primary);
   background: transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -476,7 +532,7 @@ button.mobileNavigationUser {
   border-radius: 50%;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
   text-transform: uppercase;
 }
 
@@ -484,6 +540,12 @@ button.mobileNavigationUser {
   width: 32px;
   height: 32px;
   font-size: 13px;
+}
+
+.profileButton > .avatar {
+  width: calc(32px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
 }
 
 .avatar img,
@@ -542,7 +604,7 @@ button.mobileNavigationUser {
 .profileSummary span {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-weight: 800;
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -561,7 +623,7 @@ button.mobileNavigationUser {
 .dropdownItem.workspaceSwitcherItem,
 button.mobileWorkspaceSwitcherItem {
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .workspaceSwitcherItem {
@@ -601,7 +663,7 @@ button.mobileWorkspaceSwitcherItem {
 
 .workspace {
   min-height: calc(100dvh - var(--app-header-height));
-  padding: 28px 40px 40px;
+  padding: calc(28px * var(--ui-scale)) calc(40px * var(--ui-scale)) calc(40px * var(--ui-scale));
 }
 
 .workspaceInner {

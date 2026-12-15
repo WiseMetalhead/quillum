@@ -40,8 +40,9 @@
   border-radius: 6px;
   color: var(--color-text-muted);
   background: transparent;
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   cursor: pointer;
 }
 
@@ -94,7 +95,8 @@
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
   outline: 0;
 }
 
@@ -111,7 +113,8 @@
   color: var(--color-text-secondary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .glossaryInspectorFilters .customSelectButton:focus-visible {
@@ -136,14 +139,16 @@
   margin: 0 0 7px;
   padding: 0 2px;
   color: var(--color-text-secondary-strong);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .glossaryInspectorGroup > h3 span {
   color: var(--color-text-subtle);
-  font-size: 9px;
-  font-weight: 600;
+  font-size: var(--text-size-micro);
+  line-height: var(--text-line-tight);
+  font-weight: var(--text-weight-semibold);
 }
 
 .glossaryInspectorCards {
@@ -216,13 +221,15 @@
 }
 
 .glossaryInspectorOpen strong {
-  font-size: 12px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
 }
 
 .glossaryInspectorOpen small {
   margin-top: 3px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryInspectorCards article > button:last-child {
@@ -270,7 +277,8 @@
   border-radius: 6px;
   color: var(--color-text-secondary);
   background: transparent;
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   cursor: pointer;
 }
 
@@ -319,7 +327,8 @@
 .glossaryInspectorReader h3 {
   margin: 0;
   color: var(--color-text-strong);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .glossaryInspectorReader header p {
@@ -327,8 +336,8 @@
   margin: 4px 0 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -341,7 +350,8 @@
   border: 1px solid var(--color-border);
   border-radius: 8px;
   color: var(--color-text-secondary-strong);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .glossaryInspectorToc strong {
@@ -356,7 +366,8 @@
   border: 0;
   color: var(--color-text-muted);
   background: transparent;
-  font-size: 10px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -378,8 +389,8 @@
   min-height: 0;
   padding: 14px;
   overflow-wrap: anywhere;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-reading);
 }
 
 .glossaryInspectorReader .glossaryTiptap .tableWrapper {
@@ -454,7 +465,8 @@
 .glossaryInspectorOutgoing h4 {
   margin: 0 0 5px;
   color: var(--color-text-secondary-strong);
-  font-size: 11px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
 }
 
 .glossaryInspectorOutgoing button {
@@ -467,7 +479,8 @@
   border-bottom: 1px solid var(--color-border-subtle);
   color: var(--color-text-secondary-strong);
   background: transparent;
-  font-size: 11px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -480,7 +493,8 @@
 .glossaryInspectorOutgoing small {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 9px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

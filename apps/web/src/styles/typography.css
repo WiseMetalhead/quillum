@@ -1,0 +1,48 @@
+:root {
+  --font-interface:
+    "Noto Sans Variable", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Heading, panel, card and list hierarchy. */
+  --text-size-display: clamp(1.75rem, 4vw, 2.625rem);
+  --text-size-heading-large: 1.5rem;
+  --text-size-page: 1.25rem;
+  --text-size-page-mobile: 1rem;
+  --text-size-section: 1rem;
+  --text-size-title: 0.875rem;
+
+  /* Running copy, form labels, values and interactive text. */
+  --text-size-body: 0.875rem;
+  --text-size-body-small: 0.8125rem;
+  --text-size-label: 0.8125rem;
+  --text-size-field: 0.875rem;
+  --text-size-field-small: 0.8125rem;
+  --text-size-field-touch: 1rem;
+  --text-size-action: 0.8125rem;
+  --text-size-action-small: 0.75rem;
+  --text-size-nav: 0.875rem;
+
+  /* Secondary data, small counters and prominent numerical values. */
+  --text-size-meta: 0.75rem;
+  --text-size-badge: 0.6875rem;
+  --text-size-micro: 0.625rem;
+  --text-size-stat: 1.25rem;
+  --text-size-stat-large: 1.75rem;
+  --text-size-brand: 1.125rem;
+  --text-size-reading: 1rem;
+
+  --text-weight-regular: 400;
+  --text-weight-medium: 500;
+  --text-weight-semibold: 600;
+  --text-weight-bold: 700;
+  --text-weight-brand: 800;
+
+  --text-line-heading: 1.25;
+  --text-line-title: 1.35;
+  --text-line-body: 1.5;
+  --text-line-reading: 1.65;
+  --text-line-control: 1.25;
+  --text-line-meta: 1.4;
+  --text-line-tight: 1;
+}

@@ -38,8 +38,8 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 15px;
-  line-height: 1.3;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

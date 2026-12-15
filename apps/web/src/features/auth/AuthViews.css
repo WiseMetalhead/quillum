@@ -61,7 +61,8 @@
 
 .authCardHeader h1 {
   margin-bottom: 6px;
-  font-size: 23px;
+  font-size: var(--text-size-heading-large);
+  line-height: var(--text-line-heading);
 }
 
 .authCardHeader p {
@@ -73,8 +74,9 @@
   display: grid;
   gap: 6px;
   color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .inputShell {
@@ -127,6 +129,9 @@
   outline: 0;
   color: var(--color-text-primary);
   background: transparent;
+  font-size: var(--text-size-field);
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-control);
 }
 
 .inputShell input:focus {
@@ -143,7 +148,8 @@
   align-items: center;
   gap: 16px;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .rememberOption {
@@ -151,7 +157,8 @@
   align-items: center;
   gap: 8px;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
   cursor: pointer;
 }
 
@@ -168,8 +175,8 @@
   align-items: flex-start;
   gap: 9px;
   color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   cursor: pointer;
 }
 
@@ -185,7 +192,7 @@
 
 .agreementOption a {
   color: var(--color-action-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -197,7 +204,7 @@
 .authTextLink {
   color: var(--color-action-primary);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -226,8 +233,8 @@
   align-items: center;
   gap: 8px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.25;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .passwordRequirement svg {
@@ -255,7 +262,9 @@
   gap: 10px;
   border: 0;
   border-radius: 8px;
-  font-weight: 800;
+  font-size: var(--text-size-action);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-control);
   box-shadow: none;
   cursor: pointer;
 }
@@ -294,8 +303,9 @@ button.secondaryAction:disabled {
   align-items: center;
   gap: 12px;
   color: var(--color-text-subtle);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
   text-transform: lowercase;
 }
 
@@ -329,7 +339,8 @@ button.secondaryAction:disabled {
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   background: rgb(var(--color-surface-rgb) / 0.84);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .authFooter nav {
@@ -413,7 +424,8 @@ button.authLanguageButton:focus-visible {
   color: var(--color-text-secondary);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }

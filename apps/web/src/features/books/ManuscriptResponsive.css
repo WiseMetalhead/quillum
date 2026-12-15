@@ -177,8 +177,9 @@
     color: var(--color-text-secondary-strong);
     background: transparent;
     font: inherit;
-    font-size: 13px;
-    font-weight: 650;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
+    font-weight: var(--text-weight-semibold);
     cursor: pointer;
   }
 
@@ -249,8 +250,8 @@
   .bookItemDeleteSheet > header h2,
   .bookItemCreateSheet > header h2 {
     margin: 0;
-    font-size: 16px;
-    line-height: 1.3;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 
@@ -340,7 +341,8 @@
     height: 38px;
     padding: 6px 4px;
     overflow: hidden;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -480,7 +482,7 @@
 
   .editorMobileFormatScroll::-webkit-scrollbar { display: none; }
   .editorMobileBlockStyle > span,
-  .editorMobileHeadingMark { min-width: 24px; font-size: 11px; font-weight: 800; }
+  .editorMobileHeadingMark { min-width: 24px; font-size: 11px; font-weight: var(--text-weight-brand); }
   .editorMobileToolbar .saveStatusButton { width: 36px; height: 36px; }
   .editorMobileToolbar button.saveStatusButton.saved { color: var(--color-success); }
   .editorMobileToolbar button.saveStatusButton.dirty,
@@ -523,8 +525,9 @@
     color: var(--color-text-secondary-strong);
     background: var(--color-canvas-subtle);
     font: inherit;
-    font-size: 12px;
-    font-weight: 650;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     cursor: pointer;
   }
 
@@ -575,7 +578,7 @@
   }
 
   .editorMobileSettingsDialog > header > div { grid-column: 2; }
-  .editorMobileSettingsDialog > header h2 { margin: 0; font-size: 16px; text-align: center; }
+  .editorMobileSettingsDialog > header h2 { margin: 0; font-size: var(--text-size-section); line-height: var(--text-line-heading); text-align: center; }
   .editorMobileSettingsDialog .standardDialogMobileBack { display: grid; }
   .editorMobileSettingsDialog .standardDialogClose { display: none; }
   .editorMobileSettingsDialog .standardDialogContent { overflow-y: auto; }
@@ -610,15 +613,15 @@
   button.editorMobileSettingLink strong,
   .editorMobileSettingToggle strong {
     color: var(--color-text-primary);
-    font-size: 14px;
-    line-height: 1.3;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   button.editorMobileSettingLink small,
   .editorMobileSettingToggle small {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   button.editorMobileSettingLink > svg {
@@ -684,8 +687,9 @@
     color: var(--color-text-secondary-strong);
     background: transparent;
     font: inherit;
-    font-size: 14px;
-    font-weight: 650;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }
@@ -698,13 +702,13 @@
     gap: 3px;
     padding: 16px 4px 6px;
     color: var(--color-text-secondary-strong);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .editorMobileSettingSheetHeading > strong,
-  strong.editorMobileSettingSheetHeading { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  .editorMobileSettingSheetHeading > small { color: var(--color-text-muted); font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: normal; }
+  strong.editorMobileSettingSheetHeading { font-size: var(--text-size-label); line-height: var(--text-line-title); text-transform: uppercase; letter-spacing: .04em; }
+  .editorMobileSettingSheetHeading > small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-regular); text-transform: none; letter-spacing: normal; }
   .editorMobileSettingSheetHeading.disabled { color: var(--color-text-muted); opacity: .62; }
   .editorMobileSettingChoicePlaceholder { width: 21px; height: 21px; flex: 0 0 21px; }
 
@@ -751,7 +755,8 @@
   .spellcheckDictionaryMobileDialog > header h2 {
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -815,12 +820,14 @@
 
   button.spellcheckDictionaryMobileLink strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   button.spellcheckDictionaryMobileLink small {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   button.spellcheckDictionaryMobileLink > svg {
@@ -880,7 +887,8 @@
   .spellcheckDictionarySectionDialog > header h2 {
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -907,8 +915,9 @@
     display: grid;
     gap: 6px;
     color: var(--color-text-secondary-strong);
-    font-size: 12px;
-    font-weight: 650;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-semibold);
   }
 
   .spellcheckMobileAddForm input,
@@ -937,7 +946,8 @@
     border-bottom: 1px solid var(--color-border-subtle);
     color: var(--color-text-secondary-strong);
     background: transparent;
-    font-size: 14px;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .spellcheckMobileFlatList > li > span {
@@ -972,8 +982,8 @@
     margin: 0;
     padding: 10px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   @media (prefers-reduced-motion: reduce) {

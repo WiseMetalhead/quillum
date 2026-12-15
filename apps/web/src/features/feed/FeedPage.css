@@ -18,12 +18,12 @@
 }
 
 .feedContentHeader {
-  min-height: 62px;
+  min-height: var(--workspace-toolbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 10px 24px 10px 28px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(10px * var(--ui-scale)) calc(28px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -32,16 +32,16 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 20px;
-  font-weight: 750;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .feedSectionContent {
   min-height: 0;
-  padding: 26px 36px 56px;
+  padding: calc(26px * var(--ui-scale)) calc(36px * var(--ui-scale)) calc(56px * var(--ui-scale));
   overflow-y: auto;
 }
 
@@ -61,11 +61,11 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: calc(12px * var(--ui-scale));
 }
 
 .feedFilter {
-  width: min(220px, 100%);
+  width: min(calc(220px * var(--ui-scale)), 100%);
   display: block;
   flex: 0 0 auto;
 }
@@ -74,11 +74,11 @@
 
 .contestFeed {
   display: grid;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
 }
 
 .contestCard {
-  padding: 22px 24px;
+  padding: calc(22px * var(--ui-scale)) calc(24px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: rgb(var(--color-surface-rgb) / 0.95);
@@ -89,9 +89,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .contestStatus {
@@ -100,8 +101,9 @@
   border-radius: 999px;
   color: var(--color-text-secondary-strong);
   background: var(--color-canvas);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .contestStatus-accepting {
@@ -111,17 +113,17 @@
 }
 
 .contestCard h2 {
-  margin: 10px 0 10px;
+  margin: calc(10px * var(--ui-scale)) 0 calc(10px * var(--ui-scale));
   color: var(--color-text-primary);
-  font-size: 20px;
-  line-height: 1.3;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .contestDescription {
   margin: 0 0 18px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .contestActions {
@@ -140,8 +142,9 @@
   border-radius: 7px;
   color: var(--color-action-primary);
   background: var(--color-action-surface);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   text-decoration: none;
 }
 
@@ -164,8 +167,9 @@
   border-radius: 7px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -196,7 +200,8 @@
   border-radius: 7px;
   color: var(--color-warning-text);
   background: var(--color-warning-surface);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .contestDetailsSection + .contestDetailsSection {
@@ -208,7 +213,8 @@
 .contestDetailsSection > h3 {
   margin: 0 0 16px;
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .contestTimeline {
@@ -227,8 +233,8 @@
   padding: 14px 16px;
 }
 .contestTimelineItem + .contestTimelineItem { border-top: 1px solid var(--color-border-subtle); }
-.contestTimelineItem strong { color: var(--color-text-primary); font-size: 14px; }
-.contestTimelineItem span { color: var(--color-text-secondary-strong); font-size: 14px; text-align: right; }
+.contestTimelineItem strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.contestTimelineItem span { color: var(--color-text-secondary-strong); font-size: var(--text-size-body); line-height: var(--text-line-body); text-align: right; }
 
 .contestFacts {
   display: grid;
@@ -248,8 +254,9 @@
 .contestFacts dt {
   margin: 0 0 4px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -257,8 +264,8 @@
 .contestFacts dd {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
   overflow-wrap: anywhere;
 }
 
@@ -274,8 +281,9 @@
   padding: 14px 16px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -292,8 +300,8 @@
 .contestConditionContent p,
 .contestConditionContent li {
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  line-height: 1.62;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-reading);
 }
 
 .contestConditionContent p {
@@ -314,8 +322,8 @@
 .contestParticipationError {
   margin: -7px 0 16px;
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .contestParticipationError { color: var(--color-danger-strong); }
@@ -370,8 +378,8 @@
   overflow: hidden;
   margin: 9px 0 8px;
   color: var(--color-text-primary);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-align: center;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -390,9 +398,9 @@
   min-height: 34px;
   padding: 7px 8px;
   border-radius: 7px;
-  font-size: 12px;
-  font-weight: 750;
-  line-height: 1.25;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-control);
 }
 
 .contestRecommendation button.isParticipating {
@@ -445,9 +453,9 @@
 
 .contestTrackingOption label {
   color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.45;
+  font-size: var(--text-size-label);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-title);
 }
 
 button.contestTrackingSwitch {
@@ -491,7 +499,8 @@ button.contestTrackingSwitch:disabled { opacity: 0.62; cursor: wait; }
 .contestTrackingError {
   margin: -5px 0 0;
   color: var(--color-danger-strong);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .contestTrackingSheetBody { padding: 16px; }
@@ -542,7 +551,7 @@ button.contestTrackingSwitch:disabled { opacity: 0.62; cursor: wait; }
   .feedFilter { width: 100%; }
   .contestCard { padding: 18px 16px; border-radius: 8px; }
   .contestCardMeta { align-items: flex-start; flex-direction: column; gap: 7px; }
-  .contestCard h2 { font-size: 18px; }
+  .contestCard h2 { font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 }
 
 @media (max-width: 520px) {
@@ -609,8 +618,8 @@ button.contestTrackingSwitch:disabled { opacity: 0.62; cursor: wait; }
   .contestStatus {
     flex: 0 0 auto;
     padding: 2px 7px;
-    font-size: 10px;
-    line-height: 1.35;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
   }
   .contestActionsRow { align-items: flex-start; }
   .contestActions a { justify-content: center; }
@@ -638,7 +647,7 @@ button.contestTrackingSwitch:disabled { opacity: 0.62; cursor: wait; }
     gap: 0;
     padding: 8px 10px;
   }
-  .contestDetailsMobile .responsiveDetailsHeader h2 { font-size: 16px; }
+  .contestDetailsMobile .responsiveDetailsHeader h2 { font-size: var(--text-size-section); line-height: var(--text-line-heading); }
   .contestDetailsBody { padding: 22px 16px 36px; }
   .contestDetailsState { min-height: 240px; padding: 32px 20px; }
   .contestTimeline { border-right: 0; border-left: 0; border-radius: 0; }

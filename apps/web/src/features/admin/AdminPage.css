@@ -34,35 +34,35 @@
 
 .adminStack {
   display: grid;
-  gap: 18px;
-  max-width: 980px;
+  gap: calc(18px * var(--ui-scale));
+  max-width: calc(980px * var(--ui-scale));
 }
 
 .adminNotificationsStack { width: 100%; max-width: none; align-content: start; }
 .adminServicePagesStack { width: 100%; height: 100%; min-height: 0; max-width: none; align-content: start; }
-.adminServicePagesContent { width: 100%; display: grid; gap: 18px; }
+.adminServicePagesContent { width: 100%; display: grid; gap: calc(18px * var(--ui-scale)); }
 .adminServicePagesContent > .adminServicePageCard { width: 100%; max-width: none; }
-.adminServicePageCard { display: grid; gap: 14px; }
-.adminServicePageHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.adminServicePageCard { display: grid; gap: calc(14px * var(--ui-scale)); }
+.adminServicePageHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(20px * var(--ui-scale)); }
 .adminServicePageTitle { min-width: 0; display: flex; align-items: flex-start; gap: 12px; }
 .adminServicePageTitle > svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--color-action-primary); }
 .adminServicePageTitle > div { min-width: 0; }
-.adminServicePageHeader h2 { margin: 1px 0 5px; font-size: 18px; }
+.adminServicePageHeader h2 { margin: 1px 0 calc(5px * var(--ui-scale)); font-size: var(--text-size-section); line-height: var(--text-line-heading); }
 .adminServicePageHeader p { margin: 0; color: var(--color-text-muted); }
-.adminServicePageSwitch { display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+.adminServicePageSwitch { display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
 .adminServicePageSwitch button { position: relative; width: 42px; height: 24px; flex: 0 0 auto; padding: 2px; border: 0; border-radius: 999px; background: var(--color-border-strong); cursor: pointer; }
 .adminServicePageSwitch button > span { width: 20px; height: 20px; display: block; border-radius: 50%; background: var(--color-surface); box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 0.25); transition: transform 160ms ease; }
 .adminServicePageSwitch button[aria-checked="true"] { background: var(--color-action-primary); }
 .adminServicePageSwitch button[aria-checked="true"] > span { transform: translateX(18px); }
 .adminServicePageSwitch button:focus-visible { outline: 2px solid var(--color-action-border); outline-offset: 3px; }
 .adminServicePageStatus { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.adminServicePageStatus > span { padding: 4px 8px; border-radius: 999px; color: var(--color-text-muted); background: var(--color-canvas-subtle); font-size: 11px; font-weight: 800; }
+.adminServicePageStatus > span { padding: 4px 8px; border-radius: 999px; color: var(--color-text-muted); background: var(--color-canvas-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
 .adminServicePageStatus > span.published { color: var(--color-success); background: var(--color-success-surface); }
 .adminServicePageStatus small { color: var(--color-text-muted); }
-.adminServicePageEditor { display: grid; gap: 7px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
-.adminServicePageEditor textarea { width: 100%; min-height: 260px; resize: vertical; padding: 13px 14px; border: 1px solid var(--color-border-strong); border-radius: 8px; color: var(--color-text-primary); background: var(--color-surface); font: 13px/1.55 var(--font-mono, monospace); }
-.adminServicePageEditor small { color: var(--color-text-muted); font-weight: 400; }
-.adminServicePageActions { display: flex; flex-wrap: nowrap; align-items: center; gap: 9px; }
+.adminServicePageEditor { display: grid; gap: 7px; color: var(--color-text-secondary-strong); font-size: var(--text-size-meta); line-height: var(--text-line-meta); font-weight: var(--text-weight-bold); }
+.adminServicePageEditor textarea { width: 100%; min-height: 260px; resize: vertical; padding: 13px 14px; border: 1px solid var(--color-border-strong); border-radius: 8px; color: var(--color-text-primary); background: var(--color-surface); font: var(--text-size-field-small)/var(--text-line-reading) var(--font-mono); }
+.adminServicePageEditor small { color: var(--color-text-muted); font-weight: var(--text-weight-regular); }
+.adminServicePageActions { display: flex; flex-wrap: nowrap; align-items: center; gap: calc(9px * var(--ui-scale)); }
 .adminServicePageActions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .adminServicePageActions button svg { width: 17px; height: 17px; }
 .adminServicePageActionSpacer { flex: 1 1 auto; }
@@ -141,14 +141,14 @@
   }
 
   .adminServicePageMobileRowCopy strong {
-    font-size: 15px;
-    line-height: 1.25;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
   }
 
   .adminServicePageMobileRowCopy small {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .adminServicePageMobileRow > svg {
@@ -185,7 +185,8 @@
     gap: 7px;
     margin: 0;
     overflow: hidden;
-    font-size: 15px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 
@@ -248,7 +249,7 @@
     border-radius: 0;
     color: var(--color-text-primary);
     background: var(--color-surface);
-    font: 13px/1.6 var(--font-mono, monospace);
+    font: var(--text-size-field-small)/var(--text-line-reading) var(--font-mono);
     outline: none;
   }
 
@@ -274,7 +275,8 @@
     gap: 7px;
     padding-right: 10px;
     padding-left: 10px;
-    font-size: 12px;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
   }
 
   .adminServicePageMobileActions button svg {
@@ -304,8 +306,9 @@
 
   .adminServicePageMobileVisibility > span {
     color: var(--color-text-primary);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminServicePageMobilePublicationStatus {
@@ -317,8 +320,9 @@
 
   .adminServicePageMobilePublicationStatus > span {
     color: var(--color-text-muted);
-    font-size: 13px;
-    font-weight: 800;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminServicePageMobilePublicationStatus > span.published {
@@ -327,7 +331,8 @@
 
   .adminServicePageMobilePublicationStatus small {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 }
 .adminNotificationsStack > .adminNotificationTest { width: 100%; max-width: none; }
@@ -335,7 +340,7 @@
 .adminNotificationsContent > .panel { width: 100%; max-width: none; }
 .adminNotificationTestFields { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid var(--color-border); }
 .adminNotificationSettingRow { min-width: 0; display: grid; grid-template-columns: minmax(180px, 0.55fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 0; }
-.adminNotificationSettingRow > span { color: var(--color-text-secondary-strong); font-size: 13px; font-weight: 700; }
+.adminNotificationSettingRow > span { color: var(--color-text-secondary-strong); font-size: var(--text-size-body-small); line-height: var(--text-line-body); font-weight: var(--text-weight-bold); }
 .adminNotificationSettingRow .customSelectButton { width: 100%; min-width: 0; min-height: 42px; border-radius: 8px; cursor: pointer; }
 .adminNotificationTest .adminUsersApplyButton { width: fit-content; }
 .adminSettingsSectionHeader .adminCampaignNew { width: fit-content; margin-left: auto; }
@@ -344,24 +349,30 @@
 .adminCampaignList { min-width: 0; display: grid; align-content: start; gap: 7px; }
 .adminCampaignList > button { width: 100%; display: grid; gap: 3px; padding: 10px; border: 1px solid var(--color-border); border-radius: 7px; color: var(--color-text-secondary); background: var(--color-surface); text-align: left; cursor: pointer; }
 .adminCampaignList > button.active { border-color: var(--color-action-border); background: var(--color-action-surface); }
-.adminCampaignList strong { overflow: hidden; color: var(--color-text-primary); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.adminCampaignList strong { overflow: hidden; color: var(--color-text-primary); font-size: var(--text-size-label); line-height: var(--text-line-title); text-overflow: ellipsis; white-space: nowrap; }
 .adminCampaignList span,
-.adminCampaignList small { color: var(--color-text-muted); font-size: 10px; }
+.adminCampaignList small { color: var(--color-text-muted); font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
 .adminCampaignEditor { min-width: 0; display: grid; align-content: start; gap: 14px; padding-left: 18px; border-left: 1px solid var(--color-border); }
-.adminCampaignEditor > label { display: grid; gap: 6px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
+.adminCampaignEditor > label { display: grid; gap: 6px; color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
 .adminCampaignEditor textarea { width: 100%; resize: vertical; padding: 10px 11px; border: 1px solid var(--color-border-strong); border-radius: 7px; color: var(--color-text-primary); background: var(--color-surface); font: inherit; }
-.adminCampaignEditor label > small { justify-self: end; color: var(--color-text-muted); font-weight: 400; }
+.adminCampaignEditor label > small { justify-self: end; color: var(--color-text-muted); font-weight: var(--text-weight-regular); }
 .adminCampaignEditor fieldset { margin: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 7px; }
-.adminCampaignEditor fieldset legend { padding: 0 5px; color: var(--color-text-secondary-strong); font-size: 12px; font-weight: 700; }
-.adminCampaignEditor fieldset p { margin: 0 0 9px; font-size: 11px; }
+.adminCampaignEditor fieldset legend { padding: 0 5px; color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
+.adminCampaignEditor fieldset p { margin: 0 0 9px; font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 .adminCampaignEditor fieldset > div { display: flex; flex-wrap: wrap; gap: 12px; }
-.adminCampaignEditor fieldset label { display: inline-flex; align-items: center; gap: 5px; color: var(--color-text-secondary); font-size: 12px; cursor: pointer; }
+.adminCampaignEditor fieldset label { display: inline-flex; align-items: center; gap: 5px; color: var(--color-text-secondary); font-size: var(--text-size-label); line-height: var(--text-line-title); cursor: pointer; }
 .adminCampaignEditor fieldset input { width: auto; accent-color: var(--color-action-primary); cursor: pointer; }
 .adminCampaignPreview { min-height: 100px; padding: 14px; border: 1px dashed var(--color-border-strong); border-radius: 7px; background: var(--color-canvas-subtle); }
 .adminCampaignPreview > strong { display: block; margin-bottom: 8px; color: var(--color-text-primary); }
-.adminCampaignCounts { font-size: 11px; }
-.adminCampaignActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.adminCampaignActions input[type="datetime-local"] { width: auto; min-height: 34px; padding: 6px 8px; font-size: 12px; }
+.adminCampaignCounts { font-size: var(--text-size-badge); line-height: var(--text-line-control); }
+.adminCampaignActions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(8px * var(--ui-scale)); }
+.adminCampaignActions input[type="datetime-local"] {
+  width: auto;
+  min-height: calc(34px * var(--ui-scale));
+  padding: calc(6px * var(--ui-scale)) calc(8px * var(--ui-scale));
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
+}
 
 @media (max-width: 620px) {
   .adminNotificationTestFields { grid-template-columns: 1fr; }
@@ -406,7 +417,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminUsersMain {
@@ -414,7 +425,7 @@
   min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminAuditLayout {
@@ -424,20 +435,20 @@
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminUsersFilters {
   display: grid;
-  gap: 18px;
-  padding: 24px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(24px * var(--ui-scale));
 }
 
 .adminUsersHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminUsersTitle {
@@ -469,7 +480,7 @@
 .adminUsersFilterRow {
   display: grid;
   grid-template-columns: minmax(190px, 1.5fr) repeat(2, minmax(140px, 0.75fr)) auto;
-  gap: 12px;
+  gap: calc(12px * var(--ui-scale));
   align-items: end;
 }
 
@@ -480,17 +491,19 @@
 .adminUsersFilterRow label {
   min-width: 0;
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminUsersFilterRow input,
 .adminUsersFilterRow .customSelectButton {
-  margin-top: 6px;
+  margin-top: calc(6px * var(--ui-scale));
   min-width: 0;
-  height: 38px;
-  padding: 8px 10px;
-  font-size: 13px;
+  height: calc(38px * var(--ui-scale));
+  padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .adminUsersFilterRow .customSelectButton,
@@ -507,17 +520,18 @@
 .adminCompactAction,
 .adminUsersApplyButton,
 .adminUsersResetButton {
-  min-height: 34px;
-  height: 34px;
+  min-height: calc(34px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
+  padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale));
   border-radius: 7px;
-  gap: 7px;
+  gap: calc(7px * var(--ui-scale));
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -612,15 +626,17 @@
 .adminUserStat span {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .adminUserStat strong {
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: var(--text-size-stat);
+  line-height: var(--text-line-tight);
 }
 
 .adminUsersStatsLoading {
@@ -649,7 +665,7 @@
   position: relative;
   min-height: 0;
   overflow: auto;
-  padding: 18px 24px 0;
+  padding: calc(18px * var(--ui-scale)) calc(24px * var(--ui-scale)) 0;
 }
 
 .auditTable.adminUsersTable {
@@ -778,9 +794,9 @@
   box-shadow: 0 8px 24px rgb(var(--color-shadow-rgb) / 20%);
   color: var(--color-surface);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.35;
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-medium);
+  line-height: var(--text-line-meta);
   opacity: 0;
   pointer-events: none;
   text-align: left;
@@ -857,7 +873,8 @@
   grid-template-columns: 120px minmax(0, 1fr);
   gap: 12px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .adminAuditMeta dt,
@@ -877,7 +894,8 @@
 
 .adminAuditPayload strong {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .adminAuditPayload .payloadBlock {
@@ -914,11 +932,11 @@
   color: var(--color-action-primary);
   background: var(--color-action-surface);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .adminUserStatus {
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .adminUserStatus.active {
@@ -981,7 +999,8 @@
   padding: 10px 24px;
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .adminUsersPagination {
@@ -1062,7 +1081,8 @@
 .adminUserIdentityPanel strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1070,7 +1090,8 @@
 .adminUserIdentityPanel > div > span {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1087,8 +1108,9 @@
   border-radius: 5px;
   color: var(--color-text-secondary);
   background: var(--color-surface-subtle);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminUserBadges span.active {
@@ -1112,8 +1134,9 @@
   border-radius: 5px;
   color: var(--color-text-secondary);
   background: var(--color-surface-subtle);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
 }
 
@@ -1134,7 +1157,8 @@
   padding: 11px 0;
   border-bottom: 1px solid var(--color-surface-hover);
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .adminUserDetailsList dt,
@@ -1176,8 +1200,9 @@
 .adminUserActionSecondary,
 .adminUserActionDanger {
   border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminUserActionPrimary {
@@ -1345,12 +1370,14 @@
 
 .metricCard span {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .metricCard strong {
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: var(--text-size-stat);
+  line-height: var(--text-line-tight);
 }
 
 .metricCard.ok {
@@ -1385,7 +1412,8 @@
   width: 100%;
   min-width: 780px;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .compactTable {
@@ -1394,7 +1422,7 @@
 
 .auditTable th,
 .auditTable td {
-  padding: 10px 8px;
+  padding: calc(10px * var(--ui-scale)) calc(8px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
@@ -1402,7 +1430,7 @@
 
 .auditTable th {
   color: var(--color-text-muted);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .payloadBlock {
@@ -1481,8 +1509,9 @@
 
 .adminSettingLabel {
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminSettingSource {
@@ -1491,8 +1520,9 @@
   border-radius: 999px;
   color: var(--color-text-secondary);
   background: var(--color-surface-subtle);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   text-align: center;
 }
 
@@ -1531,7 +1561,7 @@
   display: block;
   margin-top: 7px;
   color: var(--color-text-muted);
-  line-height: 1.4;
+  line-height: var(--text-line-body);
 }
 
 .adminSettingRow.locked .adminSettingControl {
@@ -1570,7 +1600,7 @@
 
 .adminAdvancedSettings summary small {
   color: var(--color-text-muted);
-  font-weight: 400;
+  font-weight: var(--text-weight-regular);
 }
 
 .adminAdvancedSettings[open] summary {
@@ -1599,7 +1629,8 @@
 .tierQuotaGroup h3 {
   margin: 0 0 12px;
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .tierQuotaRow {
@@ -1622,12 +1653,14 @@
 
 .tierQuotaRow strong {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .tierQuotaRow small {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .tierQuotaRow input {
@@ -1683,8 +1716,9 @@
   gap: 10px;
   flex: 0 0 auto;
   color: var(--color-text-secondary-strong);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .tierProgressionSwitch button.securityToggle {
@@ -1745,12 +1779,13 @@
 
 .tierProgressionToggle strong {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .tierProgressionToggle small {
   color: var(--color-text-muted);
-  line-height: 1.45;
+  line-height: var(--text-line-body);
 }
 
 .tierProgressionThresholds {
@@ -1766,8 +1801,9 @@
 
 .tierProgressionThresholds label > span {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .tierProgressionThresholds input {
@@ -1893,13 +1929,14 @@
 
 .adminMaintenanceRowCopy strong {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .adminMaintenanceRowCopy small {
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .adminMaintenanceAction {
@@ -2001,8 +2038,9 @@
 
 .adminRateLimitSeparator {
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
 }
 
@@ -2026,7 +2064,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2111,8 +2149,9 @@
   display: block;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   text-align: right;
   white-space: nowrap;
@@ -2177,7 +2216,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -2188,8 +2227,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 18px 22px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(18px * var(--ui-scale)) calc(22px * var(--ui-scale));
 }
 
 .adminStatusRefreshControls {
@@ -2225,24 +2264,24 @@
 .adminStatusServiceGrid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(calc(210px * var(--ui-scale)), 1fr));
+  gap: calc(14px * var(--ui-scale));
 }
 
 .adminStatusDesktopOverview {
   min-width: 0;
   display: grid;
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminApplicationCard {
   width: 100%;
-  min-height: 94px;
+  min-height: calc(94px * var(--ui-scale));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 18px 26px;
+  gap: calc(24px * var(--ui-scale));
+  padding: calc(18px * var(--ui-scale)) calc(26px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 12px;
   color: var(--color-text-primary);
@@ -2284,15 +2323,16 @@
 }
 
 .adminApplicationLogo {
-  width: 40px;
-  height: 40px;
+  width: calc(40px * var(--ui-scale));
+  height: calc(40px * var(--ui-scale));
   flex: 0 0 auto;
   object-fit: contain;
 }
 
 .adminApplicationIdentity > strong {
   overflow: hidden;
-  font-size: 20px;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2306,13 +2346,15 @@
 
 .adminApplicationVersion > span {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .adminApplicationVersion > strong {
   max-width: 220px;
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2351,15 +2393,15 @@
 
 .adminServiceCard {
   min-width: 220px;
-  min-height: 126px;
+  min-height: calc(126px * var(--ui-scale));
   display: grid;
   flex: 1 0 220px;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   align-content: start;
   align-items: end;
-  gap: 16px 12px;
-  padding: 16px;
+  gap: calc(16px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  padding: calc(16px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   color: var(--color-text-primary);
@@ -2395,8 +2437,9 @@
   align-items: center;
   gap: 9px;
   color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminServiceCardTitle > span {
@@ -2425,8 +2468,9 @@
   border-radius: 999px;
   color: var(--color-success-strong);
   background: var(--color-success-surface);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminServiceStatus > span,
@@ -2454,7 +2498,8 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: var(--text-size-micro);
+  line-height: var(--text-line-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2463,7 +2508,8 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2576,14 +2622,16 @@
 
 .adminStatusDialogDetails dt {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .adminStatusDialogDetails dd {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2602,13 +2650,14 @@
 .adminStatusReleaseNotes h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .adminStatusReleaseNotes .notificationMarkdown {
   color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-reading);
 }
 
 .adminStatusDetailsList {
@@ -2626,7 +2675,8 @@
   gap: 12px;
   padding: 7px 0;
   border-top: 1px solid var(--color-surface-hover);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .adminStatusDetailsList dt,
@@ -2642,7 +2692,7 @@
 .adminStatusDetailsList dd {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2668,7 +2718,7 @@
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: calc(18px * var(--ui-scale));
 }
 
 .adminStatusDetailPanel {
@@ -2677,7 +2727,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
   overflow-y: auto;
 }
 
@@ -2697,7 +2747,8 @@
 .adminStatusPanelHeader h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 17px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .adminStatusDetailsList.compact div {
@@ -2727,8 +2778,9 @@
 
 .adminLastTask > span {
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminLastTaskHeading {
@@ -2743,8 +2795,9 @@
   min-width: 0;
   overflow: hidden;
   color: var(--color-action-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2755,8 +2808,9 @@
   border-radius: 999px;
   color: var(--color-text-secondary);
   background: var(--color-surface-subtle);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminTaskStatus.succeeded {
@@ -2797,8 +2851,9 @@
   color: var(--color-action-primary);
   background: var(--color-action-surface);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .adminStatusPanelAction:hover,
@@ -2900,15 +2955,17 @@
   .adminMobileVersionCard > span {
     min-width: 0;
     color: var(--color-text-muted);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminMobileVersionCard > strong {
     min-width: 0;
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 15px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -2945,11 +3002,10 @@
 
   .adminMobileServiceCard > header strong {
     min-width: 0;
-    overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 13px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
+    overflow-wrap: anywhere;
   }
 
   .adminMobileServiceStatus {
@@ -2969,7 +3025,8 @@
   .adminMobileServiceCard > span {
     overflow: hidden;
     color: var(--color-text-muted);
-    font-size: 10px;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -2979,7 +3036,8 @@
     align-self: end;
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -3029,7 +3087,8 @@
   .adminStatusMobileMenuRow > strong {
     min-width: 0;
     overflow: hidden;
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -3062,7 +3121,8 @@
     min-height: 52px;
     gap: 16px;
     padding: 14px 0;
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .adminStatusSheetPanel .adminStatusDetailsList > div:first-child {
@@ -3076,7 +3136,8 @@
   }
 
   .adminStatusSheetPanel .adminLastTask > span {
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .adminStatusSheetPanel .adminLastTaskHeading {
@@ -3091,8 +3152,8 @@
 
   .adminStatusSheetPanel .adminLastTaskHeading strong {
     display: -webkit-box;
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     overflow-wrap: anywhere;
     white-space: normal;
     -webkit-box-orient: vertical;
@@ -3110,7 +3171,8 @@
   .adminStatusSheetPanel .adminStatusPanelAction {
     min-height: 42px;
     margin-top: 12px;
-    font-size: 13px;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
   }
 
   .adminSettingsMobileLayout,
@@ -3291,13 +3353,14 @@
 
   .adminSettingsMobileRowCopy strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .adminSettingsMobileRowCopy small {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     white-space: nowrap;
   }
 
@@ -3349,7 +3412,8 @@
   }
 
   .adminTierQuotaMobileRow .adminSettingsMobileRowCopy strong {
-    font-size: 13px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .adminSettingsMobileSheetForm,
@@ -3378,9 +3442,9 @@
   .adminSettingsMobileToggleRow > span {
     min-width: 0;
     color: var(--color-text-primary);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.4;
+    font-size: var(--text-size-body);
+    font-weight: var(--text-weight-bold);
+    line-height: var(--text-line-body);
   }
 
   .adminSettingsMobileToggleRow button.securityToggle {
@@ -3431,8 +3495,8 @@
   .adminSettingsMobileHint {
     margin: -4px 0 0;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .adminSettingsMobileReset {
@@ -3471,8 +3535,9 @@
     display: grid;
     gap: 7px;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminTierProgressionMobileForm .tierProgressionToggle {
@@ -3483,8 +3548,8 @@
   .adminTierProgressionMobileLead {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .adminTierProgressionMobileForm .tierProgressionSwitch {
@@ -3546,12 +3611,14 @@
   }
 
   .adminAuditMobileFilterRow strong {
-    font-size: 14px;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
   }
 
   .adminAuditMobileFilterRow small {
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .adminAuditMobileFilterRow > svg {
@@ -3603,15 +3670,15 @@
 
   .adminAuditMobileEventRow time {
     color: var(--color-text-muted);
-    font-size: 11px;
-    line-height: 1.35;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .adminAuditMobileEventRow strong {
     min-width: 0;
     overflow: hidden;
-    font-size: 13px;
-    line-height: 1.4;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
   }
 
@@ -3634,7 +3701,8 @@
   .adminAuditMobileEvents .adminUsersTableFooter > span {
     min-width: 0;
     overflow: hidden;
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-overflow: ellipsis;
   }
 
@@ -3644,15 +3712,17 @@
   }
 
   .adminAuditMobileEvents .adminUsersPagination > span {
-    font-size: 11px;
+    font-size: var(--text-size-badge);
+    line-height: var(--text-line-control);
   }
 
   .adminAuditMobileFilterForm label {
     display: grid;
     gap: 7px;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminAuditMobileFilterActions {
@@ -3678,8 +3748,9 @@
     color: var(--color-text-on-accent);
     background: var(--color-action-primary);
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -3732,13 +3803,14 @@
   .adminAuditMobileDetails dd {
     min-width: 0;
     margin: 0;
-    font-size: 12px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     overflow-wrap: anywhere;
   }
 
   .adminAuditMobileDetails dt {
     color: var(--color-text-muted);
-    font-weight: 700;
+    font-weight: var(--text-weight-bold);
   }
 
   .adminAuditMobileDetails dd {
@@ -3746,7 +3818,8 @@
   }
 
   .adminAuditMobileDetails code {
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .adminAuditMobileDetails .payloadBlock {
@@ -3808,8 +3881,8 @@
   .adminUsersStats.mobile .adminUserStat span {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 10px;
-    line-height: 1.2;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
     text-overflow: clip;
     white-space: normal;
     -webkit-box-orient: vertical;
@@ -3817,8 +3890,8 @@
   }
 
   .adminUsersStats.mobile .adminUserStat strong {
-    font-size: 20px;
-    line-height: 1;
+    font-size: var(--text-size-stat);
+    line-height: var(--text-line-tight);
   }
 
   .adminUsersStats.mobile .adminUsersStatsLoading {
@@ -3888,7 +3961,8 @@
   .adminUsersMobileRow strong {
     min-width: 0;
     overflow: hidden;
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -3906,7 +3980,8 @@
   .adminUsersMobileListPanel .adminUsersTableFooter > span {
     min-width: 0;
     overflow: hidden;
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-overflow: ellipsis;
   }
 
@@ -3916,7 +3991,8 @@
   }
 
   .adminUsersMobileListPanel .adminUsersPagination > span {
-    font-size: 11px;
+    font-size: var(--text-size-badge);
+    line-height: var(--text-line-control);
   }
 
   .adminUsersMobileFilterForm {
@@ -3931,8 +4007,9 @@
     display: grid;
     gap: 7px;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminUsersMobileFilterForm input,
@@ -3969,8 +4046,9 @@
     color: var(--color-text-on-accent);
     background: var(--color-action-primary);
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -4015,8 +4093,9 @@
   }
 
   .adminUserMobileDetails .responsiveDetailsHeader h2 {
-    font-size: 16px;
-    font-weight: 750;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminUserMobileHeaderAction {
@@ -4079,7 +4158,8 @@
 
   .adminUserDetails.mobile .adminUserIdentityPanel strong {
     max-width: min(100%, 320px);
-    font-size: 20px;
+    font-size: var(--text-size-page);
+    line-height: var(--text-line-heading);
   }
 
   .adminUserDetails.mobile .adminUserIdentityPanel > div > span {
@@ -4115,8 +4195,8 @@
   .adminUserMobileOperation > p {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.55;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .adminUserMobileOperationActions {
@@ -4197,12 +4277,14 @@
   }
 
   .adminNotificationsMobileHistoryRow strong {
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .adminNotificationsMobileHistoryRow small {
     color: var(--color-text-muted);
-    font-size: 11px;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .adminNotificationsMobileCampaignStatus {
@@ -4212,8 +4294,9 @@
     border-radius: 999px;
     color: var(--color-text-muted);
     background: var(--color-canvas-subtle);
-    font-size: 10px;
-    font-weight: 800;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
+    font-weight: var(--text-weight-bold);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -4264,8 +4347,9 @@
     display: grid;
     gap: 7px;
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminNotificationTestMobileForm .customSelect,
@@ -4296,8 +4380,9 @@
     color: var(--color-text-on-accent);
     background: var(--color-action-primary);
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -4337,8 +4422,9 @@
     margin: 0;
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 16px;
-    font-weight: 750;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
+    font-weight: var(--text-weight-bold);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -4400,8 +4486,9 @@
     gap: 6px 12px;
     padding: 13px 16px;
     color: var(--color-text-secondary-strong);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
   }
 
   .adminNotificationCampaignMobileFields > label + label {
@@ -4415,7 +4502,7 @@
 
   .adminNotificationCampaignMobileFields > label > small {
     color: var(--color-text-muted);
-    font-weight: 400;
+    font-weight: var(--text-weight-regular);
   }
 
   .adminNotificationCampaignMobileFields input {
@@ -4439,7 +4526,7 @@
     border-radius: 8px;
     color: var(--color-text-primary);
     background: var(--color-surface);
-    font: 13px/1.6 var(--font-mono, monospace);
+    font: var(--text-size-field-small)/var(--text-line-reading) var(--font-mono);
   }
 
   .adminNotificationCampaignMobilePreview {
@@ -4454,7 +4541,8 @@
   .adminNotificationCampaignMobilePreview h1 {
     margin: 0 0 18px;
     color: var(--color-text-primary);
-    font-size: 20px;
+    font-size: var(--text-size-page);
+    line-height: var(--text-line-heading);
   }
 
   .adminNotificationCampaignMobileFooter {
@@ -4475,7 +4563,8 @@
     border-top: 1px solid var(--color-border);
     border-bottom: 1px solid var(--color-border-subtle);
     color: var(--color-text-muted);
-    font-size: 10px;
+    font-size: var(--text-size-micro);
+    line-height: var(--text-line-tight);
     white-space: nowrap;
   }
 
@@ -4575,8 +4664,8 @@
   .adminNotificationCampaignMobileSheetForm > p {
     margin: 0;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .adminNotificationCampaignAudienceList {

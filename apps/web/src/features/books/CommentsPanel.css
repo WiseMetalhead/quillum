@@ -36,7 +36,8 @@
   padding: 7px 9px;
   color: var(--color-text-muted);
   background: transparent;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -46,7 +47,7 @@
   color: var(--color-action-primary-hover);
   background: var(--color-surface);
   box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 0.08);
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
 }
 
 .addCommentButton,
@@ -54,8 +55,9 @@
   padding: 8px 12px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .addCommentButton {
@@ -96,8 +98,8 @@
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .commentComposer > div,
@@ -116,7 +118,8 @@
   border: 0;
   border-radius: 6px;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   cursor: pointer;
 }
 
@@ -135,14 +138,15 @@
   gap: 7px;
   padding: 24px 12px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   text-align: center;
 }
 
 .commentsEmptyState strong {
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .commentCard {
@@ -173,8 +177,8 @@
   border-radius: 0 5px 5px 0;
   color: var(--color-text-secondary);
   background: var(--color-warning-surface);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .commentCard blockquote span,
@@ -194,7 +198,8 @@
 .commentCard blockquote strong,
 .commentComposer blockquote strong {
   color: var(--color-warning-strong);
-  font-size: 10px;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
   text-transform: uppercase;
 }
 
@@ -216,7 +221,7 @@
   color: var(--color-text-on-accent);
   background: linear-gradient(145deg, var(--color-action-primary), var(--color-brand-500));
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .commentAvatar img {
@@ -234,14 +239,16 @@
 .commentAuthorDetails strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 12px;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .commentAuthorDetails time {
   color: var(--color-text-subtle);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .commentMenu {
@@ -301,7 +308,8 @@ button.commentMenuButton svg {
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -316,8 +324,8 @@ button.commentMenuButton svg {
 .commentBody {
   margin: 0;
   color: var(--color-text-secondary-strong);
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   white-space: pre-wrap;
 }
 
@@ -410,14 +418,15 @@ button.resolveCommentButton svg {
     gap: 7px;
     padding: 28px 24px;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-align: center;
   }
 
   .mobileCommentsEmpty strong {
     color: var(--color-text-secondary-strong);
-    font-size: 13px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .mobileCommentList {
@@ -448,8 +457,8 @@ button.resolveCommentButton svg {
   button.mobileCommentRow > strong {
     max-width: 100%;
     overflow: hidden;
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -459,8 +468,8 @@ button.resolveCommentButton svg {
     max-width: 100%;
     overflow: hidden;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     -webkit-box-orient: vertical;
@@ -469,8 +478,9 @@ button.resolveCommentButton svg {
 
   button.mobileCommentRow > small {
     color: var(--color-warning-strong);
-    font-size: 10px;
-    font-weight: 700;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
+    font-weight: var(--text-weight-bold);
     text-transform: uppercase;
   }
 
@@ -516,8 +526,9 @@ button.resolveCommentButton svg {
     color: var(--color-text-muted);
     background: transparent;
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--text-size-action-small);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
     cursor: pointer;
   }
 
@@ -587,8 +598,8 @@ button.resolveCommentButton svg {
     border-radius: 0 6px 6px 0;
     color: var(--color-text-secondary);
     background: var(--color-warning-surface);
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
     white-space: pre-wrap;
   }
 
@@ -601,7 +612,8 @@ button.resolveCommentButton svg {
 
   .mobileCommentDetailBody blockquote strong {
     color: var(--color-warning-strong);
-    font-size: 10px;
+    font-size: var(--text-size-badge);
+    line-height: var(--text-line-control);
     text-transform: uppercase;
   }
 
@@ -614,8 +626,8 @@ button.resolveCommentButton svg {
   .mobileCommentMessage > p {
     margin: 0;
     color: var(--color-text-secondary-strong);
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
@@ -644,11 +656,12 @@ button.resolveCommentButton svg {
   .mobileCommentAuthor strong {
     overflow: hidden;
     color: var(--color-text-primary);
-    font-size: 13px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .mobileCommentAuthor time { color: var(--color-text-subtle); font-size: 10px; }
+  .mobileCommentAuthor time { color: var(--color-text-subtle); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
   .mobileCommentAuthor > button {
     width: 36px;
@@ -681,8 +694,8 @@ button.resolveCommentButton svg {
     color: var(--color-text-primary);
     background: var(--color-surface);
     font: inherit;
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--text-size-field);
+    line-height: var(--text-line-control);
   }
 
   .mobileCommentForm textarea:focus {
@@ -703,5 +716,5 @@ button.resolveCommentButton svg {
 
   .mobileCommentForm footer button,
   .mobileCommentDelete footer button { width: 100%; min-width: 0; }
-  .mobileCommentDelete p { margin: 0; color: var(--color-text-secondary-strong); font-size: 14px; line-height: 1.55; }
+  .mobileCommentDelete p { margin: 0; color: var(--color-text-secondary-strong); font-size: var(--text-size-body); line-height: var(--text-line-body); }
 }

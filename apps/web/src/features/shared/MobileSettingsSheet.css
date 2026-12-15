@@ -86,8 +86,8 @@
   .accountSheet > header h2 {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 16px;
-    line-height: 1.35;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
   }
 

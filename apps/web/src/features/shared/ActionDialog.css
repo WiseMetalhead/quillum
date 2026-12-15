@@ -75,24 +75,26 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 22px 14px;
+  padding: 20px var(--dialog-inset-inline) 14px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .compactActionDialog h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--dialog-title-size);
+  line-height: var(--text-line-heading);
 }
 
 .compactActionDialog header p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--dialog-copy-size);
+  line-height: var(--text-line-body);
 }
 
 .compactDialogClose {
-  width: 30px;
-  height: 30px;
+  width: var(--dialog-close-size);
+  height: var(--dialog-close-size);
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -146,15 +148,15 @@
   min-height: 0;
   display: grid;
   gap: 14px;
-  padding: 18px 22px;
+  padding: var(--dialog-body-inset) var(--dialog-inset-inline);
   overflow-y: auto;
 }
 
 .compactDialogSection > p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .compactDialogContent .dialogField {
@@ -162,22 +164,15 @@
   gap: 7px;
 }
 
-.compactDialogContent .dialogField > span {
-  color: var(--color-text-secondary-strong);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .compactDialogContent .dialogField .customSelectButton {
   width: 100%;
-  height: 38px;
+  height: var(--dialog-field-height);
   padding: 7px 10px 7px 11px;
   border: 1px solid var(--color-border-strong);
   border-radius: 7px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-field-small);
 }
 
 .compactDialogContent .dialogField .customSelectButton:focus-visible {
@@ -191,22 +186,23 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  padding: 13px 22px;
+  padding: 13px var(--dialog-inset-inline);
   border-top: 1px solid var(--color-border-subtle);
 }
 
 .compactDialogSecondaryAction,
 .compactDialogPrimaryAction {
-  min-height: 34px;
+  min-height: var(--dialog-action-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 8px 12px;
+  padding: var(--dialog-action-padding);
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--dialog-action-size);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -260,7 +256,8 @@
   }
 
   .reauthenticationMobileForm .compactDialogSection > p {
-    font-size: 14px;
+    font-size: var(--text-size-body);
+    line-height: var(--text-line-body);
   }
 
   .reauthenticationMobileForm .compactDialogFooter {
@@ -314,15 +311,15 @@
 .standardActionDialog header h2 {
   margin: 0 0 6px;
   color: var(--color-text-primary);
-  font-size: 21px;
-  line-height: 1.25;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .standardActionDialog header p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
 }
 
 .standardDialogClose {
@@ -377,12 +374,6 @@
   gap: 7px;
 }
 
-.standardDialogContent .dialogField > span {
-  color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .standardDialogContent .dialogField input,
 .standardDialogContent .dialogField textarea,
 .standardDialogContent .dialogField .customSelectButton {
@@ -391,7 +382,6 @@
   border-radius: 8px;
   color: var(--color-text-primary);
   background: var(--color-surface);
-  font: inherit;
 }
 
 .standardDialogContent .dialogField input {
@@ -406,7 +396,7 @@
 
 .standardDialogContent .dialogField textarea {
   padding: 10px 12px;
-  line-height: 1.5;
+  line-height: var(--text-line-body);
   resize: vertical;
 }
 
@@ -439,8 +429,8 @@
 .standardDialogContent > .standardDialogSection > p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: var(--text-size-reading);
+  line-height: var(--text-line-reading);
 }
 
 .standardDialogContent > .standardDialogSection > .standardDialogFooter {
@@ -453,7 +443,7 @@
   padding: 9px 14px;
   border-radius: 7px;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -495,6 +485,101 @@
 }
 
 @media (min-width: 521px) {
+  .compactDialogContent .dialogField .customSelectButton {
+    min-height: var(--dialog-field-height);
+  }
+
+  .modalBackdrop > .actionDialog,
+  .reauthenticationDialog {
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    padding: var(--dialog-body-inset) var(--dialog-inset-inline);
+    border-radius: 12px;
+  }
+
+  .actionDialog > h2,
+  .reauthenticationDialog > h2 {
+    font-size: var(--dialog-title-size);
+    line-height: var(--text-line-heading);
+  }
+
+  .actionDialog > p,
+  .reauthenticationDialog > p {
+    margin-bottom: 14px;
+    font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-body);
+  }
+
+  .standardActionDialog {
+    border-radius: 12px;
+  }
+
+  .standardActionDialog > header {
+    gap: 16px;
+    padding: 20px var(--dialog-inset-inline) 14px;
+  }
+
+  .standardActionDialog > header h2 {
+    margin-bottom: 4px;
+    font-size: var(--dialog-title-size);
+    line-height: var(--text-line-heading);
+  }
+
+  .standardActionDialog > header p,
+  .standardDialogContent > .standardDialogSection > p {
+    font-size: var(--dialog-copy-size);
+    line-height: var(--text-line-body);
+  }
+
+  .standardDialogClose {
+    width: var(--dialog-close-size);
+    height: var(--dialog-close-size);
+  }
+
+  .standardDialogContent > form,
+  .standardDialogContent > .standardDialogSection {
+    padding: var(--dialog-body-inset) var(--dialog-inset-inline);
+  }
+
+  .standardDialogContent > form {
+    gap: 14px;
+  }
+
+  .standardDialogContent .dialogField input:not([type="checkbox"], [type="radio"], [type="file"]),
+  .standardDialogContent .dialogField .customSelectButton {
+    height: var(--dialog-field-height);
+    min-height: var(--dialog-field-height);
+    padding: 7px 10px;
+    font-size: var(--text-size-field-small);
+  }
+
+  .standardDialogContent .dialogField textarea {
+    padding: 8px 10px;
+    font-size: var(--text-size-field-small);
+  }
+
+  .standardDialogContent footer,
+  .standardDialogFooter {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 calc(-1 * var(--dialog-inset-inline)) calc(-1 * var(--dialog-body-inset));
+    padding: 13px var(--dialog-inset-inline);
+  }
+
+  .standardDialogContent > .standardDialogSection > .standardDialogFooter {
+    margin-top: var(--dialog-body-inset);
+  }
+
+  .standardDialogContent .dialogCancel,
+  .standardDialogContent .dialogSubmit,
+  .actionDialog .dialogActions > button,
+  .reauthenticationDialog .dialogActions > button {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
+  }
+
   .modalBackdrop,
   .compactDialogBackdrop,
   .standardDialogBackdrop {
@@ -538,7 +623,15 @@
   .standardActionDialog {
     max-height: calc(100dvh - 20px);
   }
+}
 
+@media (min-width: 521px) and (max-width: 680px) {
+  .standardActionDialog {
+    --dialog-inset-inline: 18px;
+  }
+}
+
+@media (max-width: 520px) {
   .standardActionDialog > header {
     padding: 18px;
   }

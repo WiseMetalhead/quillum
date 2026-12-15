@@ -19,7 +19,7 @@ button.audioNotePlayButton:hover { background: var(--color-action-primary-hover)
 .audioWaveformBars i { min-width: 2px; height: var(--audio-peak); flex: 1 1 2px; border-radius: 99px; background: currentColor; }
 .audioWaveformPlayed { position: absolute; z-index: 1; inset: 0; overflow: hidden; clip-path: inset(0 var(--audio-unplayed) 0 0); pointer-events: none; }
 .audioWaveformPlayed .audioWaveformBars { color: var(--color-action-primary); }
-.audioNoteTime { min-width: 88px; color: var(--color-text-muted); font-size: 12px; text-align: right; }
+.audioNoteTime { min-width: 88px; color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); text-align: right; }
 .audioNotePlayer.compact { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
 .audioNotePlayer.compact button.audioNotePlayButton { width: 30px; height: 30px; }
 .audioNotePlayer.compact .audioNotePlayButton svg { width: 15px; height: 15px; }

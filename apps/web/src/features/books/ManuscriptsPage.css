@@ -7,7 +7,7 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
   overflow: hidden;
   color: var(--color-text-strong);
   background: var(--color-surface);
@@ -20,7 +20,7 @@
 
 .manuscriptLibrarySidebar {
   min-width: 0;
-  padding: 14px 18px 24px;
+  padding: calc(14px * var(--ui-scale)) calc(18px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface-raised);
@@ -38,19 +38,20 @@
 .manuscriptLibraryNavigation button,
 button.manuscriptLibraryDrawer {
   width: 100%;
-  height: 40px;
+  height: calc(40px * var(--ui-scale));
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: calc(18px * var(--ui-scale)) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px;
+  gap: calc(12px * var(--ui-scale));
+  padding: 0 calc(12px * var(--ui-scale));
   border: 0;
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-semibold);
   text-align: left;
   cursor: pointer;
 }
@@ -68,8 +69,8 @@ button.manuscriptLibraryDrawer:hover {
 
 .manuscriptLibraryNavigation svg,
 .manuscriptLibraryDrawer svg {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -83,8 +84,8 @@ button.manuscriptLibraryDrawer:hover {
   border-radius: 999px;
   color: var(--color-text-muted);
   background: var(--color-canvas);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-badge);
+  font-weight: var(--text-weight-semibold);
   line-height: 18px;
   text-align: center;
 }
@@ -102,7 +103,7 @@ button.manuscriptLibraryDrawer:hover {
 }
 
 button.manuscriptLibraryDrawer {
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: calc(18px * var(--ui-scale)) minmax(0, 1fr);
 }
 
 @media (min-width: 861px) {
@@ -199,7 +200,7 @@ button.emptyCreateButton {
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -296,13 +297,14 @@ button.emptyCreateButton:hover {
 }
 
 .newManuscriptMenu strong {
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .newManuscriptMenu small {
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .manuscriptPanel {
@@ -316,12 +318,12 @@ button.emptyCreateButton:hover {
 }
 
 .manuscriptToolbar {
-  min-height: 62px;
+  min-height: var(--workspace-toolbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 10px 24px 10px 28px;
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(10px * var(--ui-scale)) calc(28px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -330,31 +332,31 @@ button.emptyCreateButton:hover {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 20px;
-  font-weight: 750;
-  line-height: 1.2;
+  font-size: var(--text-size-page);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .manuscriptToolbar button.newManuscriptButton {
-  height: 34px;
-  min-height: 34px;
-  gap: 6px;
-  padding: 0 10px;
-  font-size: 12px;
-  line-height: 1;
+  height: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
+  gap: calc(6px * var(--ui-scale));
+  padding: 0 calc(10px * var(--ui-scale));
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
   box-shadow: none;
 }
 
 .manuscriptToolbar .newManuscriptButton svg {
-  width: 15px;
-  height: 15px;
+  width: calc(15px * var(--ui-scale));
+  height: calc(15px * var(--ui-scale));
 }
 
 .manuscriptToolbar .newManuscriptButton svg:last-child {
-  width: 14px;
-  height: 14px;
+  width: calc(14px * var(--ui-scale));
+  height: calc(14px * var(--ui-scale));
   margin-left: 0;
 }
 
@@ -378,7 +380,7 @@ button.manuscriptCategory {
   color: var(--color-text-muted);
   background: transparent;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -412,7 +414,8 @@ button.manuscriptCategory.active {
   border-radius: 999px;
   color: var(--color-action-primary);
   background: var(--color-action-surface-strong);
-  font-size: 12px;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
 }
 
 .manuscriptControls {
@@ -432,8 +435,9 @@ button.manuscriptDrawerButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -473,14 +477,15 @@ button.manuscriptDrawerButton:hover {
 
 .manuscriptSearch input,
 .manuscriptSort .customSelectButton {
-  height: 34px;
-  min-height: 34px;
+  height: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 7px;
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .manuscriptSearch input {
@@ -491,8 +496,8 @@ button.manuscriptDrawerButton:hover {
 .manuscriptSearch input::placeholder { color: var(--color-text-subtle); }
 
 .manuscriptSort .customSelectButton {
-  min-width: 160px;
-  padding: 0 10px;
+  min-width: calc(160px * var(--ui-scale));
+  padding: 0 calc(10px * var(--ui-scale));
   appearance: none;
   cursor: pointer;
 }
@@ -502,18 +507,18 @@ button.manuscriptDrawerButton:hover {
   min-height: 420px;
   display: grid;
   place-items: center;
-  padding: 48px 24px;
+  padding: calc(48px * var(--ui-scale)) calc(24px * var(--ui-scale));
   overflow: auto;
   background: var(--color-surface-raised);
 }
 
 .manuscriptList.hasItems {
   min-height: 420px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(380px * var(--ui-scale))), 1fr));
   align-content: start;
   align-items: stretch;
-  gap: 14px;
-  padding: 18px;
+  gap: calc(14px * var(--ui-scale));
+  padding: calc(18px * var(--ui-scale));
   overflow: auto;
 }
 
@@ -587,13 +592,14 @@ button.manuscriptDrawerButton:hover {
 .booksEmptyState h2 {
   margin-bottom: 8px;
   color: var(--color-text-primary);
-  font-size: 20px;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .booksEmptyState p {
   margin-bottom: 20px;
   color: var(--color-text-muted);
-  line-height: 1.55;
+  line-height: var(--text-line-body);
 }
 
 button.emptyCreateButton {
@@ -623,7 +629,7 @@ button.emptyCreateButton.secondary:hover {
 .oneShotCard {
   position: relative;
   width: 100%;
-  height: 190px;
+  height: calc(190px * var(--ui-scale));
   overflow: visible;
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -640,9 +646,9 @@ button.emptyCreateButton.secondary:hover {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px;
+  grid-template-columns: calc(112px * var(--ui-scale)) minmax(0, 1fr);
+  gap: calc(16px * var(--ui-scale));
+  padding: calc(12px * var(--ui-scale));
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -673,7 +679,7 @@ button.oneShotCardOpen { cursor: pointer; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 4px 0;
+  padding: calc(4px * var(--ui-scale)) 0;
 }
 
 .manuscriptCardBadges {
@@ -681,8 +687,8 @@ button.oneShotCardOpen { cursor: pointer; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: calc(6px * var(--ui-scale));
+  margin-bottom: calc(10px * var(--ui-scale));
 }
 
 .oneShotKind {
@@ -691,8 +697,9 @@ button.oneShotCardOpen { cursor: pointer; }
   border-radius: 999px;
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .manuscriptCardBadges .oneShotKind,
@@ -703,11 +710,11 @@ button.oneShotCardOpen { cursor: pointer; }
 .oneShotCard h2 {
   max-width: 100%;
   display: -webkit-box;
-  margin-bottom: 7px;
+  margin-bottom: calc(7px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 16px;
-  line-height: 1.35;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -720,8 +727,9 @@ button.oneShotCardOpen { cursor: pointer; }
   gap: 7px;
   margin: -2px 0 7px;
   color: var(--color-text-secondary-strong);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  font-weight: var(--text-weight-semibold);
 }
 
 .editorManuscriptAuthorAvatar {
@@ -735,7 +743,7 @@ button.oneShotCardOpen { cursor: pointer; }
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface-strong);
   font-size: 9px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .editorManuscriptAuthorAvatar img {
@@ -790,8 +798,9 @@ button.editorAccessRevoke {
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -808,7 +817,8 @@ button.editorAccessRevoke {
 
 .editorAccessGranted h3 {
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .editorAccessGrantedList {
@@ -840,7 +850,7 @@ button.editorAccessRevoke {
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface-strong);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: var(--text-weight-brand);
 }
 
 .editorAccessAvatar img {
@@ -864,18 +874,20 @@ button.editorAccessRevoke {
 
 .editorAccessEditorRow strong {
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .editorAccessEditorRow small,
 .editorAccessHint {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .editorAccessHint {
   margin: 0;
-  line-height: 1.5;
+  line-height: var(--text-line-body);
 }
 
 button.editorAccessRevoke {
@@ -896,18 +908,18 @@ button.editorAccessRevoke:hover:not(:disabled) {
 .oneShotCard p {
   width: 100%;
   display: -webkit-box;
-  margin-bottom: 12px;
+  margin-bottom: calc(12px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
 @media (min-width: 521px) {
   .oneShotCard.editorAvailable {
-    height: 220px;
+    height: calc(220px * var(--ui-scale));
   }
 
   .oneShotCard.series .oneShotCardBody {
@@ -922,12 +934,12 @@ button.editorAccessRevoke:hover:not(:disabled) {
   }
 
   .oneShotCard.series p {
-    height: 38px;
-    min-height: 38px;
-    max-height: 38px;
-    flex: 0 0 38px;
-    margin-bottom: 6px;
-    line-height: 19px;
+    height: calc(38px * var(--ui-scale));
+    min-height: calc(38px * var(--ui-scale));
+    max-height: calc(38px * var(--ui-scale));
+    flex: 0 0 calc(38px * var(--ui-scale));
+    margin-bottom: calc(6px * var(--ui-scale));
+    line-height: calc(19px * var(--ui-scale));
     -webkit-line-clamp: 2;
   }
 
@@ -944,14 +956,16 @@ button.editorAccessRevoke:hover:not(:disabled) {
 .oneShotCard time {
   margin-top: auto;
   color: var(--color-text-subtle);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .seriesBookCount {
   margin-bottom: 8px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-badge);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .manuscriptCardMenu {
@@ -1008,7 +1022,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -1137,14 +1152,16 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .drawerItemBody strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .drawerItemBody > span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .drawerItemActions {
@@ -1205,13 +1222,14 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .drawerEmpty strong {
   margin-bottom: 6px;
   color: var(--color-text-primary);
-  font-size: 17px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .drawerEmpty p {
   max-width: 390px;
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: var(--text-line-body);
 }
 
 .createOneShotDialog.importDialog {
@@ -1230,16 +1248,18 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .manuscriptGenrePicker legend {
   margin-bottom: 8px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .manuscriptGenrePicker legend em {
   margin-left: 6px;
   color: var(--color-text-subtle);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   font-style: normal;
-  font-weight: 500;
+  font-weight: var(--text-weight-medium);
 }
 
 .manuscriptGenreToggle {
@@ -1255,7 +1275,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   background: var(--color-surface);
   color: var(--color-text-secondary-strong);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -1291,7 +1312,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   color: var(--color-text-primary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 .manuscriptGenrePanel > input:focus {
@@ -1316,8 +1338,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   min-width: 0;
   padding: 4px 5px;
   border-radius: 6px;
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
   cursor: pointer;
 }
 
@@ -1350,8 +1372,9 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   grid-column: 1 / -1;
   margin-bottom: 7px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .bookTemplatePicker label {
@@ -1366,8 +1389,8 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 
 .bookTemplatePicker label.selected { border-color: var(--color-focus-ring); background: var(--color-action-surface); }
 .bookTemplatePicker input { position: absolute; opacity: 0; pointer-events: none; }
-.bookTemplatePicker strong { color: var(--color-text-primary); font-size: 13px; }
-.bookTemplatePicker small { color: var(--color-text-muted); font-size: 12px; line-height: 1.4; }
+.bookTemplatePicker strong { color: var(--color-text-primary); font-size: var(--text-size-title); line-height: var(--text-line-title); }
+.bookTemplatePicker small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .coverPicker {
   position: relative;
@@ -1417,12 +1440,13 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
 .coverPicker > div > strong {
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 14px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.coverPicker > div > small { color: var(--color-text-muted); font-size: 12px; line-height: 1.4; }
+.coverPicker > div > small { color: var(--color-text-muted); font-size: var(--text-size-meta); line-height: var(--text-line-meta); }
 
 .coverPickerActions {
   display: flex;
@@ -1439,8 +1463,9 @@ button.removeCoverButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1464,7 +1489,7 @@ button.dialogImportButton {
   color: var(--color-action-primary);
   background: var(--color-surface);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1481,6 +1506,21 @@ button.dialogImportButton:disabled {
 .dialogImportButton svg {
   width: 18px;
   height: 18px;
+}
+
+@media (min-width: 521px) {
+  .createOneShotDialog button.dialogImportButton,
+  .editorAccessDialog button.editorAccessRevoke {
+    min-height: var(--dialog-action-height);
+    gap: 7px;
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
+  }
+
+  .editorAccessDialog .editorAccessGrantField .customSelectButton {
+    min-height: var(--dialog-field-height);
+  }
 }
 
 .importStep {
@@ -1501,8 +1541,9 @@ button.dialogImportButton:disabled {
   align-items: center;
   gap: 8px;
   padding: 11px 13px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1515,8 +1556,8 @@ button.dialogImportButton:disabled {
   margin: 0;
   padding: 0 13px 13px 31px;
   color: var(--color-warning-text);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .importCallout li + li {
@@ -1552,11 +1593,13 @@ button.dialogImportButton:disabled {
 
 .importDropZone > strong {
   color: var(--color-text-primary);
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .importDropZone > span {
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .importDropZone > div {
@@ -1578,8 +1621,9 @@ button.dialogImportButton:disabled {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1612,13 +1656,15 @@ button.dialogImportButton:disabled {
 .importStructure h3,
 .importUnrecognized h3 {
   color: var(--color-text-primary);
-  font-size: 15px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .importStructure header span,
 .importUnrecognized header span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .importTree,
@@ -1716,8 +1762,9 @@ button.dialogImportButton:disabled {
   color: var(--color-text-primary);
   background: transparent;
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
 }
 
 .importNodeText input:focus {
@@ -1730,7 +1777,8 @@ button.dialogImportButton:disabled {
   overflow: hidden;
   padding-inline: 5px;
   color: var(--color-text-subtle);
-  font-size: 10px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1748,7 +1796,8 @@ button.dialogImportButton:disabled {
   color: var(--color-text-secondary);
   background: var(--color-surface);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-size-field-small);
+  line-height: var(--text-line-control);
 }
 
 button.importRowAction {
@@ -1792,21 +1841,22 @@ button.importRowAction.danger {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
 }
 
 .seriesToolbarIdentity h1 {
   max-width: 320px;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 18px;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 button.seriesBackButton {
-  height: 34px;
-  min-height: 34px;
+  height: calc(34px * var(--ui-scale));
+  min-height: calc(34px * var(--ui-scale));
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1817,8 +1867,9 @@ button.seriesBackButton {
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -1839,8 +1890,8 @@ button.seriesBackButton:hover {
   min-height: 420px;
   display: grid;
   place-items: center;
-  gap: 14px;
-  padding: 48px 18px;
+  gap: calc(14px * var(--ui-scale));
+  padding: calc(48px * var(--ui-scale)) calc(18px * var(--ui-scale));
   overflow: auto;
   background: var(--color-surface-raised);
 }
@@ -1850,7 +1901,7 @@ button.seriesBackButton:hover {
   place-items: stretch;
   align-content: start;
   grid-auto-rows: max-content;
-  padding: 18px;
+  padding: calc(18px * var(--ui-scale));
 }
 
 .seriesUnnumberedBooks {
@@ -1863,7 +1914,8 @@ button.seriesBackButton:hover {
 
 .seriesUnnumberedBooks > h2 {
   color: var(--color-text-secondary-strong);
-  font-size: 16px;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
 }
 
 .seriesUnnumberedBookList {
@@ -1873,7 +1925,7 @@ button.seriesBackButton:hover {
 
 .seriesBookCard {
   position: relative;
-  min-height: 178px;
+  min-height: calc(178px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: var(--color-surface);
@@ -1887,11 +1939,11 @@ button.seriesBackButton:hover {
 
 button.seriesBookCardOpen {
   width: 100%;
-  min-height: 176px;
+  min-height: calc(176px * var(--ui-scale));
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr);
-  gap: 18px;
-  padding: 12px 58px 12px 12px;
+  grid-template-columns: calc(108px * var(--ui-scale)) minmax(0, 1fr);
+  gap: calc(18px * var(--ui-scale));
+  padding: calc(12px * var(--ui-scale)) 58px calc(12px * var(--ui-scale)) calc(12px * var(--ui-scale));
   border: 0;
   border-radius: inherit;
   color: inherit;
@@ -1902,7 +1954,7 @@ button.seriesBookCardOpen {
 }
 
 .seriesBookCover {
-  min-height: 152px;
+  min-height: calc(152px * var(--ui-scale));
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1927,7 +1979,7 @@ button.seriesBookCardOpen {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 5px 0;
+  padding: calc(5px * var(--ui-scale)) 0;
 }
 
 .seriesBookMeta {
@@ -1939,11 +1991,11 @@ button.seriesBookCardOpen {
 }
 
 .seriesBookBody h2 {
-  margin-bottom: 7px;
+  margin-bottom: calc(7px * var(--ui-scale));
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 17px;
-  line-height: 1.35;
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1954,8 +2006,8 @@ button.seriesBookCardOpen {
   margin-bottom: 12px;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -1963,7 +2015,8 @@ button.seriesBookCardOpen {
 .seriesBookBody time {
   margin-top: auto;
   color: var(--color-text-subtle);
-  font-size: 11px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 @media (min-width: 521px) {
@@ -1984,8 +2037,8 @@ button.seriesBookCardOpen {
 
 @media (max-width: 1180px) {
   .manuscriptsPage {
-    --collapsible-sidebar-expanded-width: 230px;
-    grid-template-columns: 230px minmax(0, 1fr);
+    --collapsible-sidebar-expanded-width: calc(230px * var(--ui-scale));
+    grid-template-columns: var(--collapsible-sidebar-expanded-width) minmax(0, 1fr);
   }
 
   .manuscriptSearch input {
@@ -2125,7 +2178,8 @@ button.seriesBookCardOpen {
     max-width: none;
     overflow: hidden;
     margin: 0;
-    font-size: 17px;
+    font-size: var(--text-size-page-mobile);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2239,8 +2293,9 @@ button.seriesBookCardOpen {
     color: var(--color-text-secondary-strong);
     background: transparent;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-semibold);
     text-align: left;
     cursor: pointer;
   }
@@ -2359,7 +2414,8 @@ button.seriesBookCardOpen {
     color: var(--color-text-secondary-strong);
     background: var(--color-surface);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-size-field-small);
+    line-height: var(--text-line-control);
   }
 
   .mobileLibrarySearchField input {
@@ -2539,7 +2595,8 @@ button.seriesBookCardOpen {
   .seriesToolbarIdentity h1 {
     min-width: 0;
     max-width: none;
-    font-size: 17px;
+    font-size: var(--text-size-page-mobile);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;

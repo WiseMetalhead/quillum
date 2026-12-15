@@ -77,16 +77,16 @@ button.glossaryArticleLink:focus-visible {
 
 .glossaryArticleLinkCopy > strong {
   color: var(--color-text-strong);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: var(--text-size-title);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-title);
 }
 
 .glossaryArticleLinkCopy > p {
   margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 @media (max-width: 520px), (hover: none), (pointer: coarse) {

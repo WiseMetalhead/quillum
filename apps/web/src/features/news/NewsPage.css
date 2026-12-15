@@ -1,10 +1,10 @@
 .newsFeed {
   display: grid;
-  gap: 14px;
+  gap: calc(14px * var(--ui-scale));
 }
 
 .newsCard {
-  padding: 22px 24px;
+  padding: calc(22px * var(--ui-scale)) calc(24px * var(--ui-scale));
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: rgb(var(--color-surface-rgb) / 0.95);
@@ -15,29 +15,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: calc(16px * var(--ui-scale));
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .newsSourceName {
   color: var(--color-action-primary);
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.4;
+  font-size: var(--text-size-label);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-title);
 }
 
 .newsCard h2 {
-  margin: 9px 0 4px;
+  margin: calc(9px * var(--ui-scale)) 0 calc(4px * var(--ui-scale));
   color: var(--color-text-primary);
-  font-size: 20px;
-  line-height: 1.3;
+  font-size: var(--text-size-page);
+  line-height: var(--text-line-heading);
 }
 
 .newsAuthor {
   margin: 0 0 13px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
 }
 
 .newsSummary {
@@ -45,8 +47,8 @@
   margin: 0 0 17px;
   overflow: hidden;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
@@ -59,8 +61,9 @@
   border-radius: 7px;
   color: var(--color-action-primary);
   background: var(--color-action-surface);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
+  font-weight: var(--text-weight-bold);
   text-decoration: none;
 }
 
@@ -91,7 +94,7 @@
 @media (max-width: 640px) {
   .newsCard { padding: 18px 16px; border-radius: 8px; }
   .newsCardMeta { align-items: flex-start; flex-direction: column; gap: 3px; }
-  .newsCard h2 { font-size: 18px; }
+  .newsCard h2 { font-size: var(--text-size-section); line-height: var(--text-line-heading); }
   .newsSummary { -webkit-line-clamp: 5; }
   .newsSourceLink { width: 100%; justify-content: center; }
 }

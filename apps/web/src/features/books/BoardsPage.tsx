@@ -37,8 +37,6 @@ const emptyViewIcons: Record<BoardsView, IconName> = {
   archive: 'archive-light',
   trash: 'trash-bin-trash-light',
 }
-const NOTE_COLUMN_WIDTH = 260
-const NOTE_COLUMN_GAP = 14
 const BoardsNoteEditor = lazy(() => import('./BoardsNoteEditor').then((module) => ({ default: module.BoardsNoteEditor })))
 const BoardsAudioNoteEditor = lazy(() => import('./BoardsAudioNoteEditor').then((module) => ({ default: module.BoardsAudioNoteEditor })))
 
@@ -559,8 +557,15 @@ export function BoardsPage({ manuscript, initialNoteId, onError }: Props) {
     const element = notesGridRef.current
     if (!element) return
     const updateColumnCount = () => {
-      const available = element.clientWidth
-      const next = Math.max(1, Math.floor((available + NOTE_COLUMN_GAP) / (NOTE_COLUMN_WIDTH + NOTE_COLUMN_GAP)))
+      const style = getComputedStyle(element)
+      const scale = Number(style.getPropertyValue('--ui-scale'))
+      const columnWidth = parseFloat(style.getPropertyValue('--boards-note-column-base-width')) * scale
+      const columnGap = parseFloat(style.columnGap)
+      if (!(columnWidth > 0) || !Number.isFinite(columnGap)) return
+      // The compact grid fits fixed-width columns inside its content box.
+      const padding = scale < 1 ? parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) : 0
+      const available = element.clientWidth - padding
+      const next = Math.max(1, Math.floor((available + columnGap) / (columnWidth + columnGap)))
       setNoteColumnCount(next)
     }
     updateColumnCount()

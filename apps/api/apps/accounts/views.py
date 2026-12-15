@@ -819,8 +819,7 @@ def oidc_callback(request):
         if invitation_flow:
             clear_invitation_claim(request)
             set_active_workspace(request, WORKSPACE_EDITOR)
-            return HttpResponseRedirect("/manuscripts")
-        return HttpResponseRedirect("/workspace")
+        return HttpResponseRedirect("/manuscripts")
     except Exception as exc:
         code = exc.code if isinstance(exc, OidcLoginError) else "oidc_login_failed"
         if not isinstance(exc, OidcLoginError):

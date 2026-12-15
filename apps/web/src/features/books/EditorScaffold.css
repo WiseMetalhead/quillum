@@ -1,6 +1,6 @@
 .editorScaffold {
   --inspector-rail-width: 56px;
-  --inspector-rail-button-size: 42px;
+  --inspector-rail-button-size: calc(42px * var(--ui-scale));
   position: relative;
   height: calc(100dvh - var(--app-header-height));
   min-height: 0;
@@ -36,8 +36,9 @@
   color: var(--color-danger-text);
   background: var(--color-danger-surface);
   box-shadow: 0 8px 24px rgb(var(--color-shadow-rgb) / 14%);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-body);
+  line-height: var(--text-line-body);
+  font-weight: var(--text-weight-bold);
   text-align: center;
   transform: translateX(-50%);
 }
@@ -170,12 +171,12 @@ body.resizingEditorPanels * {
 }
 
 .inspectorToolHeader {
-  min-height: 56px;
+  min-height: calc(56px * var(--ui-scale));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px 10px 16px;
+  gap: calc(12px * var(--ui-scale));
+  padding: calc(10px * var(--ui-scale)) calc(12px * var(--ui-scale)) calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale));
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -191,8 +192,9 @@ body.resizingEditorPanels * {
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -30,8 +30,8 @@
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
   box-shadow: 0 6px 18px rgb(var(--color-shadow-rgb) / 0.14);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
   pointer-events: auto;
 }
 
@@ -75,7 +75,7 @@ button.actionToastAction {
   padding: 3px 6px;
   color: var(--toast-action);
   font-size: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   overflow-wrap: anywhere;
 }
 

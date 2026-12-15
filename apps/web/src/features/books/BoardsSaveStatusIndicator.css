@@ -41,9 +41,9 @@ button.boardsSaveStatusButton.error { color: var(--color-danger); }
 
 .boardsSaveStatusPopover > svg { width: 22px; height: 22px; color: currentColor; }
 .boardsSaveStatusPopover > div { min-width: 0; display: grid; gap: 3px; }
-.boardsSaveStatusPopover strong { font-size: 12px; }
-.boardsSaveStatusPopover span { color: var(--color-text-muted); font-size: 10px; line-height: 1.4; }
-.boardsSaveStatusPopover button { width: max-content; margin-top: 6px; padding: 5px 8px; border: 1px solid currentColor; border-radius: 6px; color: inherit; background: transparent; cursor: pointer; font: inherit; font-size: 10px; font-weight: 750; }
+.boardsSaveStatusPopover strong { font-size: var(--text-size-label); line-height: var(--text-line-title); }
+.boardsSaveStatusPopover span { color: var(--color-text-muted); font-size: var(--text-size-micro); line-height: var(--text-line-tight); }
+.boardsSaveStatusPopover button { width: max-content; margin-top: 6px; padding: 5px 8px; border: 1px solid currentColor; border-radius: 6px; color: inherit; background: transparent; cursor: pointer; font: inherit; font-size: var(--text-size-action-small); line-height: var(--text-line-control); font-weight: var(--text-weight-bold); }
 .boardsSaveStatusPopover button:hover { border-color: var(--color-danger); color: var(--color-text-on-accent); background: var(--color-danger); }
 .boardsSaveStatus:has(.dirty) .boardsSaveStatusPopover,
 .boardsSaveStatus:has(.saving) .boardsSaveStatusPopover { color: var(--color-info-600); }

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Quillum",
   "short_name": "Quillum",
-  "start_url": "/workspace",
+  "start_url": "/manuscripts",
   "scope": "/",
   "display": "standalone",
   "prefer_related_applications": false,

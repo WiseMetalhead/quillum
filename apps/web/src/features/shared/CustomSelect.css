@@ -20,18 +20,21 @@
 button.customSelectButton {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: calc(42px * var(--ui-scale));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(0, 1fr) calc(20px * var(--ui-scale));
   align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
+  gap: calc(10px * var(--ui-scale));
+  padding: calc(9px * var(--ui-scale)) calc(11px * var(--ui-scale));
   border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   color: var(--color-text-primary);
   background: var(--color-surface);
   box-shadow: 0 1px 2px rgb(var(--color-shadow-rgb) / 0.03);
   font: inherit;
+  font-size: var(--text-size-field);
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -117,7 +120,8 @@ button.customSelectOption {
   color: var(--color-text-secondary-strong);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-control);
   text-align: left;
   cursor: pointer;
 }
@@ -143,7 +147,7 @@ button.customSelectOption:hover {
 
 button.customSelectOption.selected {
   color: var(--color-action-primary-hover);
-  font-weight: 750;
+  font-weight: var(--text-weight-bold);
 }
 
 button.customSelectOption:disabled {
@@ -159,7 +163,6 @@ button.customSelectOption:disabled {
 
   button.customSelectOption {
     min-height: 44px;
-    font-size: 14px;
   }
 }
 

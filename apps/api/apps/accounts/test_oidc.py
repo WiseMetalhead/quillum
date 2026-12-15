@@ -1,5 +1,8 @@
+from types import SimpleNamespace
+
 import pytest
 
+from apps.accounts import views
 from apps.accounts.models import OidcIdentity
 from apps.accounts.oidc import OidcLoginError, resolve_oidc_user
 from apps.adminpanel.runtime_settings import set_runtime_override
@@ -78,6 +81,30 @@ def test_oidc_creates_user_without_a_local_password(django_user_model, language)
     assert resolved.user.language == language
     assert resolved.user.theme == "dark"
     assert resolved.user.onboarding_completed_at is None
+
+
+@pytest.mark.django_db
+def test_oidc_sign_in_redirects_to_manuscripts(client, django_user_model, monkeypatch):
+    claims = {
+        "iss": "https://idp.example.test/oidc",
+        "sub": "manuscripts-landing",
+        "preferred_username": "landing-writer",
+    }
+    monkeypatch.setattr(
+        views,
+        "oidc_client",
+        lambda: SimpleNamespace(authorize_access_token=lambda _request: {"userinfo": claims}),
+    )
+    session = client.session
+    session[views.OIDC_FLOW_SESSION_KEY] = {"started": True}
+    session.save()
+
+    response = client.get("/api/auth/oidc/callback/")
+
+    assert response.status_code == 302
+    assert response.url == "/manuscripts"
+    user = django_user_model.objects.get(username="landing-writer")
+    assert client.session["_auth_user_id"] == str(user.pk)
 
 
 @pytest.mark.django_db

@@ -233,6 +233,6 @@ test('version comparison keeps compact typography on the show-all action', async
 
   assert.match(
     styles,
-    /\.documentComparisonToolbar button\.documentComparisonShowAll \{[^}]*font-size: 13px; font-weight: 700;/,
+    /\.documentComparisonToolbar button\.documentComparisonShowAll \{[^}]*font-size: var\(--text-size-action\);[^}]*font-weight: var\(--text-weight-bold\);/,
   )
 })

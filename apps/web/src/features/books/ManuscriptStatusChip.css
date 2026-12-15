@@ -5,9 +5,9 @@
   padding: 3px 7px;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-size-badge);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-control);
   white-space: nowrap;
 }
 

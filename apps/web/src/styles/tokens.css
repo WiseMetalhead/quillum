@@ -1,5 +1,17 @@
 :root {
   --app-header-height: 60px;
+  --ui-scale: 1;
+
+  /* Centered dialogs use the media picker's proportions. */
+  --dialog-inset-inline: 22px;
+  --dialog-body-inset: 18px;
+  --dialog-title-size: 1.0625rem;
+  --dialog-copy-size: var(--text-size-body-small);
+  --dialog-close-size: 30px;
+  --dialog-field-height: 38px;
+  --dialog-action-height: 34px;
+  --dialog-action-padding: 8px 12px;
+  --dialog-action-size: var(--text-size-action-small);
 
   /* Brand scale */
   --color-brand-50: #fff7f2;

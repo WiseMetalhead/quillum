@@ -50,8 +50,9 @@
   margin-bottom: 7px;
   padding: 0;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .reviewShareScopes label {
@@ -84,8 +85,9 @@
   grid-column: 1 / -1;
   margin-bottom: 7px;
   color: var(--color-text-secondary-strong);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .reviewShareAuthorDisplay label {
@@ -98,8 +100,9 @@
   border-radius: 9px;
   background: var(--color-surface);
   color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -126,8 +129,8 @@
 .reviewShareList small,
 .reviewShareList p {
   color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
 }
 
 .reviewShareLoading { min-height: 96px; }
@@ -135,7 +138,8 @@
 .reviewShareScopes strong,
 .reviewShareList strong {
   color: var(--color-text-primary);
-  font-size: 13px;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
 }
 
 .reviewShareFields {
@@ -148,8 +152,9 @@
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .reviewShareFields input,
@@ -172,8 +177,9 @@
 .reviewShareList h3 {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+  font-weight: var(--text-weight-bold);
 }
 
 .reviewShareList ul {
@@ -282,7 +288,8 @@
   .reviewShareDialog .mobileDialogHeaderCopy h2 {
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -325,8 +332,9 @@
   .reviewShareDialog button.reviewShareMobileCreateLink {
     border-bottom: 0;
     color: var(--color-text-primary);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-size-action);
+    line-height: var(--text-line-control);
+    font-weight: var(--text-weight-bold);
   }
 
   .reviewShareDialog button.reviewShareMobileCreateLink > svg,
@@ -345,15 +353,15 @@
 
   button.reviewShareMobileSettingLink strong {
     color: var(--color-text-primary);
-    font-size: 14px;
-    line-height: 1.3;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   button.reviewShareMobileSettingLink small {
     overflow: hidden;
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -378,8 +386,9 @@
     margin: 0;
     padding: 0 10px 8px;
     color: var(--color-text-primary);
-    font-size: 12px;
-    font-weight: 750;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-bold);
     letter-spacing: .04em;
     text-transform: uppercase;
   }
@@ -388,7 +397,8 @@
     margin: 0;
     padding: 14px 10px;
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: var(--text-size-body-small);
+    line-height: var(--text-line-body);
   }
 
   .reviewShareMobileList ul {
@@ -414,13 +424,14 @@
 
   .reviewShareMobileListItem strong {
     color: var(--color-text-primary);
-    font-size: 14px;
+    font-size: var(--text-size-title);
+    line-height: var(--text-line-title);
   }
 
   .reviewShareMobileListItem small {
     color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: var(--text-size-meta);
+    line-height: var(--text-line-meta);
   }
 
   .reviewShareMobileListItem:focus-visible {
@@ -473,7 +484,8 @@
   .reviewShareCreateMobileDialog > header h2 {
     overflow: hidden;
     margin: 0;
-    font-size: 16px;
+    font-size: var(--text-size-section);
+    line-height: var(--text-line-heading);
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -526,8 +538,9 @@
     gap: 7px;
     padding: 4px;
     color: var(--color-text-secondary-strong);
-    font-size: 12px;
-    font-weight: 650;
+    font-size: var(--text-size-label);
+    line-height: var(--text-line-title);
+    font-weight: var(--text-weight-semibold);
   }
 
   .reviewShareMobileSheetField input {
@@ -554,7 +567,7 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--text-weight-bold);
   cursor: pointer;
 }
 
@@ -630,4 +643,34 @@
 
 .reviewShareList li .spaceButton {
   flex: 0 0 auto;
+}
+
+@media (min-width: 521px) {
+  .reviewShareDialogBody {
+    gap: var(--dialog-body-inset);
+    padding: 0 var(--dialog-inset-inline) var(--dialog-body-inset);
+  }
+
+  .reviewShareScopes label {
+    min-height: 66px;
+    padding: 10px 12px;
+  }
+
+  .reviewShareAuthorDisplay label,
+  .reviewShareFields input,
+  .reviewShareNewLink input {
+    min-height: var(--dialog-field-height);
+    height: auto;
+  }
+
+  .reviewShareAuthorDisplay label {
+    padding: 7px 10px;
+  }
+
+  .reviewShareDialogBody .spaceButton:not(.iconOnly) {
+    min-height: var(--dialog-action-height);
+    padding: var(--dialog-action-padding);
+    font-size: var(--dialog-action-size);
+    line-height: var(--text-line-control);
+  }
 }

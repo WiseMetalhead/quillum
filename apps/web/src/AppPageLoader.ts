@@ -2,10 +2,6 @@ type AdminPageModule = {
   default: typeof import('./features/admin/AdminPage')['AdminPage']
 }
 
-type DashboardPageModule = {
-  default: typeof import('./features/dashboard/DashboardPage')['DashboardPage']
-}
-
 type ManuscriptsPageModule = {
   default: typeof import('./features/books/ManuscriptsPage')['ManuscriptsPage']
 }
@@ -35,7 +31,6 @@ type SettingsPageModule = {
 }
 
 let adminPagePromise: Promise<AdminPageModule> | null = null
-let dashboardPagePromise: Promise<DashboardPageModule> | null = null
 let manuscriptsPagePromise: Promise<ManuscriptsPageModule> | null = null
 let feedPagePromise: Promise<FeedPageModule> | null = null
 let ideasPagePromise: Promise<IdeasPageModule> | null = null
@@ -49,13 +44,6 @@ export function loadAdminPage(): Promise<AdminPageModule> {
     default: module.AdminPage,
   }))
   return adminPagePromise
-}
-
-export function loadDashboardPage(): Promise<DashboardPageModule> {
-  dashboardPagePromise ??= import('./features/dashboard/DashboardPage').then((module) => ({
-    default: module.DashboardPage,
-  }))
-  return dashboardPagePromise
 }
 
 export function loadManuscriptsPage(): Promise<ManuscriptsPageModule> {
@@ -109,10 +97,6 @@ export function loadSettingsPage(): Promise<SettingsPageModule> {
 
 export function preloadAdminPage() {
   void loadAdminPage()
-}
-
-export function preloadDashboardPage() {
-  void loadDashboardPage()
 }
 
 export function preloadManuscriptsPage() {

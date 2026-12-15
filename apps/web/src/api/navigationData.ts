@@ -1,10 +1,5 @@
 import { prefetchApiQuery } from './client'
 
-export function prefetchDashboardData(timezone: string) {
-  prefetchApiQuery(`/api/manuscripts/dashboard/stats/?timezone=${encodeURIComponent(timezone)}`)
-  prefetchApiQuery('/api/manuscripts/dashboard/useful-links/')
-}
-
 export function prefetchLibraryData() {
   prefetchApiQuery('/api/manuscripts/oneshots/')
   prefetchApiQuery('/api/manuscripts/books/')

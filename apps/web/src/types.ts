@@ -122,7 +122,7 @@ export type ViewState =
   | 'editorInvitation'
   | 'onboarding'
   | 'dashboard'
-export type AppSection = 'dashboard' | 'manuscripts' | 'ideas' | 'feed' | 'admin' | 'settings'
+export type AppSection = 'manuscripts' | 'ideas' | 'feed' | 'admin' | 'settings'
 export type WorkspaceSearchResult = {
   kind: 'manuscript' | 'document' | 'note' | 'glossaryArticle'
   id: string

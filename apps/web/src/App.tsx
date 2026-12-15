@@ -154,11 +154,11 @@ function App() {
     useState<ManuscriptLibrarySection>('all')
   const [manuscriptView, setManuscriptView] = useState<ManuscriptSpaceView>('dashboard')
   const [routeSearch, setRouteSearch] = useState(window.location.search)
-  const [sectionMenuOpen, setSectionMenuOpen] = useState(false)
+  const [showMainNavigation, setShowMainNavigation] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileAccountOpen, setMobileAccountOpen] = useState(false)
   const [editorOfflineMode, setEditorOfflineMode] = useState(false)
-  const sectionMenuRef = useRef<HTMLDivElement>(null)
+  const navigationSwitchRef = useRef<HTMLButtonElement>(null)
   const profileMenuRef = useRef<HTMLDivElement>(null)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const privateMediaUserIdRef = useRef<number | null>(null)
@@ -387,6 +387,7 @@ function App() {
         window.history.pushState({}, '', `/manuscripts/${manuscriptId}/editor`)
         return
       }
+      setShowMainNavigation(false)
       const currentPath = window.location.pathname
       const currentSearch = window.location.search
       const canonicalPath = canonicalAppPath(currentPath)
@@ -397,7 +398,6 @@ function App() {
         setManuscriptId(null)
         setSeriesId(null)
         setRouteSearch('')
-        setSectionMenuOpen(false)
         setProfileMenuOpen(false)
         dismissMobileMenu()
         return
@@ -420,7 +420,6 @@ function App() {
         setManuscriptId(null)
         setSeriesId(null)
         setRouteSearch(currentSearch)
-        setSectionMenuOpen(false)
         setProfileMenuOpen(false)
         dismissMobileMenu()
         return
@@ -431,7 +430,6 @@ function App() {
         setManuscriptId(null)
         setSeriesId(null)
         setRouteSearch('')
-        setSectionMenuOpen(false)
         setProfileMenuOpen(false)
         dismissMobileMenu()
         return
@@ -442,7 +440,6 @@ function App() {
         setManuscriptId(null)
         setSeriesId(null)
         setRouteSearch(currentSearch)
-        setSectionMenuOpen(false)
         setProfileMenuOpen(false)
         dismissMobileMenu()
         return
@@ -469,7 +466,6 @@ function App() {
         }
       }
       showCurrentAuthenticatedRoute(user, routeWorkspace)
-      setSectionMenuOpen(false)
       setProfileMenuOpen(false)
       dismissMobileMenu()
     }
@@ -492,7 +488,7 @@ function App() {
   const handleEditorOfflineModeChange = useCallback((offline: boolean) => {
     setEditorOfflineMode(offline)
     if (offline) {
-      setSectionMenuOpen(false)
+      setShowMainNavigation(false)
       setProfileMenuOpen(false)
       dismissMobileMenu()
     }
@@ -516,28 +512,6 @@ function App() {
     window.history.replaceState({}, '', MANUSCRIPTS_PATH)
     showAuthenticatedRoute(MANUSCRIPTS_PATH, '', activeWorkspace)
   }, [activeWorkspace, clearError, clearMessage, showAuthenticatedRoute])
-
-  useEffect(() => {
-    if (!sectionMenuOpen) {
-      return
-    }
-    function closeSectionMenu(event: MouseEvent) {
-      if (!sectionMenuRef.current?.contains(event.target as Node)) {
-        setSectionMenuOpen(false)
-      }
-    }
-    function closeSectionMenuOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setSectionMenuOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', closeSectionMenu)
-    document.addEventListener('keydown', closeSectionMenuOnEscape)
-    return () => {
-      document.removeEventListener('mousedown', closeSectionMenu)
-      document.removeEventListener('keydown', closeSectionMenuOnEscape)
-    }
-  }, [sectionMenuOpen])
 
   useEffect(() => {
     if (!profileMenuOpen) {
@@ -680,7 +654,7 @@ function App() {
       setUser(payload.user)
       setActiveWorkspace(payload.activeWorkspace)
       setProfileMenuOpen(false)
-      setSectionMenuOpen(false)
+      setShowMainNavigation(false)
       dismissMobileMenu()
       const destinationUrl = new URL(destination, window.location.origin)
       const targetPath = authenticatedAppPath(destinationUrl.pathname, payload.user, payload.activeWorkspace)
@@ -873,7 +847,7 @@ function App() {
       privateMediaUserIdRef.current = null
       setUser(null)
       setProfileMenuOpen(false)
-      setSectionMenuOpen(false)
+      setShowMainNavigation(false)
       dismissMobileMenu()
       setManuscriptId(null)
       setSeriesId(null)
@@ -927,7 +901,7 @@ function App() {
     else if (nextSection === 'admin') preloadAdminPage()
     const completeNavigation = () => {
       setProfileMenuOpen(false)
-      setSectionMenuOpen(false)
+      setShowMainNavigation(false)
       dismissMobileMenu()
       setManuscriptId(null)
       setSeriesId(null)
@@ -950,7 +924,7 @@ function App() {
     preloadManuscriptSpace()
     if (authorWorkspaceActive) prefetchManuscriptData(nextManuscriptId)
     setProfileMenuOpen(false)
-    setSectionMenuOpen(false)
+    setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
     setSeriesId(null)
@@ -971,7 +945,7 @@ function App() {
     preloadManuscriptEditor()
     if (authorWorkspaceActive) prefetchManuscriptData(nextManuscriptId)
     setProfileMenuOpen(false)
-    setSectionMenuOpen(false)
+    setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
     setSeriesId(null)
@@ -994,7 +968,7 @@ function App() {
     preloadManuscriptSpace()
     prefetchManuscriptData(result.manuscriptId)
     setProfileMenuOpen(false)
-    setSectionMenuOpen(false)
+    setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
     setSeriesId(null)
@@ -1015,7 +989,7 @@ function App() {
     preloadSeriesPage()
     prefetchSeriesData(nextSeriesId)
     setProfileMenuOpen(false)
-    setSectionMenuOpen(false)
+    setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
     setManuscriptLibrarySection('series')
@@ -1029,7 +1003,7 @@ function App() {
     if (manuscriptId === null || editorOfflineMode) {
       return
     }
-    setSectionMenuOpen(false)
+    setShowMainNavigation(false)
     dismissMobileMenu()
     if (!authorWorkspaceActive) nextView = 'editor'
     setManuscriptView(nextView)
@@ -1095,6 +1069,47 @@ function App() {
     )
   }
 
+  const mainNavigationItems = (
+    <>
+      <button
+        type="button"
+        className={`navItem ${view === 'dashboard' && section === 'manuscripts' && manuscriptId === null ? 'active' : ''}`}
+        onMouseEnter={preloadManuscriptsPage}
+        onFocus={preloadManuscriptsPage}
+        onClick={() => openSection('manuscripts')}
+      >
+        <Icon name="documents-light" className="navIcon" />
+        {t(authorWorkspaceActive ? 'app.manuscripts' : 'editorManuscripts.title')}
+      </button>
+      {authorWorkspaceActive && (
+        <>
+          <button
+            type="button"
+            className={`navItem ${view === 'dashboard' && section === 'ideas' ? 'active' : ''}`}
+            onMouseEnter={preloadIdeasPage}
+            onFocus={preloadIdeasPage}
+            onClick={() => openSection('ideas')}
+          >
+            <Icon name="lightbulb-light" className="navIcon" />
+            {t('app.ideas')}
+          </button>
+          {user?.feedEnabled && (
+            <button
+              type="button"
+              className={`navItem ${view === 'dashboard' && section === 'feed' ? 'active' : ''}`}
+              onMouseEnter={preloadFeedPage}
+              onFocus={preloadFeedPage}
+              onClick={() => openSection('feed')}
+            >
+              <Icon name="cheque-light" className="navIcon" />
+              {t('app.feed')}
+            </button>
+          )}
+        </>
+      )}
+    </>
+  )
+
   return (
     <main className={`shell ${view !== 'dashboard' && view !== 'servicePage' ? 'authShell' : ''} ${authenticatedShell ? 'authenticatedShell' : ''}`}>
       <header className={`appHeader ${mobileMenuOpen ? 'mobileMenuOpen' : ''}`}>
@@ -1126,153 +1141,96 @@ function App() {
             <span className="headerDivider headerNavDivider" aria-hidden="true" />
             {manuscriptId === null ? (
               <nav className="primaryNav" aria-label={t('app.primaryNavigation')}>
-                <button
-                  type="button"
-                  className={`navItem ${view === 'dashboard' && section === 'manuscripts' ? 'active' : ''}`}
-                  onMouseEnter={preloadManuscriptsPage}
-                  onFocus={preloadManuscriptsPage}
-                  onClick={() => openSection('manuscripts')}
-                >
-                  <Icon name="documents-light" className="navIcon" />
-                  {t(authorWorkspaceActive ? 'app.manuscripts' : 'editorManuscripts.title')}
-                </button>
-                {authorWorkspaceActive && (
-                  <>
-                    <button
-                      type="button"
-                      className={`navItem ${view === 'dashboard' && section === 'ideas' ? 'active' : ''}`}
-                      onMouseEnter={preloadIdeasPage}
-                      onFocus={preloadIdeasPage}
-                      onClick={() => openSection('ideas')}
-                    >
-                      <Icon name="lightbulb-light" className="navIcon" />
-                      {t('app.ideas')}
-                    </button>
-                    {user.feedEnabled && (
-                      <button
-                        type="button"
-                        className={`navItem ${view === 'dashboard' && section === 'feed' ? 'active' : ''}`}
-                        onMouseEnter={preloadFeedPage}
-                        onFocus={preloadFeedPage}
-                        onClick={() => openSection('feed')}
-                      >
-                        <Icon name="cheque-light" className="navIcon" />
-                        {t('app.feed')}
-                      </button>
-                    )}
-                  </>
-                )}
+                {mainNavigationItems}
               </nav>
             ) : (
-              <nav className="primaryNav manuscriptNav" aria-label={t('app.manuscriptNavigation')}>
-                <div className="sectionMenu" ref={sectionMenuRef}>
-                  <button
-                    type="button"
-                    className="sectionMenuButton spaceButton"
-                    aria-label={t('app.openMainNavigation')}
-                    aria-haspopup="menu"
-                    aria-expanded={sectionMenuOpen}
-                    disabled={editorOfflineMode}
-                    onClick={() => {
-                      setProfileMenuOpen(false)
-                      setSectionMenuOpen((isOpen) => !isOpen)
-                    }}
+              <nav
+                className="primaryNav manuscriptNav"
+                aria-label={t(showMainNavigation ? 'app.primaryNavigation' : 'app.manuscriptNavigation')}
+                onKeyDown={(event) => {
+                  if (event.defaultPrevented || event.key !== 'Escape' || !showMainNavigation) return
+                  event.preventDefault()
+                  navigationSwitchRef.current?.focus()
+                  setShowMainNavigation(false)
+                }}
+              >
+                <button
+                  ref={navigationSwitchRef}
+                  type="button"
+                  className="manuscriptNavSwitch spaceButton"
+                  aria-label={t(showMainNavigation ? 'app.returnToManuscriptNavigation' : 'app.openMainNavigation')}
+                  aria-expanded={showMainNavigation}
+                  aria-controls="manuscript-main-navigation"
+                  disabled={editorOfflineMode}
+                  onClick={() => {
+                    setProfileMenuOpen(false)
+                    setShowMainNavigation((visible) => !visible)
+                  }}
+                >
+                  <Icon name="arrow-left-1" />
+                </button>
+                <div className="manuscriptNavTabs">
+                  <div
+                    id="manuscript-main-navigation"
+                    className="manuscriptNavGroup manuscriptNavMain"
+                    inert={!showMainNavigation}
                   >
-                    <Icon name="arrow-left-1" />
-                  </button>
-                  {sectionMenuOpen && (
-                    <div className="sectionDropdown" role="menu">
-                      <button
-                        type="button"
-                        className="dropdownItem"
-                        role="menuitem"
-                        onMouseEnter={preloadManuscriptsPage}
-                        onFocus={preloadManuscriptsPage}
-                        onClick={() => openSection('manuscripts')}
-                      >
-                        <Icon name="documents-light" className="navIcon" />
-                        {t(authorWorkspaceActive ? 'app.manuscripts' : 'editorManuscripts.title')}
-                      </button>
-                      {authorWorkspaceActive && (
-                        <>
-                          <button
-                            type="button"
-                            className="dropdownItem"
-                            role="menuitem"
-                            onMouseEnter={preloadIdeasPage}
-                            onFocus={preloadIdeasPage}
-                            onClick={() => openSection('ideas')}
-                          >
-                            <Icon name="lightbulb-light" className="navIcon" />
-                            {t('app.ideas')}
-                          </button>
-                          {user.feedEnabled && (
-                            <button
-                              type="button"
-                              className="dropdownItem"
-                              role="menuitem"
-                              onMouseEnter={preloadFeedPage}
-                              onFocus={preloadFeedPage}
-                              onClick={() => openSection('feed')}
-                            >
-                              <Icon name="cheque-light" className="navIcon" />
-                              {t('app.feed')}
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
+                    {mainNavigationItems}
+                  </div>
+                  <div className="manuscriptNavGroup" inert={showMainNavigation}>
+                    {authorWorkspaceActive && (
+                      <>
+                        <button
+                          type="button"
+                          className={`navItem ${manuscriptView === 'dashboard' ? 'active' : ''}`}
+                          onClick={() => openManuscriptView('dashboard')}
+                          disabled={editorOfflineMode}
+                        >
+                          <Icon name="dashboard-light" className="navIcon" />
+                          {t('app.dashboard')}
+                        </button>
+                        <button
+                          type="button"
+                          className={`navItem ${manuscriptView === 'planner' ? 'active' : ''}`}
+                          onClick={() => openManuscriptView('planner')}
+                          disabled={editorOfflineMode}
+                        >
+                          <Icon name="planner-light" className="navIcon" />
+                          {t('app.planner')}
+                        </button>
+                        <button
+                          type="button"
+                          className={`navItem ${manuscriptView === 'boards' ? 'active' : ''}`}
+                          onClick={() => openManuscriptView('boards')}
+                          disabled={editorOfflineMode}
+                        >
+                          <Icon name="boards-light" className="navIcon" />
+                          {t('app.boards')}
+                        </button>
+                        <button
+                          type="button"
+                          className={`navItem ${manuscriptView === 'glossary' ? 'active' : ''}`}
+                          onClick={() => openManuscriptView('glossary')}
+                          disabled={editorOfflineMode}
+                        >
+                          <Icon name="notebook-light" className="navIcon" />
+                          {t('app.glossary')}
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className={`navItem ${manuscriptView === 'editor' ? 'active' : ''}`}
+                      onMouseEnter={preloadManuscriptEditor}
+                      onFocus={preloadManuscriptEditor}
+                      onClick={() => openManuscriptView('editor')}
+                      disabled={editorOfflineMode}
+                    >
+                      <Icon name="edit-light" className="navIcon" />
+                      {t('app.editor')}
+                    </button>
+                  </div>
                 </div>
-                {authorWorkspaceActive && <>
-                <button
-                  type="button"
-                  className={`navItem ${manuscriptView === 'dashboard' ? 'active' : ''}`}
-                  onClick={() => openManuscriptView('dashboard')}
-                  disabled={editorOfflineMode}
-                >
-                  <Icon name="dashboard-light" className="navIcon" />
-                  {t('app.dashboard')}
-                </button>
-                <button
-                  type="button"
-                  className={`navItem ${manuscriptView === 'planner' ? 'active' : ''}`}
-                  onClick={() => openManuscriptView('planner')}
-                  disabled={editorOfflineMode}
-                >
-                  <Icon name="planner-light" className="navIcon" />
-                  {t('app.planner')}
-                </button>
-                <button
-                  type="button"
-                  className={`navItem ${manuscriptView === 'boards' ? 'active' : ''}`}
-                  onClick={() => openManuscriptView('boards')}
-                  disabled={editorOfflineMode}
-                >
-                  <Icon name="boards-light" className="navIcon" />
-                  {t('app.boards')}
-                </button>
-                <button
-                  type="button"
-                  className={`navItem ${manuscriptView === 'glossary' ? 'active' : ''}`}
-                  onClick={() => openManuscriptView('glossary')}
-                  disabled={editorOfflineMode}
-                >
-                  <Icon name="notebook-light" className="navIcon" />
-                  {t('app.glossary')}
-                </button>
-                </>}
-                <button
-                  type="button"
-                  className={`navItem ${manuscriptView === 'editor' ? 'active' : ''}`}
-                  onMouseEnter={preloadManuscriptEditor}
-                  onFocus={preloadManuscriptEditor}
-                  onClick={() => openManuscriptView('editor')}
-                  disabled={editorOfflineMode}
-                >
-                  <Icon name="edit-light" className="navIcon" />
-                  {t('app.editor')}
-                </button>
               </nav>
             )}
 
@@ -1294,7 +1252,6 @@ function App() {
                 showAuthor={!authorWorkspaceActive}
                 disabled={editorOfflineMode}
                 onOpen={() => {
-                  setSectionMenuOpen(false)
                   setProfileMenuOpen(false)
                   dismissMobileMenu()
                 }}
@@ -1313,7 +1270,6 @@ function App() {
                   type="button"
                   className="profileButton"
                   onClick={() => {
-                    setSectionMenuOpen(false)
                     setProfileMenuOpen((isOpen) => !isOpen)
                   }}
                   aria-label={t('app.openAccountMenu')}
@@ -1389,7 +1345,6 @@ function App() {
                   aria-expanded={mobileMenuOpen}
                   disabled={editorOfflineMode}
                   onClick={() => {
-                    setSectionMenuOpen(false)
                     setProfileMenuOpen(false)
                     if (mobileMenuOpen) dismissMobileMenu()
                     else setMobileMenuOpen(true)

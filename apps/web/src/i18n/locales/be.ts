@@ -133,6 +133,7 @@ export const be = {
     primaryNavigation: 'Асноўная навігацыя',
     manuscriptNavigation: 'Навігацыя па рукапісе',
     openMainNavigation: 'Адкрыць асноўную навігацыю',
+    returnToManuscriptNavigation: 'Вярнуцца да раздзелаў рукапісу',
     manuscripts: 'Рукапісы',
     ideas: 'Ідэі',
     feed: 'Стужка',

@@ -133,6 +133,7 @@ export const en = {
     primaryNavigation: 'Primary',
     manuscriptNavigation: 'Manuscript',
     openMainNavigation: 'Open main navigation',
+    returnToManuscriptNavigation: 'Return to manuscript navigation',
     manuscripts: 'Manuscripts',
     ideas: 'Ideas',
     feed: 'Feed',

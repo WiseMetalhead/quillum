@@ -55,3 +55,17 @@ test('installed app and offline retry use Manuscripts and the shell omits home-d
   assert.doesNotMatch(app, /app\.workspace|<EditorDashboardPage|<DashboardPage/)
   assert.doesNotMatch(navigation, /dashboard\/(stats|recent-work|useful-links)/)
 })
+
+test('the manuscript arrow switches inline navigation without following a route', async () => {
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8')
+  const navigation = app.match(/<nav\s+className="primaryNav manuscriptNav"[\s\S]*?<\/nav>/)?.[0]
+  assert.ok(navigation)
+  const switchButton = navigation.match(/<button\s+ref=\{navigationSwitchRef\}[\s\S]*?<\/button>/)?.[0]
+  assert.ok(switchButton)
+  assert.match(switchButton, /disabled=\{editorOfflineMode\}/)
+  assert.match(switchButton, /aria-expanded=\{showMainNavigation\}/)
+  assert.match(switchButton, /setShowMainNavigation\(\(visible\) => !visible\)/)
+  assert.doesNotMatch(switchButton, /aria-haspopup|openSection|openManuscriptView|history\./)
+  assert.match(navigation, /id="manuscript-main-navigation"\s+className="[^"]+"\s+inert=\{!showMainNavigation\}\s*>\s*\{mainNavigationItems\}/)
+  assert.match(navigation, /className="manuscriptNavGroup" inert=\{showMainNavigation\}/)
+})

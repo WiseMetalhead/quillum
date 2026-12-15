@@ -107,10 +107,6 @@ button.brandButton:disabled {
   gap: calc(6px * var(--ui-scale));
 }
 
-.manuscriptNav {
-  gap: calc(6px * var(--ui-scale));
-}
-
 .headerDivider {
   width: 1px;
   height: calc(28px * var(--ui-scale));
@@ -118,15 +114,48 @@ button.brandButton:disabled {
   background: var(--color-border);
 }
 
-.sectionMenu {
-  position: relative;
-  display: flex;
-  align-items: center;
+.manuscriptNav {
+  min-width: 0;
 }
 
-button.sectionMenuButton {
+.manuscriptNavTabs {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+  overflow: clip;
+}
+
+.manuscriptNavGroup {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--ui-scale));
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.manuscriptNavGroup[inert] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(12px);
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s 160ms;
+}
+
+.manuscriptNavMain[inert] {
+  transform: translateX(-12px);
+}
+
+.manuscriptNavGroup .navItem:focus-visible {
+  outline-offset: -2px;
+}
+
+button.manuscriptNavSwitch {
   width: calc(34px * var(--ui-scale));
   height: calc(34px * var(--ui-scale));
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
   padding: 0;
@@ -137,13 +166,19 @@ button.sectionMenuButton {
   cursor: pointer;
 }
 
-button.sectionMenuButton:hover {
+button.manuscriptNavSwitch:hover:not(:disabled),
+button.manuscriptNavSwitch[aria-expanded="true"] {
   border-color: var(--color-action-border-subtle);
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface);
 }
 
-.sectionMenuButton svg {
+button.manuscriptNavSwitch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.manuscriptNavSwitch svg {
   width: calc(20px * var(--ui-scale));
   height: calc(20px * var(--ui-scale));
   fill: none;
@@ -151,23 +186,19 @@ button.sectionMenuButton:hover {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 160ms ease;
 }
 
-.sectionDropdown {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 12px);
-  left: 0;
-  width: 180px;
-  padding: 7px;
-  border: 1px solid var(--color-border);
-  border-radius: 9px;
-  background: var(--color-surface);
-  box-shadow: 0 18px 42px rgb(var(--color-shadow-rgb) / 0.14);
+.manuscriptNavSwitch[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
-.sectionDropdown .dropdownItem {
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .manuscriptNavGroup,
+  .manuscriptNavGroup[inert],
+  .manuscriptNavSwitch svg {
+    transition: none;
+  }
 }
 
 .navItem {

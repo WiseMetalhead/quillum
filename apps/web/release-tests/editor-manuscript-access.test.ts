@@ -37,15 +37,13 @@ test('editor manuscript access opens only the grant-scoped editor capability', a
     readFile(new URL('features/books/VersionsPanel.css', sourceRoot), 'utf8'),
   ])
 
-  const returnMenuStart = app.indexOf('{sectionMenuOpen && (')
-  const returnMenuEnd = app.indexOf('{authorWorkspaceActive && <>', returnMenuStart)
-  assert.notEqual(returnMenuStart, -1)
-  assert.notEqual(returnMenuEnd, -1)
-  const returnMenu = app.slice(returnMenuStart, returnMenuEnd)
+  const mainNavigation = app.match(/const mainNavigationItems = \(\n([\s\S]*?)\n[ \t]*\)\n/)?.[1]
+  assert.ok(mainNavigation)
 
   assert.match(app, /mode=\{authorWorkspaceActive \? 'owner' : 'editor'\}/)
-  assert.match(returnMenu, /\{authorWorkspaceActive && \([\s\S]*openSection\('ideas'\)/)
-  assert.match(returnMenu, /editorManuscripts\.title/)
+  assert.match(mainNavigation, /\{authorWorkspaceActive && \([\s\S]*openSection\('ideas'\)/)
+  assert.match(mainNavigation, /user\?\.feedEnabled && \([\s\S]*openSection\('feed'\)/)
+  assert.match(mainNavigation, /editorManuscripts\.title/)
   assert.match(library, /apiQuery<\{ items: AvailableManuscript\[\] \}>\([\s\S]{0,80}'\/api\/editor\/manuscripts\/'/)
   assert.match(library, /readOnly=\{editorMode\}/)
   assert.match(library, /readOnly \? \([\s\S]{0,140}<button[\s\S]{0,120}editorAvailableManuscriptCard[\s\S]{0,120}onClick=\{\(\) => onOpen\(item\.id\)\}/)

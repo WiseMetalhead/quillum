@@ -133,6 +133,7 @@ export const ru = {
     primaryNavigation: 'Основная навигация',
     manuscriptNavigation: 'Навигация рукописи',
     openMainNavigation: 'Открыть основную навигацию',
+    returnToManuscriptNavigation: 'Вернуться к разделам рукописи',
     manuscripts: 'Рукописи',
     ideas: 'Идеи',
     feed: 'Лента',

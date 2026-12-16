@@ -7,16 +7,13 @@ from django.db.models import Q
 
 from apps.adminpanel.models import TierQuotaOverride
 
+from .models import User
+
 MiB = 1024 * 1024
 GiB = 1024 * MiB
 
 TIER_ORDER = ("novice", "author", "believer", "god")
-TIER_LABELS = {
-    "novice": "Novice",
-    "author": "Author",
-    "believer": "Believer",
-    "god": "God",
-}
+TIER_LABELS = dict(User.TIER_CHOICES)
 QUOTA_KEYS = (
     "oneshots",
     "books",

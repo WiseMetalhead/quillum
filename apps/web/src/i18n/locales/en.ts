@@ -934,7 +934,7 @@ export const en = {
       novice: 'Novice',
       author: 'Author',
       believer: 'Believer',
-      god: 'God',
+      god: 'Keeper',
     },
     quotas: {
       oneshots: 'One-Shots',
@@ -1460,7 +1460,7 @@ export const en = {
   },
   adminTierProgression: {
     title: 'Automatic tier progression',
-    lead: 'Optionally promote active users from Novice to Author and then to Believer. God remains manually assigned.',
+    lead: 'Optionally promote active users from Novice to Author and then to Believer. Assign the Keeper tier manually.',
     loading: 'Loading automatic tier progression...',
     loadFailed: 'Unable to load automatic tier progression',
     saveFailed: 'Unable to save automatic tier progression',
@@ -3613,7 +3613,7 @@ export const en = {
     superuser_required: 'Super administrator access is required.',
     admin_self_action_forbidden: 'You cannot perform this action on your own account.',
     user_role_invalid: 'Choose a valid user role.',
-    superuser_tier_locked: 'Super administrators always use the God tier.',
+    superuser_tier_locked: 'Super administrators always use the Keeper tier.',
     user_not_found: 'The user could not be found.',
     annotation_delete_forbidden: 'You cannot delete this comment.',
     annotation_edit_forbidden: 'You cannot edit this comment.',

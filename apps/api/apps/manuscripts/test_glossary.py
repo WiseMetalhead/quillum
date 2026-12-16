@@ -1645,12 +1645,14 @@ def test_series_glossary_articles_and_media_are_private(
     assert cover_path.startswith(path + "assets/")
     cover = client.get(cover_path)
     assert cover.status_code == 200
-    cover.close()
+    assert b"".join(cover.streaming_content)
     exported = client.post(
         article_path + "export/", {"format": "markdown"}, content_type="application/json",
     )
     assert exported.status_code == 200
-    exported.close()
+    with export_archive(exported) as archive:
+        assert "Hidden lore.md" in archive.namelist()
+        assert "assets/cover.png" in archive.namelist()
 
     other_series = client.post(
         "/api/manuscripts/series/", {"title": "Other cycle"},

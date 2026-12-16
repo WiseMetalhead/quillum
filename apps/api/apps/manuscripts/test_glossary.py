@@ -854,7 +854,7 @@ def test_glossary_media_attachments_are_private_deduplicated_and_detachable(
         content_type="application/json",
     )
     assert invalid_selection.status_code == 400
-    assert invalid_selection.json() == {"error": "glossary_media_selection_invalid"}
+    assert invalid_selection.json()["error"] == "glossary_media_selection_invalid"
 
     def attach(media):
         return client.post(

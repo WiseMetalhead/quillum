@@ -848,6 +848,14 @@ def test_glossary_media_attachments_are_private_deduplicated_and_detachable(
     cover = GlossaryAsset.objects.get(article__public_id=article["id"], kind="cover")
     uploaded = GlossaryAsset.objects.get(article__public_id=article["id"], kind="illustration")
 
+    invalid_selection = client.post(
+        f"{article_url}/attachments/",
+        {"mediaId": "invalid"},
+        content_type="application/json",
+    )
+    assert invalid_selection.status_code == 400
+    assert invalid_selection.json() == {"error": "glossary_media_selection_invalid"}
+
     def attach(media):
         return client.post(
             f"{article_url}/attachments/",

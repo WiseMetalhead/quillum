@@ -1839,10 +1839,11 @@ def glossary_article_media_attachment(request, manuscript_id: int, article_id):
     payload = _read_json(request)
     if payload is None:
         return JsonResponse({"error": "invalid_json"}, status=400)
+    invalid_media_selection = "glossary_media_selection_invalid"
     try:
-        media_id = _uuid(payload.get("mediaId"), "glossary_media_selection_invalid")
-    except ValueError as exc:
-        return JsonResponse({"error": str(exc)}, status=400)
+        media_id = _uuid(payload.get("mediaId"), invalid_media_selection)
+    except ValueError:
+        return JsonResponse({"error": invalid_media_selection}, status=400)
 
     with transaction.atomic():
         media = (

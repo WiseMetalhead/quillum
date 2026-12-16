@@ -20,7 +20,7 @@ export type GlossaryArticleTab = (typeof tabs)[number]['id']
 
 type Props = {
   article: GlossaryArticle
-  manuscriptId: string
+  apiPath: string
   categories: RelationCategory[]
   articleOptions: GlossaryArticleSummary[]
   editing: boolean
@@ -33,7 +33,7 @@ type Props = {
 }
 
 export function GlossaryArticleDetails({
-  article, manuscriptId, categories, articleOptions, editing, onOpenRelatedArticle, tab, onTabChange, onAliasesChange, onError, children,
+  article, apiPath, categories, articleOptions, editing, onOpenRelatedArticle, tab, onTabChange, onAliasesChange, onError, children,
 }: Props) {
   const { t } = useTranslation()
   const id = useId()
@@ -73,15 +73,15 @@ export function GlossaryArticleDetails({
           categoryName: sourceCategory?.name ?? '',
           categoryPosition: sourceCategory?.position ?? 0,
         }}
-        manuscriptId={manuscriptId} categories={categories} articleOptions={articleOptions}
+        apiPath={apiPath} categories={categories} articleOptions={articleOptions}
         active={!collapsed && tab === 'relations'} editable={editing} onOpenArticle={onOpenRelatedArticle} />
     ),
     media: (
-      <GlossaryArticleMediaGallery article={article} manuscriptId={manuscriptId}
+      <GlossaryArticleMediaGallery article={article} apiPath={apiPath}
         active={!collapsed && tab === 'media'} editing={editing} onError={onError} />
     ),
     aliases: (
-      <GlossaryArticleAliases articleId={article.id} aliases={article.aliases} manuscriptId={manuscriptId}
+      <GlossaryArticleAliases articleId={article.id} aliases={article.aliases} apiPath={apiPath}
         editing={editing} onAliasesChange={onAliasesChange} onError={onError} />
     ),
   }

@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.audit.service import write_audit_event
 
-from .glossary import _positive_int, _read_json, _uuid, resolve_glossary
+from .glossary import GlossaryLocation, _positive_int, _read_json, _uuid
 from .glossary_attributes import InvalidGlossaryAttribute, clean_name, valid_text
 from .glossary_relation_types import (
     SYSTEM_RELATION_TYPES,
@@ -67,13 +67,13 @@ def _direction_payload(direction, reverse):
     }
 
 
-def _context(request, manuscript_id, article_id):
+def _context(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         raise InvalidRelation("authentication_required", 401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    glossary = location.resolve(request.user, create=False)
     if glossary is None:
-        raise InvalidRelation("manuscript_not_found", 404)
-    return manuscript, glossary, _target(glossary, article_id)
+        raise InvalidRelation(location.not_found, 404)
+    return glossary, _target(glossary, article_id)
 
 
 def _target(glossary, public_id):
@@ -170,20 +170,20 @@ def _write_direction(relation, source, target, relation_type, existing=None, col
     return existing
 
 
-def _audit(request, manuscript, relation_ids, action):
+def _audit(request, location: GlossaryLocation, relation_ids, action):
     write_audit_event(
         request,
         "manuscript.glossary_relations_updated",
         actor=request.user,
-        subject=f"manuscript:{manuscript.public_id}",
+        subject=f"{location.kind}:{location.id.public_id}",
         payload={"action": action, "relationIds": [str(value) for value in relation_ids]},
     )
 
 
 @require_http_methods(["GET"])
-def glossary_relation_targets(request, manuscript_id, article_id):
+def glossary_relation_targets(request, location, article_id):
     try:
-        _manuscript, glossary, source = _context(request, manuscript_id, article_id)
+        glossary, source = _context(request, location, article_id)
         articles = glossary.articles.exclude(pk=source.pk).select_related("category")
         if category := request.GET.get("categoryId"):
             category_id = _public_id(category, "glossary_category_id_invalid")
@@ -202,9 +202,9 @@ def glossary_relation_targets(request, manuscript_id, article_id):
 
 
 @require_http_methods(["GET"])
-def glossary_relation_types(request, manuscript_id, article_id):
+def glossary_relation_types(request, location, article_id):
     try:
-        _manuscript, glossary, source = _context(request, manuscript_id, article_id)
+        glossary, source = _context(request, location, article_id)
         target = _target(glossary, _public_id(request.GET.get("targetId")))
         _check_distinct(source, target)
         source_id = source.category.public_id
@@ -235,9 +235,9 @@ def glossary_relation_types(request, manuscript_id, article_id):
 
 
 @require_http_methods(["GET", "POST"])
-def glossary_article_relations(request, manuscript_id, article_id):
+def glossary_article_relations(request, location, article_id):
     try:
-        manuscript, glossary, source = _context(request, manuscript_id, article_id)
+        glossary, source = _context(request, location, article_id)
         if request.method == "GET":
             if request.GET.get("countOnly") == "1":
                 return JsonResponse({"count": relation_count(source)})
@@ -296,7 +296,7 @@ def glossary_article_relations(request, manuscript_id, article_id):
             ids = [relation.public_id]
             if reverse is not None and reverse.relation_id != relation.pk:
                 ids.append(reverse.relation.public_id)
-            _audit(request, manuscript, ids, "created")
+            _audit(request, location, ids, "created")
         item = _direction_payload(direction, reverse if independent is None else None)
         return JsonResponse({"item": item}, status=201)
     except InvalidRelation as exc:
@@ -306,9 +306,9 @@ def glossary_article_relations(request, manuscript_id, article_id):
 
 
 @require_http_methods(["PATCH", "DELETE"])
-def glossary_article_relation(request, manuscript_id, article_id, relation_id):
+def glossary_article_relation(request, location, article_id, relation_id):
     try:
-        manuscript, glossary, source = _context(request, manuscript_id, article_id)
+        glossary, source = _context(request, location, article_id)
         existing = relation_directions().filter(
             source=source, relation__public_id=relation_id,
         ).first()
@@ -348,7 +348,7 @@ def glossary_article_relation(request, manuscript_id, article_id, relation_id):
                 raise InvalidRelation("glossary_relation_conflict", 409)
             if request.method == "DELETE":
                 relation.delete()
-                _audit(request, manuscript, [relation_id], "deleted")
+                _audit(request, location, [relation_id], "deleted")
                 return JsonResponse({"deleted": True})
             moving = target.pk != previous_target.pk
             description, color = _appearance(payload)
@@ -387,7 +387,7 @@ def glossary_article_relation(request, manuscript_id, article_id, relation_id):
             direction.relation = relation
             if reverse is not None:
                 reverse.relation = relation
-            _audit(request, manuscript, [relation_id], "updated")
+            _audit(request, location, [relation_id], "updated")
         return JsonResponse({"item": _direction_payload(direction, reverse)})
     except InvalidRelation as exc:
         return _error(exc)

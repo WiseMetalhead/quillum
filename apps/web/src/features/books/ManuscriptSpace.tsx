@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { loadGlossaryPage } from '../../AppPageLoader'
 import { ApiError, apiQuery, apiRequest } from '../../api/client'
 import { clearPrivateMediaCache } from '../shared/privateMediaCache'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
@@ -18,9 +19,7 @@ import { manuscriptDetailEndpoint, type ManuscriptAccessMode } from './Manuscrip
 export type ManuscriptSpaceView = 'dashboard' | 'planner' | 'boards' | 'glossary' | 'editor'
 
 const ManuscriptEditorPage = lazy(loadManuscriptEditorPage)
-const GlossaryPage = lazy(() => import('./GlossaryPage').then((module) => ({
-  default: module.GlossaryPage,
-})))
+const GlossaryPage = lazy(loadGlossaryPage)
 
 type ManuscriptSpaceProps = {
   userId: number
@@ -167,7 +166,8 @@ export function ManuscriptSpace({
     <Suspense fallback={<TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loading')} />}>
       <GlossaryPage
         userId={userId}
-        manuscript={manuscript}
+        apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
+        draftScopeId={manuscript.id}
         initialArticleId={routeArticleId}
         onError={onError}
       />

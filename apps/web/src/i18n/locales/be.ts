@@ -2899,6 +2899,7 @@ export const be = {
     previous: 'Назад',
     next: 'Далей',
     page: 'Старонка {{page}}',
+    backToSeries: 'Назад да серыі',
     backToList: 'Вярнуцца да спісу',
     edit: 'Рэдагаваць',
     view: 'Прагляд',

@@ -16,7 +16,7 @@ export type GlossaryLightboxImage = {
 
 type Props = {
   image: GlossaryLightboxImage
-  manuscriptId: string
+  apiPath: string
   onClose: () => void
   mobileTitle?: string
 }
@@ -58,9 +58,9 @@ function useImageViewerFocus(
   }, [closeRef, focusOnMount])
 }
 
-export function GlossaryImageLightbox({ image, manuscriptId, onClose, mobileTitle }: Props) {
+export function GlossaryImageLightbox({ image, apiPath, onClose, mobileTitle }: Props) {
   const mobile = useMobileViewport()
-  const src = `${API_BASE}/api/manuscripts/${manuscriptId}/glossary/assets/${image.assetId}/large/`
+  const src = `${API_BASE}${apiPath}/assets/${image.assetId}/large/`
   return mobile && mobileTitle ? (
     <GlossaryPhoneImageViewer image={image} src={src} onClose={onClose} title={mobileTitle} />
   ) : (

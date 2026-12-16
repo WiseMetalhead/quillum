@@ -8,6 +8,7 @@ import {
   authorWorkspaceRequiredForPath,
   canonicalAppPath,
   sectionFromPath,
+  seriesRouteFromPath,
   workspaceStartPath,
 } from '../src/appRoutes.ts'
 
@@ -43,6 +44,16 @@ test('library landing retains explicit routes available in the active workspace'
   assert.equal(authorWorkspaceRequiredForPath(`/books/${manuscriptId}/boards`), true)
   assert.equal(authorWorkspaceRequiredForPath(editorPath), false)
   assert.equal(authorWorkspaceRequiredForPath('/workspace'), false)
+})
+
+test('the Series Glossary has a direct Author route without a manuscript context', () => {
+  const series = `/manuscripts/series/${manuscriptId}`
+  const glossary = `${series}/glossary`
+  assert.deepEqual(seriesRouteFromPath(series), { seriesId: manuscriptId, view: 'books' })
+  assert.deepEqual(seriesRouteFromPath(`${glossary}/`), { seriesId: manuscriptId, view: 'glossary' })
+  assert.equal(authenticatedAppPath(glossary, writer, 'author'), glossary)
+  assert.equal(authenticatedAppPath(glossary, editor, 'editor'), MANUSCRIPTS_PATH)
+  assert.equal(authorWorkspaceRequiredForPath(glossary), true)
 })
 
 test('only neutral entry uses the known manuscript in the active workspace', () => {

@@ -14,6 +14,10 @@ type IdeasPageModule = {
   default: typeof import('./features/ideas/IdeasPage')['IdeasPage']
 }
 
+type GlossaryPageModule = {
+  default: typeof import('./features/books/GlossaryPage')['GlossaryPage']
+}
+
 type ManuscriptSpaceModule = {
   default: typeof import('./features/books/ManuscriptSpace')['ManuscriptSpace']
 }
@@ -34,6 +38,7 @@ let adminPagePromise: Promise<AdminPageModule> | null = null
 let manuscriptsPagePromise: Promise<ManuscriptsPageModule> | null = null
 let feedPagePromise: Promise<FeedPageModule> | null = null
 let ideasPagePromise: Promise<IdeasPageModule> | null = null
+let glossaryPagePromise: Promise<GlossaryPageModule> | null = null
 let manuscriptSpacePromise: Promise<ManuscriptSpaceModule> | null = null
 let publicReviewPagePromise: Promise<PublicReviewPageModule> | null = null
 let seriesPagePromise: Promise<SeriesPageModule> | null = null
@@ -65,6 +70,13 @@ export function loadIdeasPage(): Promise<IdeasPageModule> {
     default: module.IdeasPage,
   }))
   return ideasPagePromise
+}
+
+export function loadGlossaryPage(): Promise<GlossaryPageModule> {
+  glossaryPagePromise ??= import('./features/books/GlossaryPage').then((module) => ({
+    default: module.GlossaryPage,
+  }))
+  return glossaryPagePromise
 }
 
 export function loadManuscriptSpace(): Promise<ManuscriptSpaceModule> {

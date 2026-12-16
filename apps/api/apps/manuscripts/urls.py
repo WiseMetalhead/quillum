@@ -1,4 +1,4 @@
-from django.urls import path, register_converter
+from django.urls import include, path, register_converter
 
 from .annotations import (
     annotation_detail,
@@ -46,39 +46,12 @@ from .drawer import drawer_items, drawer_manuscript, drawer_series
 from .editor_grants import manuscript_editor_grant_detail, manuscript_editor_grants
 from .exports import export_detail, export_download, export_plan, manuscript_exports
 from .glossary import (
-    glossary_article_alias_detail,
-    glossary_article_aliases,
-    glossary_article_assets,
-    glossary_article_content,
-    glossary_article_cover,
-    glossary_article_detail,
-    glossary_article_export,
-    glossary_article_media_attachment,
-    glossary_article_thumbnail,
-    glossary_articles,
-    glossary_asset_content,
-    glossary_asset_detail,
     glossary_associations,
-    glossary_categories,
-    glossary_category_detail,
-    glossary_context,
     spellcheck_custom_word_detail,
     spellcheck_custom_words,
     spellcheck_lexicon,
 )
-from .glossary_attribute_views import (
-    glossary_article_attributes,
-    glossary_attribute_option,
-    glossary_attribute_options,
-    glossary_category_attribute,
-    glossary_category_attributes,
-)
-from .glossary_relation_views import (
-    glossary_article_relation,
-    glossary_article_relations,
-    glossary_relation_targets,
-    glossary_relation_types,
-)
+from .glossary_urls import glossary_urlpatterns
 from .planner import (
     manuscript_planner,
     planner_item_detail,
@@ -239,7 +212,8 @@ urlpatterns = [
     path("<manuscript:manuscript_id>/planner/statuses/", planner_statuses, name="planner-statuses"),
     path("<manuscript:manuscript_id>/planner/tasks/", planner_tasks, name="planner-tasks"),
     path("<manuscript:manuscript_id>/boards/", manuscript_boards, name="manuscript-boards"),
-    path("<manuscript:manuscript_id>/glossary/", glossary_context, name="glossary-context"),
+    path("<manuscript:manuscript_id>/glossary/", include(glossary_urlpatterns("manuscript"))),
+    path("series/<series:series_id>/glossary/", include(glossary_urlpatterns("series"))),
     path(
         "<manuscript:manuscript_id>/spellcheck-lexicon/",
         spellcheck_lexicon,
@@ -254,124 +228,6 @@ urlpatterns = [
         "<manuscript:manuscript_id>/spellcheck-lexicon/words/<uuid:word_id>/",
         spellcheck_custom_word_detail,
         name="spellcheck-custom-word-detail",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/categories/",
-        glossary_categories,
-        name="glossary-categories",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/categories/<uuid:category_id>/",
-        glossary_category_detail,
-        name="glossary-category-detail",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/categories/<uuid:category_id>/attributes/",
-        glossary_category_attributes,
-        name="glossary-category-attributes",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/"
-        "categories/<uuid:category_id>/attributes/<uuid:field_id>/",
-        glossary_category_attribute,
-        name="glossary-category-attribute",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/"
-        "categories/<uuid:category_id>/attributes/<uuid:field_id>/options/",
-        glossary_attribute_options,
-        name="glossary-attribute-options",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/"
-        "categories/<uuid:category_id>/attributes/<uuid:field_id>/options/<uuid:option_id>/",
-        glossary_attribute_option,
-        name="glossary-attribute-option",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/attributes/",
-        glossary_article_attributes,
-        name="glossary-article-attributes",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/",
-        glossary_articles,
-        name="glossary-articles",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/",
-        glossary_article_detail,
-        name="glossary-article-detail",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relations/",
-        glossary_article_relations,
-        name="glossary-article-relations",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relations/<uuid:relation_id>/",
-        glossary_article_relation,
-        name="glossary-article-relation",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relation-targets/",
-        glossary_relation_targets,
-        name="glossary-relation-targets",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/relation-types/",
-        glossary_relation_types,
-        name="glossary-relation-types",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/content/",
-        glossary_article_content,
-        name="glossary-article-content",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/thumbnail/",
-        glossary_article_thumbnail,
-        name="glossary-article-thumbnail",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/cover/",
-        glossary_article_cover,
-        name="glossary-article-cover",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/assets/",
-        glossary_article_assets,
-        name="glossary-article-assets",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/attachments/",
-        glossary_article_media_attachment,
-        name="glossary-article-media-attachment",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/aliases/",
-        glossary_article_aliases,
-        name="glossary-article-aliases",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/aliases/<uuid:alias_id>/",
-        glossary_article_alias_detail,
-        name="glossary-article-alias-detail",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/articles/<uuid:article_id>/export/",
-        glossary_article_export,
-        name="glossary-article-export",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/assets/<uuid:asset_id>/",
-        glossary_asset_detail,
-        name="glossary-asset-detail",
-    ),
-    path(
-        "<manuscript:manuscript_id>/glossary/assets/<uuid:asset_id>/<str:variant>/",
-        glossary_asset_content,
-        name="glossary-asset-content",
     ),
     path(
         "<manuscript:manuscript_id>/glossary/associations/",

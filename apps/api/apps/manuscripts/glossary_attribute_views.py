@@ -5,7 +5,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.audit.service import write_audit_event
 
-from .glossary import _read_json, resolve_glossary
+from .glossary import GlossaryLocation, _read_json
 from .glossary_attributes import (
     CHOICE_KINDS,
     CUSTOM_KINDS,
@@ -43,12 +43,12 @@ def _validation_error(error: InvalidGlossaryAttribute):
             return _error("invalid_request")
 
 
-def _scope(request, manuscript_id):
+def _scope(request, location: GlossaryLocation):
     if not request.user.is_authenticated:
         return None, _error("authentication_required", 401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    glossary = location.resolve(request.user, create=False)
     if glossary is None:
-        return None, _error("manuscript_not_found", 404)
+        return None, _error(location.not_found, 404)
     return glossary, None
 
 
@@ -63,8 +63,8 @@ def _audit(request, subject, action, field_ids):
 
 
 @require_http_methods(["GET", "POST"])
-def glossary_category_attributes(request, manuscript_id, category_id):
-    glossary, error = _scope(request, manuscript_id)
+def glossary_category_attributes(request, location, category_id):
+    glossary, error = _scope(request, location)
     if error is not None:
         return error
     if request.method == "GET":
@@ -103,8 +103,8 @@ def glossary_category_attributes(request, manuscript_id, category_id):
 
 
 @require_http_methods(["PATCH", "DELETE"])
-def glossary_category_attribute(request, manuscript_id, category_id, field_id):
-    glossary, error = _scope(request, manuscript_id)
+def glossary_category_attribute(request, location, category_id, field_id):
+    glossary, error = _scope(request, location)
     if error is not None:
         return error
     with transaction.atomic():
@@ -148,8 +148,8 @@ def glossary_category_attribute(request, manuscript_id, category_id, field_id):
     return JsonResponse({"field": definition_payload(field)})
 
 
-def _change_option(request, manuscript_id, category_id, field_id, option_id=None):
-    glossary, error = _scope(request, manuscript_id)
+def _change_option(request, location, category_id, field_id, option_id=None):
+    glossary, error = _scope(request, location)
     if error is not None:
         return error
     with transaction.atomic():
@@ -202,18 +202,18 @@ def _change_option(request, manuscript_id, category_id, field_id, option_id=None
 
 
 @require_http_methods(["POST"])
-def glossary_attribute_options(request, manuscript_id, category_id, field_id):
-    return _change_option(request, manuscript_id, category_id, field_id)
+def glossary_attribute_options(request, location, category_id, field_id):
+    return _change_option(request, location, category_id, field_id)
 
 
 @require_http_methods(["PATCH", "DELETE"])
-def glossary_attribute_option(request, manuscript_id, category_id, field_id, option_id):
-    return _change_option(request, manuscript_id, category_id, field_id, option_id)
+def glossary_attribute_option(request, location, category_id, field_id, option_id):
+    return _change_option(request, location, category_id, field_id, option_id)
 
 
 @require_http_methods(["GET", "PATCH"])
-def glossary_article_attributes(request, manuscript_id, article_id):
-    glossary, error = _scope(request, manuscript_id)
+def glossary_article_attributes(request, location, article_id):
+    glossary, error = _scope(request, location)
     if error is not None:
         return error
     article = glossary.articles.select_related("category").filter(public_id=article_id).first()

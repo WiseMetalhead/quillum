@@ -13,7 +13,7 @@ import './GlossaryArticleAliases.css'
 type Props = {
   articleId: string
   aliases: GlossaryArticleAlias[]
-  manuscriptId: string
+  apiPath: string
   editing: boolean
   onAliasesChange: (aliases: GlossaryArticleAlias[]) => void
   onError: (error: string) => void
@@ -124,7 +124,7 @@ function AliasDialog(props: AliasDialogProps) {
 }
 
 export function GlossaryArticleAliases({
-  articleId, aliases, manuscriptId, editing, onAliasesChange, onError,
+  articleId, aliases, apiPath, editing, onAliasesChange, onError,
 }: Props) {
   const { t } = useTranslation()
   const [aliasDialogOpen, setAliasDialogOpen] = useState(false)
@@ -146,8 +146,8 @@ export function GlossaryArticleAliases({
     setAliasBusyId(editingAlias?.id ?? 'new')
     try {
       const endpoint = editingAlias
-        ? `/api/manuscripts/${manuscriptId}/glossary/articles/${articleId}/aliases/${editingAlias.id}/`
-        : `/api/manuscripts/${manuscriptId}/glossary/articles/${articleId}/aliases/`
+        ? `${apiPath}/articles/${articleId}/aliases/${editingAlias.id}/`
+        : `${apiPath}/articles/${articleId}/aliases/`
       const payload = await apiRequest<{ alias: GlossaryArticleAlias }>(endpoint, {
         method: editingAlias ? 'PATCH' : 'POST',
         body: JSON.stringify({ name: aliasName }),
@@ -169,7 +169,7 @@ export function GlossaryArticleAliases({
     setAliasBusyId(alias.id)
     try {
       await apiRequest(
-        `/api/manuscripts/${manuscriptId}/glossary/articles/${articleId}/aliases/${alias.id}/`,
+        `${apiPath}/articles/${articleId}/aliases/${alias.id}/`,
         { method: 'DELETE' },
       )
       onAliasesChange(aliases.filter((item) => item.id !== alias.id))

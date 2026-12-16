@@ -179,7 +179,7 @@ export function GlossaryInspectorPanel({
         <GlossaryOverview
           key={activeArticle.id}
           articleId={activeArticle.id}
-          manuscriptId={manuscript.id}
+          apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
           categoryId={activeArticle.categoryId}
           inspector
           articleOptions={articles}
@@ -188,7 +188,8 @@ export function GlossaryInspectorPanel({
         <GlossaryArticleDocument
           key={activeArticle.id}
           userId={userId}
-          manuscriptId={manuscript.id}
+          apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
+          draftScopeId={manuscript.id}
           article={activeArticle}
           articleOptions={articles}
           editable={false}

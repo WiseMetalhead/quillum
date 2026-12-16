@@ -14,7 +14,9 @@ def create_manuscript(owner, title):
 
 
 def remember(client, workspace, manuscript):
-    return client.post(f"/api/auth/workspaces/{workspace}/recent-manuscript/{manuscript.public_id}/")
+    return client.post(
+        f"/api/auth/workspaces/{workspace}/recent-manuscript/{manuscript.public_id}/"
+    )
 
 
 def profile(client, **fields):
@@ -68,7 +70,9 @@ def test_manuscript_history_and_preference_are_account_scoped(client, django_use
 @pytest.mark.django_db
 def test_editor_only_account_can_set_start_page(client, django_user_model):
     editor = django_user_model.objects.create_user(
-        username="editor", author_workspace_enabled_at=None, editor_workspace_enabled_at=timezone.now()
+        username="editor",
+        author_workspace_enabled_at=None,
+        editor_workspace_enabled_at=timezone.now(),
     )
     author = django_user_model.objects.create_user(username="author")
     manuscript = create_manuscript(author, "Private manuscript")

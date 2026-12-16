@@ -11,7 +11,7 @@ from django.db.models import F
 from django.db.models.deletion import RestrictedError
 from django.http import FileResponse, JsonResponse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.media import (
     ProcessedUserMedia,
@@ -1862,7 +1862,9 @@ def glossary_article_media_attachment(request, manuscript_id: int, article_id):
         kind = GlossaryAsset.KIND_ATTACHMENT
         created = not article.assets.filter(kind=kind, media=media).exists()
         if created:
-            _create_asset_from_media(article=article, kind=kind, media=media, alt_text="", caption="")
+            _create_asset_from_media(
+                article=article, kind=kind, media=media, alt_text="", caption=""
+            )
             _audit_glossary_asset(request, manuscript, article, kind=kind, action="added")
 
     return JsonResponse({"ok": True}, status=201 if created else 200)

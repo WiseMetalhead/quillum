@@ -12,7 +12,7 @@ import './GlossaryArticleMediaGallery.css'
 
 type Props = {
   article: GlossaryArticle
-  manuscriptId: string
+  apiPath: string
   active: boolean
   editing: boolean
   onError: (message: string) => void
@@ -20,7 +20,7 @@ type Props = {
 
 type GalleryImage = GlossaryAsset & { attachmentId: string | null }
 
-export function GlossaryArticleMediaGallery({ article, manuscriptId, active, editing, onError }: Props) {
+export function GlossaryArticleMediaGallery({ article, apiPath, active, editing, onError }: Props) {
   const { t } = useTranslation()
   const online = useGlossaryAttributeOnline()
   const [selected, setSelected] = useState<GlossaryAsset | null>(null)
@@ -28,7 +28,6 @@ export function GlossaryArticleMediaGallery({ article, manuscriptId, active, edi
   const [attempt, setAttempt] = useState(0)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [saving, setSaving] = useState(false)
-  const basePath = `/api/manuscripts/${manuscriptId}/glossary`
   const key = JSON.stringify([article.id, article.saveGeneration, article.thumbnailUrl, article.coverUrl, attempt])
   const loaded = result?.key === key
   const assets = loaded ? result.assets : null
@@ -38,7 +37,7 @@ export function GlossaryArticleMediaGallery({ article, manuscriptId, active, edi
     if (!active || !online || loaded) return
     const request = new AbortController()
     void apiRequest<{ assets: GalleryImage[] }>(
-      `${basePath}/articles/${article.id}/assets/`,
+      `${apiPath}/articles/${article.id}/assets/`,
       { signal: request.signal },
     ).then((payload) => {
       if (!request.signal.aborted) setResult({ key, assets: payload.assets })
@@ -46,7 +45,7 @@ export function GlossaryArticleMediaGallery({ article, manuscriptId, active, edi
       if (!request.signal.aborted) setResult({ key, assets: null })
     })
     return () => request.abort()
-  }, [active, article.id, basePath, key, loaded, online])
+  }, [active, apiPath, article.id, key, loaded, online])
 
   async function changeAttachment(action: 'attach' | 'detach', id: string) {
     if (!editing || !online || saving) return
@@ -54,11 +53,11 @@ export function GlossaryArticleMediaGallery({ article, manuscriptId, active, edi
     onError('')
     try {
       if (action === 'attach') {
-        await apiRequest(`${basePath}/articles/${article.id}/attachments/`, {
+        await apiRequest(`${apiPath}/articles/${article.id}/attachments/`, {
           method: 'POST', body: JSON.stringify({ mediaId: id }),
         })
       } else {
-        await apiRequest(`${basePath}/assets/${id}/`, { method: 'DELETE' })
+        await apiRequest(`${apiPath}/assets/${id}/`, { method: 'DELETE' })
       }
       setAttempt((value) => value + 1)
     } catch (error) {
@@ -128,7 +127,7 @@ export function GlossaryArticleMediaGallery({ article, manuscriptId, active, edi
       {selected && <GlossaryImageLightbox
         image={{ assetId: selected.id, alt: selected.alt, caption: selected.caption }}
         mobileTitle={t(`glossary.mediaTypes.${selected.kind}`)}
-        manuscriptId={manuscriptId} onClose={closeLightbox} />}
+        apiPath={apiPath} onClose={closeLightbox} />}
     </>
   )
 }

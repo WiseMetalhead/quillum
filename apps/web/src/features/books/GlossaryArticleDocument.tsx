@@ -47,7 +47,8 @@ type Draft = {
 
 type Props = {
   userId: number
-  manuscriptId: string
+  apiPath: string
+  draftScopeId: string
   article: GlossaryArticle
   articleOptions: GlossaryArticleSummary[]
   editable: boolean
@@ -93,7 +94,7 @@ export type GlossaryArticleDocumentHandle = {
 }
 
 function extensions(
-  manuscriptId: string,
+  apiPath: string,
   onOpenLightbox: (image: GlossaryLightboxImage) => void,
 ) {
   return [
@@ -124,7 +125,7 @@ function extensions(
     GlossaryCallout,
     GlossaryLink,
     GlossaryIllustrationGallery,
-    GlossaryIllustration.configure({ manuscriptId, onOpenLightbox }),
+    GlossaryIllustration.configure({ apiPath, onOpenLightbox }),
     GlossaryGalleryInteractions,
     ImageUploadPlaceholder,
   ]
@@ -145,7 +146,8 @@ function scheduleCompactTableLayout(editor: Editor) {
 
 export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle, Props>(function GlossaryArticleDocument({
   userId,
-  manuscriptId,
+  apiPath,
+  draftScopeId,
   article,
   articleOptions,
   editable,
@@ -201,8 +203,8 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
   }, [])
   const closeLightbox = useCallback(() => setLightboxImage(null), [])
   const extensionSet = useMemo(
-    () => extensions(manuscriptId, openLightbox),
-    [manuscriptId, openLightbox],
+    () => extensions(apiPath, openLightbox),
+    [apiPath, openLightbox],
   )
   const normalizedArticleContent = useMemo(
     () => normalizeGlossaryGalleries(article.content),
@@ -234,7 +236,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     try {
       await putOfflineGlossaryArticle(createOfflineGlossaryArticle(
         userId,
-        manuscriptId,
+        draftScopeId,
         article.id,
         GLOSSARY_SCHEMA_VERSION,
         draft.title,
@@ -247,7 +249,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
       setSaveState('local-error')
       onError('offline_storage_failed')
     }
-  }, [article.id, manuscriptId, onError, userId])
+  }, [article.id, draftScopeId, onError, userId])
 
   const queueDraft = useCallback((nextTitle: string, nextSynopsis: string, content?: JSONContent) => {
     if (!editable) return
@@ -303,7 +305,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     if (!editor || !editable || recoveryAttemptedRef.current) return
     recoveryAttemptedRef.current = true
     let active = true
-    void getOfflineGlossaryArticle(userId, manuscriptId, article.id)
+    void getOfflineGlossaryArticle(userId, draftScopeId, article.id)
       .then((stored) => {
         if (!active || !stored || ![1, GLOSSARY_SCHEMA_VERSION].includes(stored.schemaVersion)) return
         const draft: Draft = {
@@ -340,7 +342,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     return () => {
       active = false
     }
-  }, [article.id, editable, editor, manuscriptId, onError, userId])
+  }, [article.id, editable, editor, draftScopeId, onError, userId])
 
   const flush = useCallback(async () => {
     if (!editable) return true
@@ -361,7 +363,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
       setSaveState('saving')
       try {
         const contentPayload = await apiRequest<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscriptId}/glossary/articles/${article.id}/content/`,
+          `${apiPath}/articles/${article.id}/content/`,
           {
             method: 'PUT',
             body: JSON.stringify({
@@ -373,7 +375,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
         )
         generationRef.current = contentPayload.article.saveGeneration
         const metadataPayload = await apiRequest<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscriptId}/glossary/articles/${article.id}/`,
+          `${apiPath}/articles/${article.id}/`,
           {
             method: 'PATCH',
             body: JSON.stringify({ title: draft.title, synopsis: draft.synopsis }),
@@ -381,7 +383,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
         )
         if (pendingRef.current?.localRevision === draft.localRevision) {
           pendingRef.current = null
-          await deleteOfflineGlossaryArticle(userId, manuscriptId, article.id)
+          await deleteOfflineGlossaryArticle(userId, draftScopeId, article.id)
           setSaveState('saved')
         } else {
           setSaveState('dirty')
@@ -412,7 +414,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     savingPromiseRef.current = null
     if (saved && pendingRef.current) return flushRef.current()
     return saved
-  }, [article.id, editable, manuscriptId, offlineConflict, onChange, onError, persistDraft, userId])
+  }, [apiPath, article.id, editable, draftScopeId, offlineConflict, onChange, onError, persistDraft, userId])
 
   useEffect(() => {
     flushRef.current = flush
@@ -458,7 +460,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     setImageUploading(true)
     try {
       const payload = await apiUpload<{ asset: GlossaryAsset }>(
-        `/api/manuscripts/${manuscriptId}/glossary/articles/${article.id}/assets/`,
+        `${apiPath}/articles/${article.id}/assets/`,
         form,
       )
       replaceImageUploadPlaceholder(editor, placeholderId, {
@@ -488,7 +490,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     const placeholderId = showImageUploadPlaceholder(editor, t('uploads.processingImage'))
     setImageUploading(true)
     try {
-      const payload = await apiUpload<{ asset: GlossaryAsset }>(`/api/manuscripts/${manuscriptId}/glossary/articles/${article.id}/assets/`, form)
+      const payload = await apiUpload<{ asset: GlossaryAsset }>(`${apiPath}/articles/${article.id}/assets/`, form)
       replaceImageUploadPlaceholder(editor, placeholderId, { type: 'illustration', attrs: { assetId: payload.asset.id, alt: payload.asset.alt, caption: payload.asset.caption, alignment: 'center', displayWidth: 100 } })
       setImagePickerOpen(false)
     } catch (error) {
@@ -520,7 +522,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     const attributes = editor?.getAttributes('illustration') as { assetId?: string; alt?: string; caption?: string } | undefined
     if (!attributes?.assetId || !navigator.onLine) return
     try {
-      await apiRequest(`/api/manuscripts/${manuscriptId}/glossary/assets/${attributes.assetId}/`, {
+      await apiRequest(`${apiPath}/assets/${attributes.assetId}/`, {
         method: 'PATCH',
         body: JSON.stringify({ alt: attributes.alt ?? '', caption: attributes.caption ?? '' }),
       })
@@ -537,7 +539,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
     synopsisRef.current = serverArticle.synopsis
     editor?.commands.setContent(normalizeGlossaryGalleries(serverArticle.content))
     onChangeRef.current(serverArticle)
-    void deleteOfflineGlossaryArticle(userId, manuscriptId, article.id)
+    void deleteOfflineGlossaryArticle(userId, draftScopeId, article.id)
     setSaveState('saved')
   }
 
@@ -821,7 +823,7 @@ export const GlossaryArticleDocument = forwardRef<GlossaryArticleDocumentHandle,
       {lightboxImage && (
         <GlossaryImageLightbox
           image={lightboxImage}
-          manuscriptId={manuscriptId}
+          apiPath={apiPath}
           onClose={closeLightbox}
         />
       )}

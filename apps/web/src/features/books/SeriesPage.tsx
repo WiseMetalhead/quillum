@@ -34,6 +34,7 @@ type Props = {
   onSelectSection: (section: ManuscriptLibrarySection) => void
   onOpenBook: (manuscriptId: string) => void
   onOpenSeries: (seriesId: string) => void
+  onOpenGlossary: () => void
   onMessage: (message: string) => void
   onError: (error: string) => void
 }
@@ -46,6 +47,7 @@ export function SeriesPage({
   onSelectSection,
   onOpenBook,
   onOpenSeries,
+  onOpenGlossary,
   onMessage,
   onError,
 }: Props) {
@@ -263,6 +265,15 @@ export function SeriesPage({
             </label>
             <button
               type="button"
+              className="seriesGlossaryButton booksButton"
+              disabled={series?.id !== seriesId}
+              onClick={onOpenGlossary}
+            >
+              <Icon name="notebook-light" />
+              {t('app.glossary')}
+            </button>
+            <button
+              type="button"
               className="newManuscriptButton seriesNewBookButton booksButton"
               onClick={() => setCreateDialogOpen(true)}
             >
@@ -340,6 +351,16 @@ export function SeriesPage({
             onClick={onBack}
           >
             <Icon name="arrow-left-1" />
+          </button>
+          <button
+            type="button"
+            className="mobileSeriesGlossaryButton mobileLibraryBarButton booksButton"
+            title={t('app.glossary')}
+            aria-label={t('app.glossary')}
+            disabled={series?.id !== seriesId}
+            onClick={onOpenGlossary}
+          >
+            <Icon name="notebook-light" />
           </button>
           <button
             type="button"

@@ -69,7 +69,7 @@ export function GlossaryIllustrationView({
     updateAttributes,
     defaultDisplayWidth: 100,
   })
-  const manuscriptId = String(extension.options.manuscriptId ?? '')
+  const apiPath = String(extension.options.apiPath ?? '')
 
   const leftResizeLabel = t('glossary.resizeImageLeft')
   const rightResizeLabel = t('glossary.resizeImageRight')
@@ -122,7 +122,7 @@ export function GlossaryIllustrationView({
     >
       <div className="glossaryIllustrationFrame">
         <PrivateImage
-          src={`${API_BASE}/api/manuscripts/${manuscriptId}/glossary/assets/${node.attrs.assetId}/large/`}
+          src={`${API_BASE}${apiPath}/assets/${node.attrs.assetId}/large/`}
           alt={node.attrs.alt}
           loading="lazy"
           decoding="async"

@@ -13,7 +13,7 @@ export const GLOSSARY_CALLOUT_KINDS = ['info', 'attention', 'warning', 'check'] 
 export type GlossaryCalloutKind = typeof GLOSSARY_CALLOUT_KINDS[number]
 
 type GlossaryIllustrationOptions = {
-  manuscriptId: string
+  apiPath: string
   onOpenLightbox?: (image: GlossaryLightboxImage) => void
 }
 
@@ -123,7 +123,7 @@ export const GlossaryIllustration = Node.create({
 
   addOptions(): GlossaryIllustrationOptions {
     return {
-      manuscriptId: '',
+      apiPath: '',
       onOpenLightbox: undefined,
     }
   },
@@ -178,7 +178,7 @@ export const GlossaryIllustration = Node.create({
       [
         'img',
         {
-          src: `${API_BASE}/api/manuscripts/${this.options.manuscriptId}/glossary/assets/${assetId}/large/`,
+          src: `${API_BASE}${this.options.apiPath}/assets/${assetId}/large/`,
           alt,
           draggable: 'false',
         },

@@ -33,8 +33,12 @@ export function manuscriptRouteFromPath(path: string) {
 }
 
 export function seriesRouteFromPath(path: string) {
-  const match = path.match(/^\/manuscripts\/series\/([0-9a-f-]{36})\/?$/i)
-  return match ? { seriesId: match[1] } : null
+  const match = path.match(/^\/manuscripts\/series\/([0-9a-f-]{36})(?:\/(glossary))?\/?$/i)
+  if (!match) return null
+  return {
+    seriesId: match[1],
+    view: match[2] ? 'glossary' as const : 'books' as const,
+  }
 }
 
 export function authorWorkspaceRequiredForPath(path: string) {

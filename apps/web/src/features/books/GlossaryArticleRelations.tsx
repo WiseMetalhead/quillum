@@ -19,13 +19,13 @@ type Props = {
   source: GlossaryRelationTarget
   categories: RelationCategory[]
   articleOptions: GlossaryArticleSummary[]
-  manuscriptId: string
+  apiPath: string
   active: boolean
   editable: boolean
   onOpenArticle: (id: string) => void
 }
 
-export function GlossaryArticleRelations({ source, categories, articleOptions, manuscriptId, active, editable, onOpenArticle }: Props) {
+export function GlossaryArticleRelations({ source, categories, articleOptions, apiPath, active, editable, onOpenArticle }: Props) {
   const { t, i18n } = useTranslation()
   const articlePreviews = useMemo(
     () => new Map(articleOptions.map((article) => [article.id, article])),
@@ -33,7 +33,7 @@ export function GlossaryArticleRelations({ source, categories, articleOptions, m
   )
   const online = useGlossaryAttributeOnline()
   const mobile = useMobileViewport()
-  const base = '/api/manuscripts/' + manuscriptId + '/glossary/articles/' + source.id + '/'
+  const base = `${apiPath}/articles/${source.id}/`
   const [relations, setRelations] = useState<GlossaryRelation[] | null>(null)
   const [refresh, setRefresh] = useState(0)
   const [error, setError] = useState('')

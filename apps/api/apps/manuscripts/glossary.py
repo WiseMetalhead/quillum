@@ -5,6 +5,8 @@ import logging
 import re
 import unicodedata
 import uuid
+from dataclasses import dataclass
+from typing import Literal
 
 from django.db import IntegrityError, transaction
 from django.db.models import F
@@ -28,6 +30,7 @@ from apps.audit.service import write_audit_event
 from config.media_responses import private_media_response
 
 from .assets import InvalidAsset
+from .converters import PublicPrimaryKey
 from .download_names import content_disposition
 from .glossary_attributes import (
     article_reference_sources,
@@ -56,6 +59,7 @@ from .models import (
     GlossaryCategory,
     GlossaryCustomWord,
     Manuscript,
+    Series,
 )
 from .quotas import (
     image_size_response,
@@ -315,6 +319,10 @@ def resolve_glossary(manuscript_id: int, user, *, create: bool = True):
         return None, None
     membership = getattr(manuscript, "series_membership", None)
     target = {"series": membership.series} if membership else {"manuscript": manuscript}
+    return manuscript, _find_glossary(target, create=create)
+
+
+def _find_glossary(target, *, create: bool):
     glossary = (
         Glossary.objects.select_related("manuscript__workspace", "series__workspace")
         .filter(**target)
@@ -331,7 +339,37 @@ def resolve_glossary(manuscript_id: int, user, *, create: bool = True):
             ).get(**target)
     elif glossary is not None and create:
         _seed_system_categories(glossary)
-    return manuscript, glossary
+    return glossary
+
+
+@dataclass(frozen=True)
+class GlossaryLocation:
+    id: PublicPrimaryKey
+    kind: Literal["manuscript", "series"]
+
+    @property
+    def api_path(self) -> str:
+        prefix = "series/" if self.kind == "series" else ""
+        return f"/api/manuscripts/{prefix}{self.id.public_id}/glossary"
+
+    @property
+    def not_found(self) -> str:
+        return f"{self.kind}_not_found"
+
+    @property
+    def audit_payload(self) -> dict[str, str]:
+        return {f"{self.kind}Id": str(self.id.public_id)}
+
+    def resolve(self, user, *, create: bool = True) -> Glossary | None:
+        if self.kind == "manuscript":
+            _, glossary = resolve_glossary(self.id, user, create=create)
+            return glossary
+        series = Series.objects.select_related("workspace").filter(
+            id=self.id, workspace__owner=user,
+        ).first()
+        if series is None:
+            return None
+        return _find_glossary({"series": series}, create=create)
 
 
 def _category_queryset(glossary: Glossary):
@@ -462,7 +500,7 @@ def _current_article_assets(article: GlossaryArticle) -> list[GlossaryAsset]:
     return unique_assets
 
 
-def article_payload(article: GlossaryArticle, manuscript_id: int, *, content=False) -> dict:
+def article_payload(article: GlossaryArticle, location: GlossaryLocation, *, content=False) -> dict:
     thumbnail = _thumbnail(article)
     cover = _cover(article)
     payload = {
@@ -474,12 +512,12 @@ def article_payload(article: GlossaryArticle, manuscript_id: int, *, content=Fal
         "schemaVersion": article.schema_version,
         "saveGeneration": article.save_generation,
         "thumbnailUrl": (
-            f"/api/manuscripts/{manuscript_id}/glossary/assets/{thumbnail.public_id}/medium/"
+            f"{location.api_path}/assets/{thumbnail.public_id}/medium/"
             if thumbnail
             else ""
         ),
         "coverUrl": (
-            f"/api/manuscripts/{manuscript_id}/glossary/assets/{cover.public_id}/large/"
+            f"{location.api_path}/assets/{cover.public_id}/large/"
             if cover
             else ""
         ),
@@ -493,7 +531,7 @@ def article_payload(article: GlossaryArticle, manuscript_id: int, *, content=Fal
         ]
         payload["mediaCount"] = len(_current_article_assets(article))
         payload["links"] = [
-            article_payload(link.target, manuscript_id)
+            article_payload(link.target, location)
             for link in article.outgoing_links.select_related(
                 "target__category",
                 "target__glossary__manuscript__workspace",
@@ -503,8 +541,8 @@ def article_payload(article: GlossaryArticle, manuscript_id: int, *, content=Fal
     return payload
 
 
-def glossary_asset_payload(asset: GlossaryAsset, manuscript_id: int) -> dict:
-    prefix = f"/api/manuscripts/{manuscript_id}/glossary/assets/{asset.public_id}"
+def glossary_asset_payload(asset: GlossaryAsset, location: GlossaryLocation) -> dict:
+    prefix = f"{location.api_path}/assets/{asset.public_id}"
     return {
         "id": str(asset.public_id),
         "kind": asset.kind,
@@ -519,7 +557,7 @@ def glossary_asset_payload(asset: GlossaryAsset, manuscript_id: int) -> dict:
     }
 
 
-def _article_media_payload(article: GlossaryArticle, manuscript_id: int) -> dict:
+def _article_media_payload(article: GlossaryArticle, location: GlossaryLocation) -> dict:
     attachments = {
         asset.media_id: str(asset.public_id)
         for asset in article.assets.all()
@@ -528,7 +566,7 @@ def _article_media_payload(article: GlossaryArticle, manuscript_id: int) -> dict
     return {
         "assets": [
             {
-                **glossary_asset_payload(asset, manuscript_id),
+                **glossary_asset_payload(asset, location),
                 "attachmentId": attachments.get(asset.media_id),
             }
             for asset in _current_article_assets(article)
@@ -652,7 +690,7 @@ def _first_letter(title: str) -> str:
 
 def _audit_glossary_asset(
     request,
-    manuscript: Manuscript,
+    location: GlossaryLocation,
     article: GlossaryArticle,
     *,
     kind: str,
@@ -664,7 +702,7 @@ def _audit_glossary_asset(
         actor=request.user,
         subject=f"glossary-article:{article.public_id}",
         payload={
-            "manuscriptId": str(manuscript.public_id),
+            **location.audit_payload,
             "kind": kind,
             "action": action,
         },
@@ -673,7 +711,7 @@ def _audit_glossary_asset(
 
 def _audit_glossary_alias(
     request,
-    manuscript: Manuscript,
+    location: GlossaryLocation,
     article: GlossaryArticle,
     alias_id: str,
     action: str,
@@ -684,7 +722,7 @@ def _audit_glossary_alias(
         actor=request.user,
         subject=f"glossary-article:{article.public_id}",
         payload={
-            "manuscriptId": str(manuscript.public_id),
+            **location.audit_payload,
             "changedFields": ["aliases"],
             "aliasId": alias_id,
             "aliasAction": action,
@@ -693,12 +731,12 @@ def _audit_glossary_alias(
 
 
 @require_GET
-def glossary_context(request, manuscript_id: int):
+def glossary_context(request, location: GlossaryLocation):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user)
-    if manuscript is None or glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+    glossary = location.resolve(request.user)
+    if glossary is None:
+        return JsonResponse({"error": location.not_found}, status=404)
     categories = list(_category_queryset(glossary))
     return JsonResponse(
         {
@@ -805,12 +843,12 @@ def spellcheck_custom_word_detail(request, manuscript_id: int, word_id):
 
 
 @require_http_methods(["POST"])
-def glossary_categories(request, manuscript_id: int):
+def glossary_categories(request, location: GlossaryLocation):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     payload = _read_json(request)
     if payload is None:
         return JsonResponse({"error": "invalid_json"}, status=400)
@@ -848,18 +886,18 @@ def glossary_categories(request, manuscript_id: int):
         "manuscript.glossary_category_created",
         actor=request.user,
         subject=f"glossary-category:{category.public_id}",
-        payload={"manuscriptId": str(manuscript.public_id)},
+        payload=location.audit_payload,
     )
     return JsonResponse({"category": category_payload(category)}, status=201)
 
 
 @require_http_methods(["PATCH", "DELETE"])
-def glossary_category_detail(request, manuscript_id: int, category_id):
+def glossary_category_detail(request, location: GlossaryLocation, category_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     category = _category_queryset(glossary).filter(public_id=category_id).first()
     if category is None:
         return JsonResponse({"error": "glossary_category_not_found"}, status=404)
@@ -886,7 +924,7 @@ def glossary_category_detail(request, manuscript_id: int, category_id):
             "manuscript.glossary_category_deleted",
             actor=request.user,
             subject=f"glossary-category:{category_public_id}",
-            payload={"manuscriptId": str(_manuscript.public_id)},
+            payload=location.audit_payload,
         )
         return JsonResponse({"deleted": True})
 
@@ -934,7 +972,7 @@ def glossary_category_detail(request, manuscript_id: int, category_id):
             actor=request.user,
             subject=f"glossary-category:{category.public_id}",
             payload={
-                "manuscriptId": str(_manuscript.public_id),
+                **location.audit_payload,
                 "changedFields": changed_fields,
             },
         )
@@ -942,12 +980,12 @@ def glossary_category_detail(request, manuscript_id: int, category_id):
 
 
 @require_http_methods(["GET", "POST"])
-def glossary_articles(request, manuscript_id: int):
+def glossary_articles(request, location: GlossaryLocation):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
 
     if request.method == "POST":
         title = request.POST.get("title", "").strip()
@@ -1083,13 +1121,13 @@ def glossary_articles(request, manuscript_id: int):
             actor=request.user,
             subject=f"glossary-article:{article.public_id}",
             payload={
-                "manuscriptId": str(_manuscript.public_id),
+                **location.audit_payload,
                 "assetKinds": list(article.assets.values_list("kind", flat=True)),
                 "imported": bool(import_files),
             },
         )
         return JsonResponse(
-            {"article": article_payload(article, manuscript_id, content=True)},
+            {"article": article_payload(article, location, content=True)},
             status=201,
         )
 
@@ -1110,7 +1148,9 @@ def glossary_articles(request, manuscript_id: int):
         return JsonResponse({"error": "glossary_view_invalid"}, status=400)
     linked_document_id = request.GET.get("linkedDocumentId", "").strip()
     if linked_document_id:
-        document = _document_for_context(glossary, manuscript_id, linked_document_id)
+        if location.kind != "manuscript":
+            return JsonResponse({"error": "glossary_document_not_found"}, status=404)
+        document = _document_for_context(glossary, location.id, linked_document_id)
         if document is None:
             return JsonResponse({"error": "glossary_document_not_found"}, status=404)
         linked_ids = set(
@@ -1154,7 +1194,7 @@ def glossary_articles(request, manuscript_id: int):
     page_items = articles[start : start + page_size]
     return JsonResponse(
         {
-            "items": [article_payload(article, manuscript_id) for article in page_items],
+            "items": [article_payload(article, location) for article in page_items],
             "total": total,
             "page": page,
             "pageSize": page_size,
@@ -1176,17 +1216,17 @@ def _article_reference_response(code, sources):
 
 
 @require_http_methods(["GET", "PATCH", "DELETE"])
-def glossary_article_detail(request, manuscript_id: int, article_id):
+def glossary_article_detail(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
     if request.method == "GET":
-        return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+        return JsonResponse({"article": article_payload(article, location, content=True)})
     if request.method == "DELETE":
         try:
             with transaction.atomic():
@@ -1221,7 +1261,7 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
             "manuscript.glossary_article_deleted",
             actor=request.user,
             subject=f"glossary-article:{article.public_id}",
-            payload={"manuscriptId": str(_manuscript.public_id)},
+            payload=location.audit_payload,
         )
         return JsonResponse({"deleted": True})
 
@@ -1322,20 +1362,20 @@ def glossary_article_detail(request, manuscript_id: int, article_id):
             actor=request.user,
             subject=f"glossary-article:{article.public_id}",
             payload={
-                "manuscriptId": str(_manuscript.public_id),
+                **location.audit_payload,
                 "changedFields": changed_fields,
             },
         )
-    return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+    return JsonResponse({"article": article_payload(article, location, content=True)})
 
 
 @require_http_methods(["POST"])
-def glossary_article_aliases(request, manuscript_id: int, article_id):
+def glossary_article_aliases(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
-    if manuscript is None or glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+    glossary = location.resolve(request.user, create=False)
+    if glossary is None:
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
@@ -1358,17 +1398,17 @@ def glossary_article_aliases(request, manuscript_id: int, article_id):
         Glossary.objects.filter(id=glossary.id).update(
             spellcheck_revision=F("spellcheck_revision") + 1
         )
-    _audit_glossary_alias(request, manuscript, article, str(alias.public_id), "added")
+    _audit_glossary_alias(request, location, article, str(alias.public_id), "added")
     return JsonResponse({"alias": _article_alias_payload(alias)}, status=201)
 
 
 @require_http_methods(["PATCH", "DELETE"])
-def glossary_article_alias_detail(request, manuscript_id: int, article_id, alias_id):
+def glossary_article_alias_detail(request, location: GlossaryLocation, article_id, alias_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
-    if manuscript is None or glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+    glossary = location.resolve(request.user, create=False)
+    if glossary is None:
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
@@ -1390,7 +1430,7 @@ def glossary_article_alias_detail(request, manuscript_id: int, article_id, alias
             Glossary.objects.filter(id=glossary.id).update(
                 spellcheck_revision=F("spellcheck_revision") + 1
             )
-        _audit_glossary_alias(request, manuscript, article, alias_public_id, "deleted")
+        _audit_glossary_alias(request, location, article, alias_public_id, "deleted")
         return JsonResponse({"deleted": True})
 
     payload = _read_json(request)
@@ -1418,17 +1458,17 @@ def glossary_article_alias_detail(request, manuscript_id: int, article_id, alias
         Glossary.objects.filter(id=glossary.id).update(
             spellcheck_revision=F("spellcheck_revision") + 1
         )
-    _audit_glossary_alias(request, manuscript, article, str(alias.public_id), "updated")
+    _audit_glossary_alias(request, location, article, str(alias.public_id), "updated")
     return JsonResponse({"alias": _article_alias_payload(alias)})
 
 
 @require_http_methods(["POST"])
-def glossary_article_export(request, manuscript_id: int, article_id):
+def glossary_article_export(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    glossary = location.resolve(request.user, create=False)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
@@ -1453,7 +1493,7 @@ def glossary_article_export(request, manuscript_id: int, article_id):
             actor=request.user,
             subject=f"glossary-article:{article.public_id}",
             payload={
-                "manuscriptId": str(manuscript.public_id),
+                **location.audit_payload,
                 "articleId": str(article.public_id),
                 "format": export_format,
             },
@@ -1473,12 +1513,12 @@ def glossary_article_export(request, manuscript_id: int, article_id):
 
 
 @require_http_methods(["PUT"])
-def glossary_article_content(request, manuscript_id: int, article_id):
+def glossary_article_content(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     payload = _read_json(request)
     if payload is None:
         return JsonResponse({"error": "invalid_json"}, status=400)
@@ -1540,16 +1580,16 @@ def glossary_article_content(request, manuscript_id: int, article_id):
         if content_changed:
             record_tier_activity(request.user)
     article = _article_queryset(glossary).get(id=article.id)
-    return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+    return JsonResponse({"article": article_payload(article, location, content=True)})
 
 
 @require_http_methods(["POST", "DELETE"])
-def glossary_article_thumbnail(request, manuscript_id: int, article_id):
+def glossary_article_thumbnail(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
@@ -1564,13 +1604,13 @@ def glossary_article_thumbnail(request, manuscript_id: int, article_id):
             article.save(update_fields=["updated_at"])
             _audit_glossary_asset(
                 request,
-                _manuscript,
+                location,
                 article,
                 kind=GlossaryAsset.KIND_THUMBNAIL,
                 action="removed",
             )
         article = _article_queryset(glossary).get(id=article.id)
-        return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+        return JsonResponse({"article": article_payload(article, location, content=True)})
     media_id = request.POST.get("mediaId", "").strip()
     if media_id:
         media = UserMediaAsset.objects.filter(public_id=media_id, owner=request.user).first()
@@ -1594,13 +1634,13 @@ def glossary_article_thumbnail(request, manuscript_id: int, article_id):
         article.save(update_fields=["updated_at"])
         _audit_glossary_asset(
             request,
-            _manuscript,
+            location,
             article,
             kind=GlossaryAsset.KIND_THUMBNAIL,
             action="replaced" if current is not None else "added",
         )
         article = _article_queryset(glossary).get(id=article.id)
-        return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+        return JsonResponse({"article": article_payload(article, location, content=True)})
     uploaded_file = request.FILES.get("thumbnail")
     if uploaded_file is None:
         return JsonResponse({"error": "asset_image_required"}, status=400)
@@ -1640,22 +1680,22 @@ def glossary_article_thumbnail(request, manuscript_id: int, article_id):
     article.save(update_fields=["updated_at"])
     _audit_glossary_asset(
         request,
-        _manuscript,
+        location,
         article,
         kind=GlossaryAsset.KIND_THUMBNAIL,
         action="replaced" if current is not None else "added",
     )
     article = _article_queryset(glossary).get(id=article.id)
-    return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+    return JsonResponse({"article": article_payload(article, location, content=True)})
 
 
 @require_http_methods(["POST", "DELETE"])
-def glossary_article_cover(request, manuscript_id: int, article_id):
+def glossary_article_cover(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
@@ -1670,13 +1710,13 @@ def glossary_article_cover(request, manuscript_id: int, article_id):
             article.save(update_fields=["updated_at"])
             _audit_glossary_asset(
                 request,
-                _manuscript,
+                location,
                 article,
                 kind=GlossaryAsset.KIND_COVER,
                 action="removed",
             )
         article = _article_queryset(glossary).get(id=article.id)
-        return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+        return JsonResponse({"article": article_payload(article, location, content=True)})
     media_id = request.POST.get("mediaId", "").strip()
     if media_id:
         media = UserMediaAsset.objects.filter(public_id=media_id, owner=request.user).first()
@@ -1700,13 +1740,13 @@ def glossary_article_cover(request, manuscript_id: int, article_id):
         article.save(update_fields=["updated_at"])
         _audit_glossary_asset(
             request,
-            _manuscript,
+            location,
             article,
             kind=GlossaryAsset.KIND_COVER,
             action="replaced" if current is not None else "added",
         )
         article = _article_queryset(glossary).get(id=article.id)
-        return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+        return JsonResponse({"article": article_payload(article, location, content=True)})
     uploaded_file = request.FILES.get("cover")
     if uploaded_file is None:
         return JsonResponse({"error": "asset_image_required"}, status=400)
@@ -1746,28 +1786,28 @@ def glossary_article_cover(request, manuscript_id: int, article_id):
     article.save(update_fields=["updated_at"])
     _audit_glossary_asset(
         request,
-        _manuscript,
+        location,
         article,
         kind=GlossaryAsset.KIND_COVER,
         action="replaced" if current is not None else "added",
     )
     article = _article_queryset(glossary).get(id=article.id)
-    return JsonResponse({"article": article_payload(article, manuscript_id, content=True)})
+    return JsonResponse({"article": article_payload(article, location, content=True)})
 
 
 @require_http_methods(["GET", "POST"])
-def glossary_article_assets(request, manuscript_id: int, article_id):
+def glossary_article_assets(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user)
+    glossary = location.resolve(request.user)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     article = _article_queryset(glossary).filter(public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
     if request.method == "GET":
         return JsonResponse(
-            _article_media_payload(article, manuscript_id),
+            _article_media_payload(article, location),
             headers={"Cache-Control": "private, no-store"},
         )
     uploaded_file = request.FILES.get("image")
@@ -1818,24 +1858,24 @@ def glossary_article_assets(request, manuscript_id: int, article_id):
     )
     _audit_glossary_asset(
         request,
-        _manuscript,
+        location,
         article,
         kind=GlossaryAsset.KIND_ILLUSTRATION,
         action="added",
     )
     return JsonResponse(
-        {"asset": glossary_asset_payload(asset, manuscript_id)},
+        {"asset": glossary_asset_payload(asset, location)},
         status=201,
     )
 
 
 @require_POST
-def glossary_article_media_attachment(request, manuscript_id: int, article_id):
+def glossary_article_media_attachment(request, location: GlossaryLocation, article_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    glossary = location.resolve(request.user, create=False)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     payload = _read_json(request)
     if payload is None:
         return JsonResponse({"error": "invalid_json"}, status=400)
@@ -1866,18 +1906,18 @@ def glossary_article_media_attachment(request, manuscript_id: int, article_id):
             _create_asset_from_media(
                 article=article, kind=kind, media=media, alt_text="", caption=""
             )
-            _audit_glossary_asset(request, manuscript, article, kind=kind, action="added")
+            _audit_glossary_asset(request, location, article, kind=kind, action="added")
 
     return JsonResponse({"ok": True}, status=201 if created else 200)
 
 
 @require_http_methods(["PATCH", "DELETE"])
-def glossary_asset_detail(request, manuscript_id: int, asset_id):
+def glossary_asset_detail(request, location: GlossaryLocation, asset_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    glossary = location.resolve(request.user, create=False)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     asset = (
         GlossaryAsset.objects.filter(public_id=asset_id, article__glossary=glossary)
         .select_related(
@@ -1895,7 +1935,7 @@ def glossary_asset_detail(request, manuscript_id: int, asset_id):
             deleted, _ = GlossaryAsset.objects.filter(pk=asset.pk).delete()
             if deleted:
                 _audit_glossary_asset(
-                    request, _manuscript, asset.article, kind=asset.kind, action="removed"
+                    request, location, asset.article, kind=asset.kind, action="removed"
                 )
         return JsonResponse({"ok": True})
     try:
@@ -1933,22 +1973,22 @@ def glossary_asset_detail(request, manuscript_id: int, asset_id):
             actor=request.user,
             subject=f"glossary-article:{asset.article.public_id}",
             payload={
-                "manuscriptId": str(_manuscript.public_id),
+                **location.audit_payload,
                 "kind": asset.kind,
                 "action": "metadata_updated",
                 "changedFields": changed_fields,
             },
         )
-    return JsonResponse({"asset": glossary_asset_payload(asset, manuscript_id)})
+    return JsonResponse({"asset": glossary_asset_payload(asset, location)})
 
 
 @require_GET
-def glossary_asset_content(request, manuscript_id: int, asset_id, variant: str):
+def glossary_asset_content(request, location: GlossaryLocation, asset_id, variant: str):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
-    _manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    glossary = location.resolve(request.user, create=False)
     if glossary is None:
-        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+        return JsonResponse({"error": location.not_found}, status=404)
     asset = (
         GlossaryAsset.objects.filter(
             public_id=asset_id,

@@ -49,12 +49,12 @@ export type GlossaryAttributes = {
   fields: GlossaryAttributeField[]
 }
 
-export function glossaryAttributesPath(manuscriptId: string, articleId: string) {
-  return `/api/manuscripts/${manuscriptId}/glossary/articles/${articleId}/attributes/`
+export function glossaryAttributesPath(apiPath: string, articleId: string) {
+  return `${apiPath}/articles/${articleId}/attributes/`
 }
 
-export function categoryAttributesPath(manuscriptId: string, categoryId: string) {
-  return `/api/manuscripts/${manuscriptId}/glossary/categories/${categoryId}/attributes/`
+export function categoryAttributesPath(apiPath: string, categoryId: string) {
+  return `${apiPath}/categories/${categoryId}/attributes/`
 }
 
 export function attributeRequest<Result>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: object) {

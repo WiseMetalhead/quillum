@@ -2742,6 +2742,7 @@ export const ru = {
     previous: 'Назад',
     next: 'Далее',
     page: 'Страница {{page}}',
+    backToSeries: 'Назад к серии',
     backToList: 'Вернуться к списку',
     edit: 'Редактировать',
     view: 'Просмотр',

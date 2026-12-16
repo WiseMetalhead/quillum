@@ -37,12 +37,13 @@ import type {
   GlossarySort,
   GlossaryView,
 } from './GlossaryTypes'
-import type { Manuscript } from './ManuscriptTypes'
 import './GlossaryPage.css'
 
 type Props = {
   userId: number
-  manuscript: Manuscript
+  apiPath: string
+  draftScopeId: string
+  onBackToSeries?: () => void
   initialArticleId: string | null
   onError: (error: string) => void
 }
@@ -316,7 +317,7 @@ function GlossaryImagePicker({
   )
 }
 
-export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: Props) {
+export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, onBackToSeries, onError }: Props) {
   const { t, i18n } = useTranslation()
   const [scope, setScope] = useState<GlossaryScope | null>(null)
   const [view, setView] = useState<GlossaryView>('all')
@@ -447,7 +448,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     setQuery: setSearch,
     publishResults: publishContextualSearchResults,
   } = useContextualPageSearch({
-    key: `glossary:${manuscript.id}`,
+    key: `glossary:${draftScopeId}`,
     label: t('glossary.contextSearchLabel', { scope: title }),
     placeholder: t('glossary.contextSearchPlaceholder'),
     emptyMessage: t('glossary.contextNoMatches'),
@@ -456,11 +457,11 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
 
   const loadScope = useCallback(async () => {
     const payload = await apiRequest<{ glossary: GlossaryScope }>(
-      `/api/manuscripts/${manuscript.id}/glossary/`,
+      `${apiPath}/`,
     )
     setScope(payload.glossary)
     return payload.glossary
-  }, [manuscript.id])
+  }, [apiPath])
 
   const loadArticles = useCallback(async (page = 1) => {
     const params = new URLSearchParams({
@@ -473,25 +474,25 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     if (search.trim()) params.set('search', search.trim())
     if (initial) params.set('initial', initial)
     const payload = await apiRequest<ArticlePage>(
-      `/api/manuscripts/${manuscript.id}/glossary/articles/?${params}`,
+      `${apiPath}/articles/?${params}`,
     )
     setArticlePage(payload)
-  }, [initial, manuscript.id, search, sort, view])
+  }, [initial, apiPath, search, sort, view])
 
   const loadArticleOptions = useCallback(async () => {
     const first = await apiRequest<ArticlePage>(
-      `/api/manuscripts/${manuscript.id}/glossary/articles/?pageSize=100&sort=az`,
+      `${apiPath}/articles/?pageSize=100&sort=az`,
     )
     const pageCount = Math.ceil(first.total / first.pageSize)
     const remaining = pageCount > 1
       ? await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) => (
         apiRequest<ArticlePage>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/?pageSize=100&sort=az&page=${index + 2}`,
+          `${apiPath}/articles/?pageSize=100&sort=az&page=${index + 2}`,
         )
       )))
       : []
     setArticleOptions([first, ...remaining].flatMap((payload) => payload.items))
-  }, [manuscript.id])
+  }, [apiPath])
 
   useEffect(() => {
     let active = true
@@ -499,17 +500,17 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       try {
         const [scopePayload, firstOptions] = await Promise.all([
           apiRequest<{ glossary: GlossaryScope }>(
-            `/api/manuscripts/${manuscript.id}/glossary/`,
+            `${apiPath}/`,
           ),
           apiRequest<ArticlePage>(
-            `/api/manuscripts/${manuscript.id}/glossary/articles/?pageSize=100&sort=az`,
+            `${apiPath}/articles/?pageSize=100&sort=az`,
           ),
         ])
         const pageCount = Math.ceil(firstOptions.total / firstOptions.pageSize)
         const remaining = pageCount > 1
           ? await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) => (
             apiRequest<ArticlePage>(
-              `/api/manuscripts/${manuscript.id}/glossary/articles/?pageSize=100&sort=az&page=${index + 2}`,
+              `${apiPath}/articles/?pageSize=100&sort=az&page=${index + 2}`,
             )
           )))
           : []
@@ -528,7 +529,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     return () => {
       active = false
     }
-  }, [i18n, manuscript.id, onError])
+  }, [i18n, apiPath, onError])
 
   useEffect(() => {
     let active = true
@@ -544,7 +545,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       if (initial) params.set('initial', initial)
       try {
         const payload = await apiRequest<ArticlePage>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/?${params}`,
+          `${apiPath}/articles/?${params}`,
         )
         if (active) setArticlePage(payload)
       } catch (error) {
@@ -557,7 +558,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     return () => {
       active = false
     }
-  }, [i18n, initial, manuscript.id, onError, search, sort, view])
+  }, [i18n, initial, apiPath, onError, search, sort, view])
 
   useEffect(() => {
     if (!articleMenuOpen) return
@@ -636,7 +637,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     setArticleLoading(true)
     try {
       const payload = await apiRequest<{ article: GlossaryArticle }>(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${articleId}/`,
+        `${apiPath}/articles/${articleId}/`,
       )
       setActiveArticle(payload.article)
       setArticleTab(initialTab)
@@ -646,7 +647,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     } finally {
       setArticleLoading(false)
     }
-  }), [manuscript.id, onError, requestArticleAction, t])
+  }), [apiPath, onError, requestArticleAction, t])
 
   useEffect(() => {
     if (!initialArticleId || routeArticleRef.current === initialArticleId) return
@@ -825,7 +826,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     if (articleImporting && articleImportFile) form.append('importFile', articleImportFile)
     try {
       const payload = await apiUpload<{ article: GlossaryArticle }>(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/`,
+        `${apiPath}/articles/`,
         form,
       )
       await Promise.all([loadScope(), loadArticles(), loadArticleOptions()])
@@ -865,8 +866,8 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     setCategorySubmitting(true)
     try {
       const path = editingCategory
-        ? `/api/manuscripts/${manuscript.id}/glossary/categories/${editingCategory.id}/`
-        : `/api/manuscripts/${manuscript.id}/glossary/categories/`
+        ? `${apiPath}/categories/${editingCategory.id}/`
+        : `${apiPath}/categories/`
       await apiRequest(path, {
         method: editingCategory ? 'PATCH' : 'POST',
         body: JSON.stringify({
@@ -887,7 +888,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   async function toggleSystemCategory(category: GlossaryCategory) {
     try {
       await apiRequest(
-        `/api/manuscripts/${manuscript.id}/glossary/categories/${category.id}/`,
+        `${apiPath}/categories/${category.id}/`,
         { method: 'PATCH', body: JSON.stringify({ hidden: !category.hidden }) },
       )
       await loadScope()
@@ -902,7 +903,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     setCategorySubmitting(true)
     try {
       await apiRequest(
-        `/api/manuscripts/${manuscript.id}/glossary/categories/${category.id}/`,
+        `${apiPath}/categories/${category.id}/`,
         { method: 'DELETE' },
       )
       await loadScope()
@@ -920,7 +921,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
   async function toggleFavourite(article: GlossaryArticleSummary) {
     try {
       const payload = await apiRequest<{ article: GlossaryArticle }>(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${article.id}/`,
+        `${apiPath}/articles/${article.id}/`,
         { method: 'PATCH', body: JSON.stringify({ favourite: !article.favourite }) },
       )
       if (activeArticle?.id === article.id) applyArticleMetadataUpdate(payload.article)
@@ -950,7 +951,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     if (!deleteArticleId) return
     const controller = new AbortController()
     void apiRequest<{ count: number }>(
-      '/api/manuscripts/' + manuscript.id + '/glossary/articles/' + deleteArticleId + '/relations/?countOnly=1',
+      `${apiPath}/articles/${deleteArticleId}/relations/?countOnly=1`,
       { signal: controller.signal },
     ).then(
       ({ count }) => { if (!controller.signal.aborted) setDeleteRelationCount(count) },
@@ -963,7 +964,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       },
     )
     return () => controller.abort()
-  }, [deleteArticleId, deleteRelationCountRetry, manuscript.id, t])
+  }, [deleteArticleId, deleteRelationCountRetry, apiPath, t])
 
   function openArticleDelete() {
     setArticleMenuOpen(false)
@@ -1009,7 +1010,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     if (!activeArticle) return false
     try {
       const payload = await apiRequest<{ article: GlossaryArticle }>(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/`,
+        `${apiPath}/articles/${activeArticle.id}/`,
         { method: 'PATCH', body: JSON.stringify({
           categoryId,
           ...(attributeMoveRevision === null ? {} : { confirmAttributesRevision: attributeMoveRevision }),
@@ -1044,7 +1045,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     setArticleSubmitting(true)
     try {
       await apiRequest(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/?confirmRelationCount=${deleteRelationCount}`,
+        `${apiPath}/articles/${activeArticle.id}/?confirmRelationCount=${deleteRelationCount}`,
         { method: 'DELETE' },
       )
       await Promise.all([loadScope(), loadArticles(), loadArticleOptions()])
@@ -1072,7 +1073,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         return false
       }
       const download = await apiDownload(
-        `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/export/`,
+        `${apiPath}/articles/${activeArticle.id}/export/`,
         { format },
       )
       const url = URL.createObjectURL(download.blob)
@@ -1121,7 +1122,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         || metadataSynopsis.trim() !== activeArticle.synopsis
       ) {
         const payload = await apiRequest<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/`,
+          `${apiPath}/articles/${activeArticle.id}/`,
           {
             method: 'PATCH',
             body: JSON.stringify({
@@ -1135,7 +1136,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       }
       if (metadataRemoveThumbnail && !metadataThumbnail && !metadataThumbnailMedia) {
         const payload = await apiRequest<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/thumbnail/`,
+          `${apiPath}/articles/${activeArticle.id}/thumbnail/`,
           { method: 'DELETE' },
         )
         currentArticle = payload.article
@@ -1145,14 +1146,14 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         if (metadataThumbnail) form.append('thumbnail', metadataThumbnail)
         if (metadataThumbnailMedia) form.append('mediaId', metadataThumbnailMedia.id.replace(/^media:/, ''))
         const payload = await apiUpload<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/thumbnail/`,
+          `${apiPath}/articles/${activeArticle.id}/thumbnail/`,
           form,
         )
         currentArticle = payload.article
       }
       if (metadataRemoveCover && !metadataCover && !metadataCoverMedia) {
         const payload = await apiRequest<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/cover/`,
+          `${apiPath}/articles/${activeArticle.id}/cover/`,
           { method: 'DELETE' },
         )
         currentArticle = payload.article
@@ -1162,7 +1163,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         if (metadataCover) form.append('cover', metadataCover)
         if (metadataCoverMedia) form.append('mediaId', metadataCoverMedia.id.replace(/^media:/, ''))
         const payload = await apiUpload<{ article: GlossaryArticle }>(
-          `/api/manuscripts/${manuscript.id}/glossary/articles/${activeArticle.id}/cover/`,
+          `${apiPath}/articles/${activeArticle.id}/cover/`,
           form,
         )
         currentArticle = payload.article
@@ -1179,8 +1180,15 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
 
   const mobileAlphabetRanges = groupAlphabetInitials(articlePage.initials)
 
+  const backToSeries = onBackToSeries && (
+    <button type="button" className="glossaryBack spaceButton" title={t('glossary.backToSeries')}
+      aria-label={t('glossary.backToSeries')} onClick={onBackToSeries}>
+      <Icon name="arrow-left-1" />
+    </button>
+  )
+
   if (loading && !scope) return <TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loading')} />
-  if (!scope) return <div className="manuscriptPageState">{t('glossary.loadFailed')}</div>
+  if (!scope) return <div className="manuscriptPageState">{backToSeries}{t('glossary.loadFailed')}</div>
 
   if (articleLoading) return <TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loadingArticle')} />
 
@@ -1188,7 +1196,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
     const currentCategory = scope.categories.find((category) => category.id === activeArticle.categoryId)
     const pinOverview = articleEditing && wideArticle
     const overview = (
-      <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} manuscriptId={manuscript.id}
+      <GlossaryArticleDetails key={activeArticle.id} article={activeArticle} apiPath={apiPath}
         editing={articleEditing}
         categories={scope.categories.map((category) => ({ ...category, label: categoryLabel(category) }))}
         articleOptions={articleOptions}
@@ -1201,7 +1209,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
         <GlossaryOverview
           ref={overviewRef}
           key={activeArticle.categoryId}
-          manuscriptId={manuscript.id}
+          apiPath={apiPath}
           articleId={activeArticle.id}
           categoryId={activeArticle.categoryId}
           categoryName={currentCategory ? categoryLabel(currentCategory) : undefined}
@@ -1281,7 +1289,8 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
               ref={articleDocumentRef}
               key={activeArticle.id}
               userId={userId}
-              manuscriptId={manuscript.id}
+              apiPath={apiPath}
+              draftScopeId={draftScopeId}
               article={activeArticle}
               articleOptions={articleOptions}
               editable={articleEditing}
@@ -1470,7 +1479,9 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       <main ref={mainScrollRef} className="glossaryMain">
         <header className="glossaryHeader">
           <div className="glossaryHeaderCopy">
-            <h1>{title}</h1>
+            {backToSeries ? (
+              <div className="glossarySeriesHeading">{backToSeries}<h1>{title}</h1></div>
+            ) : <h1>{title}</h1>}
             <p>{description}</p>
             {scope.scopeType === 'series' && (
               <small className="glossarySeriesScope">
@@ -1673,7 +1684,7 @@ export function GlossaryPage({ userId, manuscript, initialArticleId, onError }: 
       </aside>
       {activeArticle ? renderArticle(activeArticle, scope) : articleList}
       {managedAttributeCategory && <GlossaryAttributeManager
-        manuscriptId={manuscript.id}
+        apiPath={apiPath}
         categoryId={managedAttributeCategory.id}
         categoryName={categoryLabel(managedAttributeCategory)}
         onClose={() => {

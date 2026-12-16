@@ -9,7 +9,7 @@ from django.core.management import call_command
 from django.utils import timezone
 from PIL import Image
 
-from apps.accounts.models import UserMediaAsset
+from apps.accounts.models import EditorConnection, EditorInvitation, UserMediaAsset
 from apps.audit.models import AuditEvent
 
 from .models import (
@@ -22,6 +22,7 @@ from .models import (
     GlossaryCategory,
     GlossaryCustomWord,
     Manuscript,
+    ManuscriptEditorGrant,
     Series,
 )
 
@@ -1555,6 +1556,142 @@ def test_series_glossary_hides_and_restores_book_glossary(client, django_user_mo
     assert removed.status_code == 200
     assert restored_context["scopeType"] == "manuscript"
     assert restored_context["scopeId"] == own_context["scopeId"]
+
+
+@pytest.mark.django_db
+def test_series_glossary_is_editable_without_books_and_shared_on_membership(
+    client, django_user_model,
+):
+    owner = django_user_model.objects.create_user(username="series-owner")
+    client.force_login(owner)
+    series = client.post("/api/manuscripts/series/", {"title": "Shared cycle"}).json()["series"]
+    series_path = f"/api/manuscripts/series/{series['id']}/glossary/"
+    response = client.get(series_path)
+    assert response.status_code == 200
+    scope = response.json()["glossary"]
+    assert (scope["scopeType"], scope["scopeId"], scope["seriesTitle"]) == (
+        "series", series["id"], "Shared cycle",
+    )
+    category = scope["categories"][0]
+    created = client.post(
+        series_path + "articles/", {"title": "World", "categoryId": category["id"]},
+    )
+    assert created.status_code == 201
+    article = created.json()["article"]
+    article_suffix = f"articles/{article['id']}/"
+    content = {
+        "type": "doc",
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Shared lore"}]}],
+    }
+    saved = client.put(
+        series_path + article_suffix + "content/",
+        {
+            "content": content,
+            "schemaVersion": article["schemaVersion"],
+            "expectedGeneration": article["saveGeneration"],
+        },
+        content_type="application/json",
+    )
+    assert saved.status_code == 200
+    assert saved.json()["article"]["content"] == content
+
+    book = create_book(client)
+    book_path = f"/api/manuscripts/{book['id']}/glossary/"
+    standalone = client.get(book_path).json()["glossary"]
+    membership_path = f"/api/manuscripts/books/{book['id']}/series-membership/"
+    assert client.put(
+        membership_path, {"seriesId": series["id"]}, content_type="application/json",
+    ).status_code == 200
+
+    shared = client.get(book_path).json()["glossary"]
+    assert shared["scopeId"] == scope["scopeId"]
+    assert shared["categories"][0]["id"] == category["id"]
+    assert client.get(book_path + article_suffix).json()["article"]["content"] == content
+    assert client.patch(
+        book_path + article_suffix, {"title": "Revised lore"}, content_type="application/json",
+    ).status_code == 200
+    assert client.get(series_path + article_suffix).json()["article"]["title"] == "Revised lore"
+
+    assert client.delete(membership_path).status_code == 200
+    assert client.get(book_path).json()["glossary"]["scopeId"] == standalone["scopeId"]
+    assert client.get(book_path + article_suffix).status_code == 404
+    assert client.get(series_path + article_suffix).json()["article"]["title"] == "Revised lore"
+    assert Glossary.objects.filter(series__public_id=series["id"]).count() == 1
+
+
+@pytest.mark.django_db
+def test_series_glossary_articles_and_media_are_private(
+    client, django_user_model, settings, tmp_path,
+):
+    settings.MEDIA_ROOT = tmp_path
+    owner = django_user_model.objects.create_user(
+        username="series-media-owner", tier=django_user_model.TIER_AUTHOR,
+    )
+    stranger = django_user_model.objects.create_user(username="series-stranger")
+    editor = django_user_model.objects.create_user(
+        username="series-invited-editor", editor_workspace_enabled_at=timezone.now(),
+    )
+    client.force_login(owner)
+    series = client.post("/api/manuscripts/series/", {"title": "Private cycle"}).json()["series"]
+    path = f"/api/manuscripts/series/{series['id']}/glossary/"
+    category = client.get(path).json()["glossary"]["categories"][0]
+    article = client.post(
+        path + "articles/", {"title": "Hidden lore", "categoryId": category["id"]},
+    ).json()["article"]
+    article_path = path + f"articles/{article['id']}/"
+    uploaded = client.post(article_path + "cover/", {"cover": image_upload()})
+    assert uploaded.status_code == 200
+    cover_path = uploaded.json()["article"]["coverUrl"]
+    assert cover_path.startswith(path + "assets/")
+    cover = client.get(cover_path)
+    assert cover.status_code == 200
+    cover.close()
+    exported = client.post(
+        article_path + "export/", {"format": "markdown"}, content_type="application/json",
+    )
+    assert exported.status_code == 200
+    exported.close()
+
+    other_series = client.post(
+        "/api/manuscripts/series/", {"title": "Other cycle"},
+    ).json()["series"]
+    other_path = f"/api/manuscripts/series/{other_series['id']}/glossary/"
+    assert client.get(other_path).status_code == 200
+    assert client.get(other_path + f"articles/{article['id']}/").status_code == 404
+    assert client.get(other_path + cover_path.removeprefix(path)).status_code == 404
+
+    book = create_book(client)
+    assert client.put(
+        f"/api/manuscripts/books/{book['id']}/series-membership/",
+        {"seriesId": series["id"]},
+        content_type="application/json",
+    ).status_code == 200
+    invitation = EditorInvitation.objects.create(
+        author=owner,
+        expires_at=timezone.now() + timedelta(days=1),
+        accepted_by=editor,
+        accepted_at=timezone.now(),
+    )
+    connection = EditorConnection.objects.create(author=owner, editor=editor, invitation=invitation)
+    ManuscriptEditorGrant.objects.create(
+        manuscript=Manuscript.objects.get(public_id=book["id"]),
+        editor_connection=connection,
+    )
+
+    for visitor in (stranger, editor):
+        client.force_login(visitor)
+        assert client.get(path).status_code == 404
+        assert client.get(article_path).status_code == 404
+        assert client.get(cover_path).status_code == 404
+        assert client.patch(
+            article_path, {"title": "Unauthorized"}, content_type="application/json",
+        ).status_code == 404
+    book_path = f"/api/manuscripts/{book['id']}/glossary/"
+    assert client.get(book_path + f"articles/{article['id']}/").status_code == 404
+
+    client.logout()
+    assert client.get(article_path).status_code == 401
+    assert client.get(cover_path).status_code == 401
 
 
 @pytest.mark.django_db

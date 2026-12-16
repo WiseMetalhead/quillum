@@ -21,6 +21,7 @@ import {
   loadManuscriptsPage,
   loadFeedPage,
   loadIdeasPage,
+  loadGlossaryPage,
   loadManuscriptSpace,
   loadPublicReviewPage,
   loadSeriesPage,
@@ -89,6 +90,7 @@ const AdminPage = lazy(loadAdminPage)
 const ManuscriptsPage = lazy(loadManuscriptsPage)
 const FeedPage = lazy(loadFeedPage)
 const IdeasPage = lazy(loadIdeasPage)
+const GlossaryPage = lazy(loadGlossaryPage)
 const ManuscriptSpace = lazy(loadManuscriptSpace)
 const PublicReviewPage = lazy(loadPublicReviewPage)
 const SeriesPage = lazy(loadSeriesPage)
@@ -100,9 +102,12 @@ function reviewTokenFromPath(path: string) {
 }
 
 function preloadPath(path: string) {
+  const seriesRoute = seriesRouteFromPath(path)
   if (reviewTokenFromPath(path)) {
     preloadPublicReviewPage()
-  } else if (seriesRouteFromPath(path)) {
+  } else if (seriesRoute?.view === 'glossary') {
+    void loadGlossaryPage()
+  } else if (seriesRoute) {
     preloadSeriesPage()
   } else if (manuscriptRouteFromPath(path)) {
     preloadManuscriptSpace()
@@ -152,7 +157,8 @@ function App() {
   const [twoFactorMethod, setTwoFactorMethod] = useState<TwoFactorMethod | null>(null)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [manuscriptId, setManuscriptId] = useState<string | null>(null)
-  const [seriesId, setSeriesId] = useState<string | null>(null)
+  const [seriesRoute, setSeriesRoute] = useState<ReturnType<typeof seriesRouteFromPath>>(null)
+  const isSeriesGlossary = seriesRoute?.view === 'glossary'
   const [manuscriptLibrarySection, setManuscriptLibrarySection] =
     useState<ManuscriptLibrarySection>('all')
   const [manuscriptView, setManuscriptView] = useState<ManuscriptSpaceView>('dashboard')
@@ -254,7 +260,7 @@ function App() {
     } else if (manuscript) {
       prefetchManuscriptData(manuscript.manuscriptId)
     } else if (series) {
-      prefetchSeriesData(series.seriesId)
+      if (series.view === 'books') prefetchSeriesData(series.seriesId)
     } else if (nextSection === 'manuscripts') {
       prefetchLibraryData()
     } else if (nextSection === 'feed') {
@@ -264,7 +270,7 @@ function App() {
     }
     setSection(nextSection)
     setManuscriptId(manuscript?.manuscriptId ?? null)
-    setSeriesId(series?.seriesId ?? null)
+    setSeriesRoute(series)
     setManuscriptView(manuscript?.view ?? 'dashboard')
     setRouteSearch(search)
     setView('dashboard')
@@ -307,19 +313,19 @@ function App() {
       if (invitationReturn) window.history.replaceState({}, '', '/editor-invitation')
       setSection('manuscripts')
       setManuscriptId(null)
-      setSeriesId(null)
+      setSeriesRoute(null)
       setRouteSearch('')
       setView('editorInvitation')
     } else if (requestedServicePage) {
       setSection('manuscripts')
       setManuscriptId(null)
-      setSeriesId(null)
+      setSeriesRoute(null)
       setRouteSearch('')
       setView('servicePage')
     } else if (session.authenticated && session.user && !session.user.onboardingCompleted) {
       setSection('manuscripts')
       setManuscriptId(null)
-      setSeriesId(null)
+      setSeriesRoute(null)
       setRouteSearch('')
       setView('onboarding')
     } else if (session.authenticated && session.user) {
@@ -401,7 +407,7 @@ function App() {
         setView('servicePage')
         setSection('manuscripts')
         setManuscriptId(null)
-        setSeriesId(null)
+        setSeriesRoute(null)
         setRouteSearch('')
         setProfileMenuOpen(false)
         dismissMobileMenu()
@@ -411,7 +417,7 @@ function App() {
         if (canonicalPath === '/editor-invitation') {
           setView('editorInvitation')
           setManuscriptId(null)
-          setSeriesId(null)
+          setSeriesRoute(null)
           setRouteSearch(currentSearch)
           return
         }
@@ -423,7 +429,7 @@ function App() {
               : 'login',
         )
         setManuscriptId(null)
-        setSeriesId(null)
+        setSeriesRoute(null)
         setRouteSearch(currentSearch)
         setProfileMenuOpen(false)
         dismissMobileMenu()
@@ -433,7 +439,7 @@ function App() {
         setView('onboarding')
         setSection('manuscripts')
         setManuscriptId(null)
-        setSeriesId(null)
+        setSeriesRoute(null)
         setRouteSearch('')
         setProfileMenuOpen(false)
         dismissMobileMenu()
@@ -443,7 +449,7 @@ function App() {
         setView('editorInvitation')
         setSection('manuscripts')
         setManuscriptId(null)
-        setSeriesId(null)
+        setSeriesRoute(null)
         setRouteSearch(currentSearch)
         setProfileMenuOpen(false)
         dismissMobileMenu()
@@ -504,7 +510,7 @@ function App() {
     setEditorOfflineMode(false)
     setSection('manuscripts')
     setManuscriptId(null)
-    setSeriesId(null)
+    setSeriesRoute(null)
     setManuscriptView('dashboard')
     setRouteSearch('')
     window.history.replaceState({}, '', MANUSCRIPTS_PATH)
@@ -590,7 +596,7 @@ function App() {
     setMessage('')
     setSection('manuscripts')
     setManuscriptId(null)
-    setSeriesId(null)
+    setSeriesRoute(null)
     const invitationReturn = allowInvitationReturn
       && new URLSearchParams(window.location.search).get('returnTo') === '/editor-invitation'
     if (invitationReturn) {
@@ -857,7 +863,7 @@ function App() {
       setShowMainNavigation(false)
       dismissMobileMenu()
       setManuscriptId(null)
-      setSeriesId(null)
+      setSeriesRoute(null)
       setView('login')
       window.history.pushState({}, '', '/login')
     } catch (err) {
@@ -876,7 +882,7 @@ function App() {
     dismissMobileMenu()
     setSection('manuscripts')
     setManuscriptId(null)
-    setSeriesId(null)
+    setSeriesRoute(null)
     setView('login')
     window.history.pushState({}, '', '/login')
   }
@@ -911,7 +917,7 @@ function App() {
       setShowMainNavigation(false)
       dismissMobileMenu()
       setManuscriptId(null)
-      setSeriesId(null)
+      setSeriesRoute(null)
       setSection(nextSection)
       setView('dashboard')
       setRouteSearch('')
@@ -934,7 +940,7 @@ function App() {
     setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
-    setSeriesId(null)
+    setSeriesRoute(null)
     setManuscriptId(nextManuscriptId)
     const nextView: ManuscriptSpaceView = authorWorkspaceActive ? 'dashboard' : 'editor'
     setManuscriptView(nextView)
@@ -955,7 +961,7 @@ function App() {
     setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
-    setSeriesId(null)
+    setSeriesRoute(null)
     setManuscriptId(nextManuscriptId)
     setManuscriptView('editor')
     const query = itemId ? `?item=${encodeURIComponent(itemId)}` : ''
@@ -978,7 +984,7 @@ function App() {
     setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
-    setSeriesId(null)
+    setSeriesRoute(null)
     setManuscriptId(result.manuscriptId)
     const nextView = result.kind === 'note' ? 'boards' : 'glossary'
     const parameter = result.kind === 'note' ? 'note' : 'article'
@@ -992,18 +998,19 @@ function App() {
     )
   }
 
-  function openSeries(nextSeriesId: string) {
-    preloadSeriesPage()
-    prefetchSeriesData(nextSeriesId)
+  function openSeries(nextSeriesId: string, nextView: 'books' | 'glossary' = 'books') {
+    const path = `/manuscripts/series/${nextSeriesId}${nextView === 'glossary' ? '/glossary' : ''}`
+    preloadPath(path)
+    if (nextView === 'books') prefetchSeriesData(nextSeriesId)
     setProfileMenuOpen(false)
     setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
     setManuscriptLibrarySection('series')
     setManuscriptId(null)
-    setSeriesId(nextSeriesId)
+    setSeriesRoute({ seriesId: nextSeriesId, view: nextView })
     setRouteSearch('')
-    window.history.pushState({}, '', `/manuscripts/series/${nextSeriesId}`)
+    window.history.pushState({}, '', path)
   }
 
   function openManuscriptView(nextView: ManuscriptSpaceView) {
@@ -1037,7 +1044,7 @@ function App() {
     const destination = user ? MANUSCRIPTS_PATH : '/login'
     window.history.replaceState({}, '', destination)
     setManuscriptId(null)
-    setSeriesId(null)
+    setSeriesRoute(null)
     setSection('manuscripts')
     setRouteSearch('')
     if (user?.onboardingCompleted) {
@@ -1538,7 +1545,7 @@ function App() {
       </header>
 
       <section
-        className={`workspace ${view !== 'dashboard' && view !== 'servicePage' ? 'authWorkspace' : ''} ${view === 'servicePage' ? 'servicePageWorkspace' : ''} ${view === 'dashboard' && user && section === 'manuscripts' && manuscriptId === null ? 'manuscriptLibraryWorkspace' : ''} ${view === 'dashboard' && user && section === 'feed' ? 'feedWorkspace' : ''} ${view === 'dashboard' && user && section === 'ideas' ? 'ideasWorkspace' : ''} ${manuscriptId !== null ? 'manuscriptWorkspace' : ''} ${manuscriptId !== null && manuscriptView === 'dashboard' ? 'manuscriptDashboardWorkspace' : ''} ${manuscriptId !== null && (manuscriptView === 'planner' || manuscriptView === 'boards' || manuscriptView === 'glossary') ? 'fixedManuscriptWorkspace' : ''} ${view === 'dashboard' && (section === 'feed' || section === 'settings' || (section === 'admin' && user?.isSuperuser)) ? 'sidebarWorkspace' : ''}`}
+        className={`workspace ${view !== 'dashboard' && view !== 'servicePage' ? 'authWorkspace' : ''} ${view === 'servicePage' ? 'servicePageWorkspace' : ''} ${view === 'dashboard' && user && section === 'manuscripts' && manuscriptId === null && !isSeriesGlossary ? 'manuscriptLibraryWorkspace' : ''} ${view === 'dashboard' && user && section === 'feed' ? 'feedWorkspace' : ''} ${view === 'dashboard' && user && section === 'ideas' ? 'ideasWorkspace' : ''} ${(manuscriptId !== null || isSeriesGlossary) ? 'manuscriptWorkspace' : ''} ${manuscriptId !== null && manuscriptView === 'dashboard' ? 'manuscriptDashboardWorkspace' : ''} ${isSeriesGlossary || (manuscriptId !== null && (manuscriptView === 'planner' || manuscriptView === 'boards' || manuscriptView === 'glossary')) ? 'fixedManuscriptWorkspace' : ''} ${view === 'dashboard' && (section === 'feed' || section === 'settings' || (section === 'admin' && user?.isSuperuser)) ? 'sidebarWorkspace' : ''}`}
         id="workspace"
       >
         <div className="workspaceInner">
@@ -1590,7 +1597,7 @@ function App() {
               />
             )}
 
-            {view === 'dashboard' && user && section === 'manuscripts' && manuscriptId === null && seriesId === null && (
+            {view === 'dashboard' && user && section === 'manuscripts' && manuscriptId === null && seriesRoute === null && (
               <ManuscriptsPage
                 key={activeWorkspace}
                 mode={authorWorkspaceActive ? 'owner' : 'editor'}
@@ -1616,14 +1623,28 @@ function App() {
               />
             )}
 
-            {view === 'dashboard' && user && section === 'manuscripts' && seriesId !== null && (
+            {view === 'dashboard' && user && authorWorkspaceActive && seriesRoute?.view === 'books' && (
               <SeriesPage
-                seriesId={seriesId}
+                key={seriesRoute.seriesId}
+                seriesId={seriesRoute.seriesId}
                 onBack={() => openManuscriptLibrarySection('series')}
                 onSelectSection={openManuscriptLibrarySection}
                 onOpenBook={openManuscript}
                 onOpenSeries={openSeries}
+                onOpenGlossary={() => openSeries(seriesRoute.seriesId, 'glossary')}
                 onMessage={setMessage}
+                onError={reportError}
+              />
+            )}
+
+            {view === 'dashboard' && user && authorWorkspaceActive && seriesRoute?.view === 'glossary' && (
+              <GlossaryPage
+                key={seriesRoute.seriesId}
+                userId={user.id}
+                apiPath={`/api/manuscripts/series/${seriesRoute.seriesId}/glossary`}
+                draftScopeId={`series:${seriesRoute.seriesId}`}
+                initialArticleId={new URLSearchParams(routeSearch).get('article')}
+                onBackToSeries={() => openSeries(seriesRoute.seriesId)}
                 onError={reportError}
               />
             )}

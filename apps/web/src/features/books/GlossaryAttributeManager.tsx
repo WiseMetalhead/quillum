@@ -148,8 +148,8 @@ function OptionForm({ option, disabled, onSave, onDelete }: {
   )
 }
 
-export function GlossaryAttributeManager({ manuscriptId, categoryId, categoryName, onClose }: {
-  manuscriptId: string
+export function GlossaryAttributeManager({ apiPath, categoryId, categoryName, onClose }: {
+  apiPath: string
   categoryId: string
   categoryName: string
   onClose: () => void
@@ -164,7 +164,7 @@ export function GlossaryAttributeManager({ manuscriptId, categoryId, categoryNam
   const [error, setError] = useState('')
   const [name, setName] = useState('')
   const [loadingAttempt, setLoadingAttempt] = useState(0)
-  const path = categoryAttributesPath(manuscriptId, categoryId)
+  const path = categoryAttributesPath(apiPath, categoryId)
 
   useEffect(() => {
     if (!online) return

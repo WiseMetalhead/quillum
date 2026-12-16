@@ -2742,6 +2742,7 @@ export const en = {
     previous: 'Previous',
     next: 'Next',
     page: 'Page {{page}}',
+    backToSeries: 'Back to series',
     backToList: 'Back to list',
     edit: 'Edit',
     view: 'View',

@@ -29,7 +29,7 @@ import './GlossaryAttributes.css'
 
 type Props = {
   articleId: string
-  manuscriptId: string
+  apiPath: string
   categoryId: string
   categoryName?: string
   categories?: GlossaryCategory[]
@@ -119,7 +119,7 @@ function AttributeReadValue({ field, previews, onOpenArticle }: {
 
 export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(function GlossaryOverview({
   articleId,
-  manuscriptId,
+  apiPath,
   categoryId,
   categoryName = '',
   categories = [],
@@ -156,8 +156,8 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   const busyRef = useRef(false)
   const editorTriggerRef = useRef<HTMLButtonElement>(null)
   const draftRevision = useRef<number | null>(null)
-  const path = glossaryAttributesPath(manuscriptId, articleId)
-  const categoryPath = categoryAttributesPath(manuscriptId, categoryId)
+  const path = glossaryAttributesPath(apiPath, articleId)
+  const categoryPath = categoryAttributesPath(apiPath, categoryId)
   const fields = data?.fields
   const dirty = Object.keys(draft).length > 0
 

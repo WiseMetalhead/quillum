@@ -1854,7 +1854,8 @@ button.importRowAction.danger {
   white-space: nowrap;
 }
 
-button.seriesBackButton {
+button.seriesBackButton,
+button.seriesGlossaryButton {
   height: calc(34px * var(--ui-scale));
   min-height: calc(34px * var(--ui-scale));
   display: inline-flex;
@@ -1873,13 +1874,15 @@ button.seriesBackButton {
   cursor: pointer;
 }
 
-button.seriesBackButton:hover {
+button.seriesBackButton:hover,
+button.seriesGlossaryButton:hover:not(:disabled) {
   border-color: var(--color-action-border-subtle);
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface);
 }
 
 .seriesBackButton svg,
+.seriesGlossaryButton svg,
 .seriesNewBookButton svg {
   width: 15px;
   height: 15px;
@@ -2450,8 +2453,12 @@ button.seriesBookCardOpen {
   .mobileLibrarySortField > svg { right: 12px; }
 
   .mobileSeriesBottomBarSurface > .mobileSeriesBackButton {
-    grid-column: 1 / span 2;
+    grid-column: 1;
     justify-self: center;
+  }
+
+  .mobileSeriesBottomBarSurface > .mobileSeriesGlossaryButton {
+    grid-column: 2;
   }
 
   .mobileSeriesBottomBarSurface > .mobileLibraryCreateButton {

@@ -154,7 +154,6 @@
   line-height: var(--text-line-body);
 }
 
-.glossaryOverviewActions,
 .glossaryAttributeOptionEntry,
 .glossaryAttributeManageRow {
   display: flex;
@@ -562,7 +561,6 @@ button.glossaryAttributeAction svg {
     line-height: var(--text-line-control);
   }
 
-  .glossaryArticleDetails button.glossaryAttributePrimaryAction,
   .glossaryAttributeValueBody button.glossaryAttributePrimaryAction {
     min-height: 42px;
     padding: 9px 14px;
@@ -788,7 +786,6 @@ button.glossaryAttributeAction svg {
     line-height: var(--text-line-control);
   }
 
-  .glossaryArticleDetails button.glossaryAttributePrimaryAction,
   .glossaryAttributeValueBody button.glossaryAttributePrimaryAction {
     height: 34px;
     min-height: 34px;
@@ -804,7 +801,6 @@ button.glossaryAttributeAction svg {
     white-space: nowrap;
   }
 
-  .glossaryArticleDetails button.glossaryAttributePrimaryAction:hover:not(:disabled),
   .glossaryAttributeValueBody button.glossaryAttributePrimaryAction:hover:not(:disabled) {
     border-color: var(--color-action-primary-hover);
     background: var(--color-action-primary-hover);

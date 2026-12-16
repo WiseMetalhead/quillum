@@ -15,6 +15,8 @@ class User(AbstractUser):
     THEME_SYSTEM = "system"
     THEME_LIGHT = "light"
     THEME_DARK = "dark"
+    START_PAGE_MANUSCRIPTS = "manuscripts"
+    START_PAGE_LAST_MANUSCRIPT = "last_manuscript"
     TIER_NOVICE = "novice"
     TIER_AUTHOR = "author"
     TIER_BELIEVER = "believer"
@@ -31,6 +33,10 @@ class User(AbstractUser):
         (THEME_SYSTEM, "System"),
         (THEME_LIGHT, "Light"),
         (THEME_DARK, "Dark"),
+    ]
+    START_PAGE_CHOICES = [
+        (START_PAGE_MANUSCRIPTS, "Manuscripts"),
+        (START_PAGE_LAST_MANUSCRIPT, "Last opened manuscript"),
     ]
     TIER_CHOICES = [
         (TIER_NOVICE, "Novice"),
@@ -51,6 +57,11 @@ class User(AbstractUser):
     avatar = models.FileField(upload_to="avatars/%Y/%m/", blank=True)
     language = models.CharField(max_length=16, choices=LANGUAGE_CHOICES, default=LANGUAGE_EN)
     theme = models.CharField(max_length=16, choices=THEME_CHOICES, default=THEME_SYSTEM)
+    start_page = models.CharField(
+        max_length=16, choices=START_PAGE_CHOICES, default=START_PAGE_MANUSCRIPTS
+    )
+    last_author_manuscript = models.UUIDField(null=True, blank=True, editable=False)
+    last_editor_manuscript = models.UUIDField(null=True, blank=True, editable=False)
     tier = models.CharField(max_length=16, choices=TIER_CHOICES, default=TIER_NOVICE)
     author_name = models.TextField(blank=True, default="", editable=False)
     author_email = models.EmailField(max_length=254, blank=True, default="", editable=False)

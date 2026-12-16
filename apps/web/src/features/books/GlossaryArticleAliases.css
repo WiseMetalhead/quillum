@@ -27,11 +27,25 @@
   align-items: stretch;
   border: 1px solid var(--color-border);
   border-radius: 7px;
+  background: var(--color-surface-raised);
+}
+
+.glossaryAliasAddItem {
+  display: flex;
+  max-width: 100%;
+}
+
+.glossaryAliasList > li > button.glossaryAliasAdd {
+  min-height: 36px;
+  padding-inline: 10px;
+  border-color: var(--color-border-strong);
+  border-style: dashed;
 }
 
 .glossaryAliasRow > button {
   min-height: 36px;
   border: 0;
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
 }
@@ -52,7 +66,7 @@
   flex: 0 0 36px;
   place-items: center;
   padding: 0;
-  color: var(--color-danger);
+  color: var(--color-text-secondary);
 }
 
 .glossaryAliasDelete > svg {
@@ -96,8 +110,14 @@
     justify-content: center;
   }
 
-  .glossaryAliasRow > button {
+  .glossaryAliasRow > button,
+  .glossaryAliasList > li > button.glossaryAliasAdd {
     min-height: 44px;
+  }
+
+  .glossaryAliasRow > button.glossaryAliasDelete {
+    width: 44px;
+    flex-basis: 44px;
   }
 
   .glossaryAliasMobileForm { display: grid; gap: 16px; padding: 16px 16px 0; }

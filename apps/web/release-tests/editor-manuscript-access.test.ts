@@ -68,8 +68,11 @@ test('editor manuscript access opens only the grant-scoped editor capability', a
   assert.match(documentEditor, /editorMobileQuickActions \$\{registeredEditor \? 'editorAccess' : ''\}/)
   assert.match(responsiveStyles, /\.editorMobileQuickActions\.editorAccess \{[\s\S]*grid-template-columns: minmax\(0, 1fr\)/)
   assert.match(versions, /accessMode === 'owner' && <header className="commentsPanelHeader versionsHeader">/)
-  assert.match(versions, /versionActions \$\{accessMode === 'editor' \? 'editorAccess' : ''\}/)
-  assert.match(versionStyles, /\.versionActions\.editorAccess \{[\s\S]*repeat\(2, minmax\(0, 1fr\)\)/)
+  const versionActions = versions.match(/<div className="versionActions">([\s\S]*?)<\/div>/)?.[1]
+  assert.ok(versionActions)
+  assert.match(versionActions, /t\('versions\.view'\)[\s\S]*t\('versions\.compare'\)/)
+  assert.match(versionActions, /\{accessMode === 'owner' && <button[^\n]*t\('versions\.restore'\)/)
+  assert.match(versionStyles, /\.versionActions \{[^}]*display: flex;[^}]*flex-wrap: wrap;/)
 })
 
 test('editor manuscript access copy has English and Russian parity', () => {

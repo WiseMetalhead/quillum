@@ -59,7 +59,7 @@ export type GlossaryArticleAlias = {
 
 export type GlossaryAsset = {
   id: string
-  kind: 'thumbnail' | 'cover' | 'illustration'
+  kind: 'thumbnail' | 'cover' | 'illustration' | 'attachment'
   contentType: string
   width: number
   height: number

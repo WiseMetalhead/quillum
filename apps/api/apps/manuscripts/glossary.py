@@ -11,7 +11,7 @@ from django.db.models import F
 from django.db.models.deletion import RestrictedError
 from django.http import FileResponse, JsonResponse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.accounts.media import (
     ProcessedUserMedia,
@@ -450,6 +450,7 @@ def _current_article_assets(article: GlossaryArticle) -> list[GlossaryAsset]:
         for asset_id in glossary_asset_ids_in_order(article.content)
         if asset_id in illustrations
     )
+    ordered_assets.extend(asset for asset in assets if asset.kind == GlossaryAsset.KIND_ATTACHMENT)
 
     unique_assets = []
     seen_media_ids = set()
@@ -515,6 +516,23 @@ def glossary_asset_payload(asset: GlossaryAsset, manuscript_id: int) -> dict:
         "caption": asset.caption,
         "mediumUrl": f"{prefix}/medium/",
         "largeUrl": f"{prefix}/large/",
+    }
+
+
+def _article_media_payload(article: GlossaryArticle, manuscript_id: int) -> dict:
+    attachments = {
+        asset.media_id: str(asset.public_id)
+        for asset in article.assets.all()
+        if asset.kind == GlossaryAsset.KIND_ATTACHMENT
+    }
+    return {
+        "assets": [
+            {
+                **glossary_asset_payload(asset, manuscript_id),
+                "attachmentId": attachments.get(asset.media_id),
+            }
+            for asset in _current_article_assets(article)
+        ]
     }
 
 
@@ -1749,12 +1767,8 @@ def glossary_article_assets(request, manuscript_id: int, article_id):
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)
     if request.method == "GET":
         return JsonResponse(
-            {
-                "assets": [
-                    glossary_asset_payload(asset, manuscript_id)
-                    for asset in _current_article_assets(article)
-                ]
-            }
+            _article_media_payload(article, manuscript_id),
+            headers={"Cache-Control": "private, no-store"},
         )
     uploaded_file = request.FILES.get("image")
     media_id = request.POST.get("mediaId", "").strip()
@@ -1815,7 +1829,49 @@ def glossary_article_assets(request, manuscript_id: int, article_id):
     )
 
 
-@require_http_methods(["PATCH"])
+@require_POST
+def glossary_article_media_attachment(request, manuscript_id: int, article_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "authentication_required"}, status=401)
+    manuscript, glossary = resolve_glossary(manuscript_id, request.user, create=False)
+    if glossary is None:
+        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+    payload = _read_json(request)
+    if payload is None:
+        return JsonResponse({"error": "invalid_json"}, status=400)
+    invalid_media_selection = "glossary_media_selection_invalid"
+    try:
+        media_id = _uuid(payload.get("mediaId"), invalid_media_selection)
+    except ValueError:
+        return JsonResponse({"error": invalid_media_selection}, status=400)
+
+    with transaction.atomic():
+        media = (
+            UserMediaAsset.objects.select_for_update()
+            .filter(public_id=media_id, owner=request.user)
+            .first()
+        )
+        if media is None:
+            return JsonResponse({"error": "storage_item_not_found"}, status=404)
+        article = (
+            GlossaryArticle.objects.select_for_update()
+            .filter(glossary=glossary, public_id=article_id)
+            .first()
+        )
+        if article is None:
+            return JsonResponse({"error": "glossary_article_not_found"}, status=404)
+        kind = GlossaryAsset.KIND_ATTACHMENT
+        created = not article.assets.filter(kind=kind, media=media).exists()
+        if created:
+            _create_asset_from_media(
+                article=article, kind=kind, media=media, alt_text="", caption=""
+            )
+            _audit_glossary_asset(request, manuscript, article, kind=kind, action="added")
+
+    return JsonResponse({"ok": True}, status=201 if created else 200)
+
+
+@require_http_methods(["PATCH", "DELETE"])
 def glossary_asset_detail(request, manuscript_id: int, asset_id):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "authentication_required"}, status=401)
@@ -1832,6 +1888,16 @@ def glossary_asset_detail(request, manuscript_id: int, asset_id):
     )
     if asset is None:
         return JsonResponse({"error": "glossary_asset_not_found"}, status=404)
+    if request.method == "DELETE":
+        if asset.kind != GlossaryAsset.KIND_ATTACHMENT:
+            return JsonResponse({"error": "glossary_media_attachment_not_found"}, status=404)
+        with transaction.atomic():
+            deleted, _ = GlossaryAsset.objects.filter(pk=asset.pk).delete()
+            if deleted:
+                _audit_glossary_asset(
+                    request, _manuscript, asset.article, kind=asset.kind, action="removed"
+                )
+        return JsonResponse({"ok": True})
     try:
         payload = json.loads(request.body)
     except (json.JSONDecodeError, UnicodeDecodeError):

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Quillum",
   "short_name": "Quillum",
-  "start_url": "/manuscripts",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "prefer_related_applications": false,

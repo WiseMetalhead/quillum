@@ -42,6 +42,7 @@ from .views import (
     tier,
     verify_password_reset,
 )
+from .workspace_landing import remember_opened_manuscript
 
 urlpatterns = [
     path("csrf/", csrf, name="auth-csrf"),
@@ -68,6 +69,11 @@ urlpatterns = [
         name="auth-workspace-activate",
     ),
     path("workspace/switch/", switch_workspace, name="auth-workspace-switch"),
+    path(
+        "workspaces/<str:workspace>/recent-manuscript/<uuid:manuscript_id>/",
+        remember_opened_manuscript,
+        name="auth-remember-opened-manuscript",
+    ),
     path("profile/avatar/", avatar, name="auth-avatar"),
     path("profile/avatar/<int:user_id>/", avatar_content, name="auth-avatar-content"),
     path("profile/email/confirm/", confirm_email_change, name="auth-email-confirm"),

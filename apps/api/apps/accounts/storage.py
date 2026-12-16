@@ -299,7 +299,7 @@ def _glossary_asset_usages(
 ) -> list[UsageLocation]:
     article = asset.article
     usages: list[UsageLocation] = []
-    if asset.kind in {GlossaryAsset.KIND_THUMBNAIL, GlossaryAsset.KIND_COVER}:
+    if asset.kind != GlossaryAsset.KIND_ILLUSTRATION:
         usages.append(
             UsageLocation(
                 kind=f"glossary_{asset.kind}",
@@ -528,6 +528,7 @@ def _shared_media_items(user, document_references, glossary_references) -> list[
                     "glossary_thumbnail",
                     "glossary_cover",
                     "glossary_illustration",
+                    "glossary_attachment",
                     "idea_image",
                 )
                 if item in media_types_by_media[media.id]

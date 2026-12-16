@@ -32,6 +32,7 @@ from apps.manuscripts.models import (
     Document,
     Glossary,
     GlossaryArticle,
+    GlossaryAsset,
     GlossaryCategory,
     IdeaItem,
     Manuscript,
@@ -776,7 +777,7 @@ def test_account_export_archive_preserves_hierarchy_states_and_original_bytes(
         title="Target",
         content=text_document("Target article"),
     )
-    GlossaryArticle.objects.create(
+    source = GlossaryArticle.objects.create(
         glossary=series_glossary,
         category=series_category,
         title="Source",
@@ -800,6 +801,15 @@ def test_account_export_archive_preserves_hierarchy_states_and_original_bytes(
                 }
             ],
         },
+    )
+    GlossaryAsset.objects.create(
+        article=source,
+        media=media,
+        kind=GlossaryAsset.KIND_ATTACHMENT,
+        content_type=media.content_type,
+        width=media.width,
+        height=media.height,
+        byte_size=media.byte_size,
     )
 
     drawer_workspace = Workspace.objects.create(owner=user)
@@ -986,6 +996,11 @@ def test_account_export_archive_preserves_hierarchy_states_and_original_bytes(
             for item in manifest["glossaryArticles"]
             if item["title"] == "Source"
         )
+        assert {
+            "kind": "glossary_attachment",
+            "articleId": str(source.public_id),
+            "articlePath": source_path,
+        } in original_by_id[str(media.public_id)]["usages"]
         target_path = next(
             item["path"]
             for item in manifest["glossaryArticles"]

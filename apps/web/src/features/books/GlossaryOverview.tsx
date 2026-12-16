@@ -154,7 +154,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
-  const editTriggerRef = useRef<HTMLButtonElement>(null)
+  const editorTriggerRef = useRef<HTMLButtonElement>(null)
   const draftRevision = useRef<number | null>(null)
   const path = glossaryAttributesPath(manuscriptId, articleId)
   const categoryPath = categoryAttributesPath(manuscriptId, categoryId)
@@ -192,8 +192,13 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
     setDraft({})
   }
 
-  function restoreMobileSheetFocus(triggerId: string) {
+  function restoreAttributeFocus(triggerId: string) {
     requestAnimationFrame(() => document.getElementById(triggerId)?.focus({ preventScroll: true }))
+  }
+
+  function closeAttributeCreation() {
+    setAddingField(false)
+    restoreAttributeFocus(`${bodyId}-add-field`)
   }
 
   function change(field: GlossaryAttributeField, value: GlossaryAttributeInput) {
@@ -392,15 +397,42 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
 
   const hasSynopsis = Boolean(synopsis.trim())
   const showAttributes = !fields || hasFields || editing
-  const showSummary = Boolean(coverUrl || showAttributes)
+  const showSummary = Boolean(coverUrl || showAttributes || hasSynopsis)
+
+  function openAttributeEditor(trigger: HTMLButtonElement, createField = false) {
+    editorTriggerRef.current = trigger
+    setAddingField(createField)
+    setEditorOpen(true)
+  }
 
   return (
     <>
       {showSummary && (
-        <div className={`glossaryOverviewSummary${coverUrl && showAttributes ? ' withCoverAndAttributes' : ''}`}>
+        <div className="glossaryOverviewSummary">
           {coverUrl && <PrivateImage className="glossaryOverviewCover" src={`${API_BASE}${coverUrl}`} alt="" decoding="async" />}
           {showAttributes && (
             <div className="glossaryOverviewAttributes">
+              <header className="glossaryOverviewAttributesHeader">
+                <h3>{t('glossary.attributes.detailsHeading')}</h3>
+                {editing && (
+                  <div className="glossaryOverviewActions">
+                    {Boolean(fields?.length) && (
+                      <button type="button" className="spaceButton glossaryArticleInlineAction"
+                        aria-label={t('glossary.attributes.editAttributes')} title={t('glossary.attributes.editAttributes')}
+                        aria-haspopup="dialog" disabled={!online || busy}
+                        onClick={(event) => openAttributeEditor(event.currentTarget)}>
+                        <Icon name="edit-light" />
+                      </button>
+                    )}
+                    <button type="button" className="spaceButton glossaryArticleInlineAction"
+                      aria-haspopup="dialog" disabled={!fields || !online || busy}
+                      onClick={(event) => openAttributeEditor(event.currentTarget, true)}>
+                      <Icon name="add-square-light" />
+                      {t('glossary.attributes.addField')}
+                    </button>
+                  </div>
+                )}
+              </header>
               {!fields && (loadError || !online ? (
                 <div className="glossaryAttributeNotice">
                   <p role="status">{!online ? t('glossary.attributes.offline') : loadError}</p>
@@ -411,39 +443,29 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
                 </div>
               ) : <TadpoleLoadingState label={t('glossary.attributes.loading')} />)}
               {fieldList}
-              {editing && (
-                <div className="glossaryOverviewActions">
-                  <button type="button" className="spaceButton glossaryAttributeAction accent glossaryAttributePrimaryAction"
-                    ref={editTriggerRef} onClick={() => setEditorOpen(true)} disabled={!fields || !online || busy}
-                    aria-haspopup="dialog">
-                    <Icon name="edit-light" />
-                    {t('glossary.attributes.editAttributes')}
-                  </button>
-                </div>
-              )}
+            </div>
+          )}
+          {hasSynopsis && (
+            <div className="glossaryOverviewSynopsis">
+              <h3>{t('glossary.description')}</h3>
+              <p>{synopsis}</p>
             </div>
           )}
         </div>
       )}
-      {hasSynopsis && (
-        <div className="glossaryOverviewSynopsis">
-          <h3>{t('glossary.description')}</h3>
-          <p>{synopsis}</p>
-        </div>
-      )}
-      {!showSummary && !hasSynopsis && (
+      {!showSummary && (
         <p className="glossaryAttributeEmpty">{t('glossary.attributes.empty')}</p>
       )}
       {editorOpen && editing && (
         <GlossaryAttributeValueDialog busy={busy} dirty={dirty} online={online} mobile={mobile}
-          creating={creatingOnDesktop} onBackFromCreate={() => setAddingField(false)}
+          creating={creatingOnDesktop} onBackFromCreate={closeAttributeCreation}
           sheetOpen={mobile && (addingField || Boolean(mobileField))}
           onClose={() => {
             setEditorOpen(false)
             setAddingField(false)
             setMobileValueDraft(null)
             setSaveError('')
-            requestAnimationFrame(() => editTriggerRef.current?.focus({ preventScroll: true }))
+            requestAnimationFrame(() => editorTriggerRef.current?.focus({ preventScroll: true }))
           }}
           onDiscard={discard}
           onSave={save}
@@ -463,12 +485,12 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
               {t('glossary.attributes.addField')}
             </button>
           }
-          createField={creatingOnDesktop && renderCreateField(() => setAddingField(false))}
+          createField={creatingOnDesktop && renderCreateField(closeAttributeCreation)}
         />
       )}
       {mobile && editorOpen && editing && addingField && (
         <GlossaryAttributeMobileSheet title={t('glossary.attributes.addField')} busy={busy}
-          onClose={() => { setAddingField(false); restoreMobileSheetFocus(`${bodyId}-add-field`) }}>
+          onClose={closeAttributeCreation}>
           {renderCreateField}
         </GlossaryAttributeMobileSheet>
       )}
@@ -477,7 +499,7 @@ export const GlossaryOverview = forwardRef<GlossaryOverviewHandle, Props>(functi
           onClose={() => {
             setMobileValueDraft(null)
             setSaveError('')
-            restoreMobileSheetFocus(`${bodyId}-field-${mobileField.id}`)
+            restoreAttributeFocus(`${bodyId}-field-${mobileField.id}`)
           }}>
           {(close) => <form className="glossaryAttributeForm" onSubmit={(event) => {
             event.preventDefault()

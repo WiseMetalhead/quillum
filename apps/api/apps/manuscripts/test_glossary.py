@@ -1,9 +1,12 @@
 import json
 import zipfile
+from datetime import timedelta
 from io import BytesIO
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.utils import timezone
 from PIL import Image
 
 from apps.accounts.models import UserMediaAsset
@@ -822,6 +825,89 @@ def test_article_media_gallery_returns_unique_current_images_in_document_order(
         f"/api/manuscripts/{manuscript['id']}/glossary/articles/{article['id']}/assets/"
     )
     assert denied.status_code == 404
+
+
+@pytest.mark.django_db
+def test_glossary_media_attachments_are_private_deduplicated_and_detachable(
+    client, django_user_model, settings, tmp_path
+):
+    settings.MEDIA_ROOT = tmp_path
+    owner = django_user_model.objects.create_user(username="gallery-attach-owner")
+    other_owner = django_user_model.objects.create_user(username="gallery-attach-other")
+    client.force_login(owner)
+    manuscript = create_oneshot(client)
+    glossary_url = f"/api/manuscripts/{manuscript['id']}/glossary"
+    category = glossary_context(client, manuscript["id"])["categories"][0]
+    article = client.post(
+        f"{glossary_url}/articles/",
+        {"title": "Maps", "categoryId": category["id"], "cover": image_upload()},
+    ).json()["article"]
+    article_url = f"{glossary_url}/articles/{article['id']}"
+    asset_url = f"{article_url}/assets/"
+    client.post(asset_url, {"image": image_upload("map.png", "#2244cc")})
+    cover = GlossaryAsset.objects.get(article__public_id=article["id"], kind="cover")
+    uploaded = GlossaryAsset.objects.get(article__public_id=article["id"], kind="illustration")
+
+    invalid_selection = client.post(
+        f"{article_url}/attachments/",
+        {"mediaId": "invalid"},
+        content_type="application/json",
+    )
+    assert invalid_selection.status_code == 400
+    assert invalid_selection.json()["error"] == "glossary_media_selection_invalid"
+
+    def attach(media):
+        return client.post(
+            f"{article_url}/attachments/",
+            {"mediaId": str(media.public_id)},
+            content_type="application/json",
+        )
+
+    assert attach(uploaded.media).status_code == 201
+    assert attach(uploaded.media).status_code == 200
+    assert attach(cover.media).status_code == 201
+    gallery = client.get(asset_url).json()["assets"]
+    assert [asset["kind"] for asset in gallery] == ["cover", "attachment"]
+    assert gallery[0]["id"] == str(cover.public_id)
+    assert gallery[0]["attachmentId"] != gallery[0]["id"]
+    assert gallery[1]["attachmentId"] == gallery[1]["id"]
+    current = client.get(f"{article_url}/").json()["article"]
+    assert current["mediaCount"] == 2
+    assert current["saveGeneration"] == article["saveGeneration"]
+    assert current["content"] == article["content"]
+    assert client.get(gallery[1]["mediumUrl"])["Cache-Control"].startswith("private")
+
+    storage_item = f"/api/auth/storage/media:{uploaded.media.public_id}/"
+    assert client.delete(storage_item).status_code == 409
+    GlossaryAsset.objects.filter(article__public_id=article["id"]).update(
+        created_at=timezone.now() - timedelta(days=2)
+    )
+    call_command("cleanup_manuscript_assets")
+    assert not GlossaryAsset.objects.filter(pk=uploaded.pk).exists()
+    assert len(client.get(asset_url).json()["assets"]) == 2
+
+    client.force_login(other_owner)
+    assert attach(uploaded.media).status_code == 404
+    assert client.get(gallery[1]["mediumUrl"]).status_code == 404
+    assert client.delete(f"{glossary_url}/assets/{gallery[1]['attachmentId']}/").status_code == 404
+    own_manuscript = create_oneshot(client)
+    own_category = glossary_context(client, own_manuscript["id"])["categories"][0]
+    own_article = create_article(client, own_manuscript["id"], own_category["id"]).json()["article"]
+    assert client.post(
+        f"/api/manuscripts/{own_manuscript['id']}/glossary/articles/{own_article['id']}/attachments/",
+        {"mediaId": str(uploaded.media.public_id)},
+        content_type="application/json",
+    ).status_code == 404
+
+    client.force_login(owner)
+    assert client.delete(f"{glossary_url}/assets/{cover.public_id}/").status_code == 404
+    for asset in gallery:
+        assert client.delete(f"{glossary_url}/assets/{asset['attachmentId']}/").status_code == 200
+    remaining = client.get(asset_url).json()["assets"]
+    assert [(asset["id"], asset["attachmentId"]) for asset in remaining] == [
+        (str(cover.public_id), None)
+    ]
+    assert UserMediaAsset.objects.filter(pk=uploaded.media_id).exists()
 
 
 @pytest.mark.django_db

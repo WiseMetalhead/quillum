@@ -42,7 +42,7 @@ class User(AbstractUser):
         (TIER_NOVICE, "Novice"),
         (TIER_AUTHOR, "Author"),
         (TIER_BELIEVER, "Believer"),
-        (TIER_GOD, "God"),
+        (TIER_GOD, "Keeper"),
     ]
     TWO_FACTOR_CHOICES = [
         (TWO_FACTOR_NONE, "Disabled"),

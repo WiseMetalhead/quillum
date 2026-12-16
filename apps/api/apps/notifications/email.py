@@ -250,19 +250,19 @@ TIER_NAMES = {
         "novice": "Novice",
         "author": "Author",
         "believer": "Believer",
-        "god": "God",
+        "god": "Keeper",
     },
     "ru": {
         "novice": "Новичок",
         "author": "Автор",
         "believer": "Сторонник",
-        "god": "God",
+        "god": "Хранитель",
     },
     "be": {
         "novice": "Пачатковец",
         "author": "Аўтар",
         "believer": "Прыхільнік",
-        "god": "God",
+        "god": "Захавальнік",
     },
 }
 

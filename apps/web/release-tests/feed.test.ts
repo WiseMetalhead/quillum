@@ -26,8 +26,8 @@ test('Feed navigation is subscription-gated with independent categories and safe
     source('i18n/locales/ru.ts'),
   ])
 
-  assert.equal(authenticatedAppPath('/feed', { isSuperuser: false, feedEnabled: true }, 'author'), '/feed')
-  assert.equal(authenticatedAppPath('/feed', { isSuperuser: false, feedEnabled: false }, 'author'), MANUSCRIPTS_PATH)
+  assert.equal(authenticatedAppPath('/feed', { isSuperuser: false, feedEnabled: true, authorWorkspaceEnabled: true }), '/feed')
+  assert.equal(authenticatedAppPath('/feed', { isSuperuser: false, feedEnabled: false, authorWorkspaceEnabled: true }), MANUSCRIPTS_PATH)
   assert.ok(app.includes('user.feedEnabled && ('))
   assert.ok(!app.includes("path === '/news'"))
   assert.ok(feed.includes('user.newsEnabled'))

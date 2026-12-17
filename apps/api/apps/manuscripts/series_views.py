@@ -14,6 +14,7 @@ from apps.accounts.tiers import quota_violation
 from apps.audit.service import write_audit_event
 from config.media_responses import private_media_response
 
+from .editor_grant_queries import editor_grant_count_for
 from .media_cache import cover_cache_version
 from .metadata import (
     InvalidManuscriptMetadata,
@@ -38,13 +39,14 @@ from .views import (
     SYNOPSIS_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     _cover_media_from_request,
-    manuscript_payload,
+    owned_manuscript_payload,
 )
 
 
 def _series_for_owner(series_id: int, user) -> Series | None:
     memberships = (
         SeriesMembership.objects.select_related("manuscript__workspace")
+        .annotate(editor_grant_count=editor_grant_count_for("manuscript_id"))
         .prefetch_related("manuscript__documents")
         .order_by(F("position").asc(nulls_last=True), "created_at")
     )
@@ -86,7 +88,9 @@ def series_payload(series: Series) -> dict:
 
 def series_book_payload(membership: SeriesMembership) -> dict:
     return {
-        **manuscript_payload(membership.manuscript),
+        **owned_manuscript_payload(
+            membership.manuscript, editor_grant_count=getattr(membership, "editor_grant_count", None)
+        ),
         "seriesPosition": membership.position,
     }
 
@@ -185,7 +189,10 @@ def series_detail(request, series_id: int):
 
     if request.method == "DELETE":
         detached_books = [
-            manuscript_payload(membership.manuscript) for membership in series.memberships.all()
+            owned_manuscript_payload(
+                membership.manuscript, editor_grant_count=membership.editor_grant_count
+            )
+            for membership in series.memberships.all()
         ]
         with transaction.atomic():
             delete_series(series)
@@ -436,7 +443,7 @@ def book_series_membership(request, manuscript_id: int):
             subject=f"manuscript:{book.public_id}",
             payload={"seriesId": str(series_public_id)},
         )
-        return JsonResponse({"book": manuscript_payload(book)})
+        return JsonResponse({"book": owned_manuscript_payload(book)})
 
     payload = _json_payload(request)
     if payload is None:

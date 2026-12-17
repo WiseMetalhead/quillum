@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { useTranslation } from 'react-i18next'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
@@ -13,6 +13,7 @@ import type { Manuscript, Series, SeriesBook } from './ManuscriptTypes'
 import { ManuscriptExportDialog } from './ManuscriptExportDialog'
 import { ManuscriptDrawerDialog } from './ManuscriptDrawerDialog'
 import { ManuscriptEditorAccessDialog } from './ManuscriptEditorAccessDialog'
+import { ManuscriptEditorBadge } from './ManuscriptEditorBadge'
 import { ManuscriptLibrarySidebar } from './ManuscriptLibrarySidebar'
 import type {
   ManuscriptLibraryCounts,
@@ -193,6 +194,14 @@ export function SeriesPage({
     [books],
   )
 
+  const updateEditorCount = useCallback((manuscriptId: string, count: number) => {
+    setBooks((current) => current.map((item) => (
+      item.id === manuscriptId && item.editorGrantCount !== count
+        ? { ...item, editorGrantCount: count }
+        : item
+    )))
+  }, [])
+
   function handleCreated(manuscript: Manuscript) {
     const book = manuscript as SeriesBook
     setBooks((current) => [...current, book])
@@ -296,6 +305,7 @@ export function SeriesPage({
                   onEdit={setEditing}
                   onExport={setExporting}
                   onEditorialAccess={setEditorAccess}
+                  onEditorCountChange={updateEditorCount}
                   onRemove={setRemoving}
                   onDelete={setDeleting}
                 />
@@ -312,6 +322,7 @@ export function SeriesPage({
                         onEdit={setEditing}
                         onExport={setExporting}
                         onEditorialAccess={setEditorAccess}
+                        onEditorCountChange={updateEditorCount}
                         onRemove={setRemoving}
                         onDelete={setDeleting}
                       />
@@ -438,6 +449,7 @@ export function SeriesPage({
       {editorAccess && (
         <ManuscriptEditorAccessDialog
           manuscript={editorAccess}
+          onCountChange={updateEditorCount}
           onClose={() => setEditorAccess(null)}
           onError={onError}
           onMessage={onMessage}
@@ -473,6 +485,7 @@ function SeriesBookCard({
   onEdit,
   onExport,
   onEditorialAccess,
+  onEditorCountChange,
   onRemove,
   onDelete,
 }: {
@@ -481,6 +494,7 @@ function SeriesBookCard({
   onEdit: (book: SeriesBook) => void
   onExport: (book: SeriesBook) => void
   onEditorialAccess: (book: SeriesBook) => void
+  onEditorCountChange: (manuscriptId: string, count: number) => void
   onRemove: (book: SeriesBook) => void
   onDelete: (book: SeriesBook) => void
 }) {
@@ -505,6 +519,7 @@ function SeriesBookCard({
     }
   }, [menuOpen])
 
+  const editorCount = book.editorGrantCount ?? 0
   const actions: LibraryAction[] = [
     {
       key: 'edit',
@@ -540,7 +555,7 @@ function SeriesBookCard({
   ]
 
   return (
-    <article className="seriesBookCard">
+    <article className={`seriesBookCard ${editorCount > 0 ? 'hasEditorBadge' : ''}`.trim()}>
       <button type="button" className="seriesBookCardOpen booksButton" onClick={() => onOpen(book.id)}>
         <div className="seriesBookCover">
           {book.coverThumbnailMediumUrl ? (
@@ -568,6 +583,9 @@ function SeriesBookCard({
         </div>
       </button>
       <div className="manuscriptCardMenu" ref={menuRef}>
+        {editorCount > 0 && (
+          <ManuscriptEditorBadge manuscriptId={book.id} count={editorCount} onCountChange={onEditorCountChange} />
+        )}
         <button type="button" className={`manuscriptCardMenuButton booksButton ${menuOpen ? 'active' : ''}`} aria-label={t('manuscripts.actionsFor', { title: book.title })} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
           <Icon name="menu-dots-light" />
         </button>

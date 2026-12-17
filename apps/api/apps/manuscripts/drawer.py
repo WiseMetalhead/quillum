@@ -6,7 +6,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from .models import Manuscript, Series, SeriesMembership
 from .series_views import series_payload
-from .views import manuscript_payload
+from .views import manuscript_payload, owned_manuscript_payload
 
 
 def _drawer_manuscript_payload(manuscript: Manuscript) -> dict:
@@ -83,7 +83,7 @@ def drawer_manuscript(request, manuscript_id: int):
             manuscript.drawer_at = None
             manuscript.save(update_fields=["drawer_at"])
 
-    return JsonResponse({"item": manuscript_payload(manuscript)})
+    return JsonResponse({"item": owned_manuscript_payload(manuscript)})
 
 
 @require_http_methods(["PUT", "DELETE"])

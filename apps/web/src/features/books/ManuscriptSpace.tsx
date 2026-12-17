@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadGlossaryPage } from '../../AppPageLoader'
-import { ApiError, apiQuery, apiRequest } from '../../api/client'
-import { clearPrivateMediaCache } from '../shared/privateMediaCache'
+import { ApiError, apiRequest } from '../../api/client'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import type { Manuscript } from './ManuscriptTypes'
 import { ManuscriptDashboard } from './ManuscriptDashboard'
@@ -30,8 +29,24 @@ type ManuscriptSpaceProps = {
   onMessage: (message: string) => void
   onViewChange: (view: ManuscriptSpaceView) => void
   onOfflineModeChange: (offline: boolean) => void
-  accessMode?: ManuscriptAccessMode
-  onAccessLost?: () => void
+  canOwn: boolean
+  canEdit: boolean
+  accessHint: ManuscriptAccessMode | null
+  onAccessResolved: (id: string, mode: ManuscriptAccessMode) => void
+  onAccessLost: () => void
+}
+
+let recentManuscriptWrite = Promise.resolve()
+
+function rememberOpenedManuscript(mode: ManuscriptAccessMode, id: string) {
+  const role = mode === 'owner' ? 'author' : 'editor'
+  recentManuscriptWrite = recentManuscriptWrite.then(async () => {
+    await apiRequest(`/api/auth/workspaces/${role}/recent-manuscript/${id}/`, {
+      method: 'POST',
+      invalidateQueryCache: false,
+      signal: AbortSignal.timeout(10_000),
+    })
+  }).catch(() => undefined)
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -45,28 +60,33 @@ export function ManuscriptSpace({
   onMessage,
   onViewChange,
   onOfflineModeChange,
-  accessMode = 'owner',
+  canOwn,
+  canEdit,
+  accessHint,
+  onAccessResolved,
   onAccessLost,
 }: ManuscriptSpaceProps) {
   const { t, i18n } = useTranslation()
   const [manuscript, setManuscript] = useState<Manuscript | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [initialAccessHint] = useState(accessHint)
+  const [accessMode, setAccessMode] = useState<ManuscriptAccessMode | null>(null)
+  const effectiveView = accessMode === 'editor' ? 'editor' : view
   const [loadFailed, setLoadFailed] = useState(false)
   const [editorTarget, setEditorTarget] = useState<{
     manuscriptId: string
     itemId: string | null
   } | null>(null)
   const routeParams = useMemo(() => new URLSearchParams(routeSearch), [routeSearch])
-  const requestedItemId = view === 'editor' ? routeParams.get('item') : null
+  const requestedItemId = effectiveView === 'editor' ? routeParams.get('item') : null
   const routeDocumentItemId = requestedItemId && UUID_PATTERN.test(requestedItemId)
     ? requestedItemId
     : null
-  const requestedDialog = view === 'editor' ? routeParams.get('dialog') : null
+  const requestedDialog = effectiveView === 'editor' ? routeParams.get('dialog') : null
   const routeEditorDialog = accessMode === 'owner' && (requestedDialog === 'share' || requestedDialog === 'export')
     ? requestedDialog
     : null
-  const requestedInspector = view === 'editor' ? routeParams.get('inspector') : null
-  const requestedAnnotation = view === 'editor' ? routeParams.get('annotation') : null
+  const requestedInspector = effectiveView === 'editor' ? routeParams.get('inspector') : null
+  const requestedAnnotation = effectiveView === 'editor' ? routeParams.get('annotation') : null
   const routeAnnotationId = requestedInspector === 'comments'
     && requestedAnnotation
     && UUID_PATTERN.test(requestedAnnotation)
@@ -76,50 +96,40 @@ export function ManuscriptSpace({
   const routeNoteId = view === 'boards' ? routeParams.get('note') : null
 
   useEffect(() => {
-    let active = true
+    const controller = new AbortController()
+
+    function fetchManuscript(mode: ManuscriptAccessMode) {
+      return apiRequest<{ manuscript: Manuscript }>(manuscriptDetailEndpoint(manuscriptId, mode), {
+        signal: controller.signal,
+      })
+    }
+
     async function loadManuscript() {
-      setLoading(true)
-      setLoadFailed(false)
+      let mode: ManuscriptAccessMode = canOwn && !(canEdit && initialAccessHint === 'editor') ? 'owner' : 'editor'
       try {
-        const payload = await apiQuery<{ manuscript: Manuscript }>(
-          manuscriptDetailEndpoint(manuscriptId, accessMode),
-          {
-            onBackgroundUpdate: (next) => {
-              if (active) setManuscript(next.manuscript)
-            },
-          },
-        )
-        if (active) {
-          setManuscript(payload.manuscript)
-          const workspace = accessMode === 'editor' ? 'editor' : 'author'
-          if (navigator.onLine) {
-            void apiRequest(`/api/auth/workspaces/${workspace}/recent-manuscript/${payload.manuscript.id}/`, {
-              method: 'POST',
-              invalidateQueryCache: false,
-            }).catch(() => undefined)
-          }
-        }
+        const payload = await fetchManuscript(mode).catch((err: unknown) => {
+          if (mode !== 'owner' || !canEdit || !(err instanceof ApiError) || err.status !== 404) throw err
+          mode = 'editor'
+          return fetchManuscript(mode)
+        })
+        if (controller.signal.aborted) return
+        setManuscript(payload.manuscript)
+        setAccessMode(mode)
+        onAccessResolved(manuscriptId, mode)
+        if (navigator.onLine) rememberOpenedManuscript(mode, payload.manuscript.id)
       } catch (err) {
-        if (active) {
-          if (accessMode === 'editor' && err instanceof ApiError && err.status === 404) {
-            clearPrivateMediaCache()
-            onAccessLost?.()
-            return
-          }
-          setLoadFailed(true)
-          onError(err instanceof Error ? err.message : i18n.t('editorShell.loadManuscriptFailed'))
+        if (controller.signal.aborted) return
+        if (err instanceof ApiError && err.status === 404) {
+          onAccessLost()
+          return
         }
-      } finally {
-        if (active) {
-          setLoading(false)
-        }
+        setLoadFailed(true)
+        onError(err instanceof Error ? err.message : i18n.t('editorShell.loadManuscriptFailed'))
       }
     }
     void loadManuscript()
-    return () => {
-      active = false
-    }
-  }, [accessMode, i18n, manuscriptId, onAccessLost, onError])
+    return () => controller.abort()
+  }, [canEdit, canOwn, i18n, initialAccessHint, manuscriptId, onAccessLost, onAccessResolved, onError])
 
   useEffect(() => {
     if (!manuscript) return
@@ -127,13 +137,13 @@ export function ManuscriptSpace({
     return () => window.clearTimeout(timer)
   }, [manuscript])
 
-  if (loading) {
-    return <TadpoleLoadingState className="manuscriptPageState" label={t('editorShell.loadingManuscript')} />
-  }
-  if (loadFailed || !manuscript) {
+  if (loadFailed) {
     return <div className="manuscriptPageState">{t('editorShell.manuscriptOpenFailed')}</div>
   }
-  if (view === 'editor' || accessMode === 'editor') return (
+  if (!manuscript || !accessMode) {
+    return <TadpoleLoadingState className="manuscriptPageState" label={t('editorShell.loadingManuscript')} />
+  }
+  if (effectiveView === 'editor') return (
     <Suspense fallback={<EditorScaffoldSkeleton />}>
       <ManuscriptEditorPage
         userId={userId}

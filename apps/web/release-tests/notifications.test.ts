@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { notificationDestination } from '../src/appRoutes.ts'
 import { fileURLToPath } from 'node:url'
 
 const root = new URL('../src/', import.meta.url)
@@ -101,7 +102,10 @@ test('editor manuscript access notifications stay aligned across panel, self-tes
     assert.ok(ru.includes(`${localeKey}:`), `${kind} is missing from Russian copy`)
   }
   assert.ok(panel.includes('onNavigate(path, item.kind)'))
-  assert.ok(app.includes("url.searchParams.get('workspace')"))
-  assert.ok(app.includes("kind.startsWith('service.editor_manuscript_access_')"))
-  assert.ok(app.includes('await switchWorkspace(targetWorkspace, destination)'))
+  assert.ok(app.includes('notificationDestination(path, window.location.origin)'))
+  const origin = 'https://quillum.example'
+  const editor = '/manuscripts/c85ee872-a0a2-4c0c-824c-6e9a326d483e/editor'
+  const target = '?item=c3d2539a-3cae-423e-ad6d-3419aaa2114e&inspector=comments&annotation=42'
+  assert.equal(notificationDestination(`${editor}${target}&workspace=editor#comment`, origin), `${editor}${target}#comment`)
+  assert.equal(notificationDestination('/manuscripts?workspace=editor', origin), '/manuscripts')
 })

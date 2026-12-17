@@ -12,6 +12,7 @@ from apps.accounts.tier_progression import record_tier_activity
 from apps.accounts.tiers import quota_violation
 from apps.audit.service import write_audit_event
 
+from .editor_grant_queries import editor_grant_count_for
 from .metadata import (
     InvalidManuscriptMetadata,
     normalize_manuscript_genres,
@@ -36,7 +37,7 @@ from .views import (
     SYNOPSIS_MAX_LENGTH,
     TITLE_MAX_LENGTH,
     _cover_media_from_request,
-    manuscript_payload,
+    owned_manuscript_payload,
 )
 
 
@@ -223,11 +224,12 @@ def books(request):
                 series_membership__isnull=True,
                 drawer_at__isnull=True,
             )
+            .annotate(editor_grant_count=editor_grant_count_for())
             .select_related("workspace")
             .prefetch_related("documents")
             .order_by("-updated_at")
         )
-        return JsonResponse({"items": [manuscript_payload(item) for item in manuscripts]})
+        return JsonResponse({"items": [owned_manuscript_payload(item) for item in manuscripts]})
 
     if request.content_type and request.content_type.startswith("multipart/form-data"):
         payload = request.POST
@@ -297,7 +299,7 @@ def books(request):
             "imported": bool(raw_import_manifest),
         },
     )
-    return JsonResponse({"manuscript": manuscript_payload(manuscript)}, status=201)
+    return JsonResponse({"manuscript": owned_manuscript_payload(manuscript)}, status=201)
 
 
 @require_http_methods(["GET", "PATCH"])
@@ -318,7 +320,7 @@ def book_detail(request, manuscript_id: int):
             return JsonResponse({"error": "book_title_too_long"}, status=400)
         manuscript.title = title
         manuscript.save(update_fields=["title", "updated_at"])
-    return JsonResponse({"manuscript": manuscript_payload(manuscript)})
+    return JsonResponse({"manuscript": owned_manuscript_payload(manuscript)})
 
 
 @require_http_methods(["GET", "POST"])

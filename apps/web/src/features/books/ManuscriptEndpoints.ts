@@ -1,7 +1,8 @@
 import { API_BASE } from '../../api/client'
+import type { ManuscriptAccessMode } from '../../types'
 import type { Manuscript } from './ManuscriptTypes'
 
-export type ManuscriptAccessMode = 'owner' | 'editor'
+export type { ManuscriptAccessMode } from '../../types'
 
 export function documentEndpoint(manuscript: Pick<Manuscript, 'id' | 'kind'>, itemId: string | null, accessMode: ManuscriptAccessMode = 'owner') {
   if (accessMode === 'editor') {

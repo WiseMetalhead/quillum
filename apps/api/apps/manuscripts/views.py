@@ -28,6 +28,7 @@ from .document_schema import (
     illustration_asset_ids,
     validate_document_content,
 )
+from .editor_grant_queries import active_editor_grants, editor_grant_count_for
 from .media_cache import cover_cache_version
 from .metadata import (
     InvalidManuscriptMetadata,
@@ -124,6 +125,14 @@ def manuscript_payload(manuscript: Manuscript) -> dict:
     }
 
 
+def owned_manuscript_payload(manuscript: Manuscript, *, editor_grant_count=None) -> dict:
+    if editor_grant_count is None:
+        editor_grant_count = getattr(manuscript, "editor_grant_count", None)
+    if editor_grant_count is None:
+        editor_grant_count = active_editor_grants().filter(manuscript=manuscript).count()
+    return {**manuscript_payload(manuscript), "editorGrantCount": editor_grant_count}
+
+
 def manuscript_metadata_from_request(request):
     try:
         language = normalize_manuscript_language(request.POST.get("language"))
@@ -180,11 +189,12 @@ def oneshots(request):
                 kind=Manuscript.KIND_ONESHOT,
                 drawer_at__isnull=True,
             )
+            .annotate(editor_grant_count=editor_grant_count_for())
             .select_related("workspace")
             .prefetch_related("documents")
             .order_by("-updated_at")
         )
-        return JsonResponse({"items": [manuscript_payload(item) for item in manuscripts]})
+        return JsonResponse({"items": [owned_manuscript_payload(item) for item in manuscripts]})
 
     title = request.POST.get("title", "").strip()
     synopsis = request.POST.get("synopsis", "").strip()
@@ -241,7 +251,7 @@ def oneshots(request):
         subject=f"manuscript:{manuscript.public_id}",
         payload={"kind": manuscript.kind, "imported": bool(raw_import_manifest)},
     )
-    return JsonResponse({"manuscript": manuscript_payload(manuscript)}, status=201)
+    return JsonResponse({"manuscript": owned_manuscript_payload(manuscript)}, status=201)
 
 
 @require_http_methods(["GET", "PATCH"])
@@ -288,7 +298,7 @@ def oneshot_detail(request, manuscript_id: int):
                 subject=f"manuscript:{manuscript.public_id}",
                 payload={"kind": manuscript.kind},
             )
-    return JsonResponse({"manuscript": manuscript_payload(manuscript)})
+    return JsonResponse({"manuscript": owned_manuscript_payload(manuscript)})
 
 
 @require_http_methods(["GET", "POST", "PATCH", "DELETE"])
@@ -377,7 +387,7 @@ def manuscript_detail(request, manuscript_id: int):
                     document_item.title = title
                     document_item.save(update_fields=["title", "updated_at"])
                 record_tier_activity(request.user)
-    return JsonResponse({"manuscript": manuscript_payload(manuscript)})
+    return JsonResponse({"manuscript": owned_manuscript_payload(manuscript)})
 
 
 def document_payload(document: Document) -> dict:

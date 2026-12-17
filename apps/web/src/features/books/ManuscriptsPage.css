@@ -719,44 +719,48 @@ button.oneShotCardOpen { cursor: pointer; }
   -webkit-line-clamp: 2;
 }
 
-.editorManuscriptAuthor {
-  min-width: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: -2px 0 7px;
-  color: var(--color-text-secondary-strong);
+.sharedManuscriptAuthorTooltip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: max-content;
+  max-width: min(220px, 60vw);
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px rgb(var(--color-shadow-rgb) / 0.16);
   font-size: var(--text-size-meta);
-  line-height: var(--text-line-meta);
-  font-weight: var(--text-weight-semibold);
 }
 
-.editorManuscriptAuthorAvatar {
-  width: 22px;
-  height: 22px;
+.sharedManuscriptAuthorIdentity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manuscriptIdentityAvatar {
+  position: relative;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
-  flex: 0 0 auto;
+  flex: none;
   overflow: hidden;
   border-radius: 50%;
   color: var(--color-action-primary-hover);
   background: var(--color-action-surface-strong);
-  font-size: 9px;
-  font-weight: var(--text-weight-brand);
+  font-weight: var(--text-weight-bold);
 }
 
-.editorManuscriptAuthorAvatar img {
+.manuscriptIdentityAvatar img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.editorManuscriptAuthorName {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .editorAccessDialog {
@@ -918,10 +922,6 @@ button.editorAccessRevoke:hover:not(:disabled) {
 }
 
 @media (min-width: 521px) {
-  .oneShotCard.editorAvailable {
-    height: calc(220px * var(--ui-scale));
-  }
-
   .oneShotCard.series .oneShotCardBody {
     overflow: hidden;
   }
@@ -997,6 +997,80 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   stroke: currentColor;
   stroke-width: 1.5;
 }
+
+.hasEditorBadge > .manuscriptCardMenu {
+  display: flex;
+  gap: 5px;
+}
+
+.hasEditorBadge .manuscriptCardBadges { padding-inline-end: 84px; }
+.hasEditorBadge .seriesBookMeta { padding-inline-end: 38px; }
+
+button.manuscriptCardMenuButton.manuscriptEditorBadge {
+  width: 46px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-action-primary-hover);
+  background: var(--color-action-surface);
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-bold);
+}
+
+button.manuscriptCardMenuButton.manuscriptEditorBadge[aria-expanded="true"] {
+  border-color: var(--color-action-border-subtle);
+  background: var(--color-action-surface-strong);
+}
+
+.manuscriptEditorBadge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.manuscriptEditorBadgePopover {
+  position: fixed;
+  z-index: 45;
+  width: max-content;
+  min-width: 174px;
+  max-width: min(250px, calc(100vw - 16px));
+  max-height: min(250px, calc(100dvh - 16px));
+  padding: 9px 11px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px rgb(var(--color-shadow-rgb) / 0.16);
+  font-size: var(--text-size-meta);
+}
+
+.manuscriptEditorBadgePopover strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.manuscriptEditorBadgePopover ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manuscriptEditorBadgePopover li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.manuscriptEditorBadgePopover p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.manuscriptEditorBadgeLoading { min-height: 36px; }
 
 .manuscriptCardMenuPopover {
   position: absolute;
@@ -2392,6 +2466,15 @@ button.seriesBookCardOpen {
     transform: translateY(0);
   }
 
+  .mobileLibraryQueryPanel.withFilter.open {
+    max-height: 120px;
+  }
+
+  .mobileLibraryQueryPanel.withFilter .mobileLibraryQueryPanelInner {
+    display: grid;
+    gap: 6px;
+  }
+
   .mobileLibraryQueryPanelInner {
     padding: 7px;
     border: 1px solid var(--color-border);
@@ -2554,6 +2637,8 @@ button.seriesBookCardOpen {
   .seriesBookMeta {
     padding-right: 30px;
   }
+
+  .hasEditorBadge .seriesBookMeta { padding-inline-end: 84px; }
 
   .oneShotCard h2,
   .seriesBookBody h2 {
@@ -2856,6 +2941,14 @@ button.seriesBookCardOpen {
     top: 50%;
     right: 8px;
     transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 420px) {
+  .hasEditorBadge .manuscriptCardBadges,
+  .hasEditorBadge .seriesBookMeta {
+    padding-block-start: 29px;
+    padding-inline-end: 0;
   }
 }
 

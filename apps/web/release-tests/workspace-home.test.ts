@@ -10,6 +10,8 @@ import {
   seriesRouteFromPath,
 } from '../src/appRoutes.ts'
 
+import { manuscriptLibrarySectionFromHistory } from '../src/features/books/manuscriptLibraryNavigation.ts'
+
 const writer = { feedEnabled: true, isSuperuser: false, authorWorkspaceEnabled: true }
 const editor = { feedEnabled: false, isSuperuser: false, authorWorkspaceEnabled: false }
 const manuscriptId = 'c85ee872-a0a2-4c0c-824c-6e9a326d483e'
@@ -48,6 +50,21 @@ test('the Series Glossary has a direct Author route without a manuscript context
   assert.deepEqual(seriesRouteFromPath(`${glossary}/`), { seriesId: manuscriptId, view: 'glossary' })
   assert.equal(authenticatedAppPath(glossary, writer), glossary)
   assert.equal(authenticatedAppPath(glossary, editor), MANUSCRIPTS_PATH)
+})
+
+test('Manuscripts restores the category of each navigation entry and defaults direct links to All', async () => {
+  for (const section of ['all', 'oneshot', 'book', 'series']) {
+    assert.equal(manuscriptLibrarySectionFromHistory({ librarySection: section }), section)
+  }
+  assert.equal(manuscriptLibrarySectionFromHistory(null), 'all')
+  assert.equal(manuscriptLibrarySectionFromHistory({ librarySection: 'invalid' }), 'all')
+
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8')
+  const openSeries = app.slice(app.indexOf('  function openSeries('), app.indexOf('  function openManuscriptView('))
+  assert.match(openSeries, /pushState\(\{ librarySection: manuscriptLibrarySection \}/)
+  assert.doesNotMatch(openSeries, /setManuscriptLibrarySection/)
+  assert.match(app, /replaceState\(\{ \.\.\.window.history.state, librarySection: nextSection \}/)
+  assert.match(app, /onBack=\{\(\) => openSection\('manuscripts'\)\}/)
 })
 
 test('opening the Series Glossary does not wait for article editing assets or the link picker', async () => {

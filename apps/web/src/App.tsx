@@ -51,7 +51,7 @@ import { AuthViews } from './features/auth/AuthViews'
 import { EditorInvitationPage } from './features/auth/EditorInvitationPage'
 import { parseRequestOptions, serializeCredential } from './features/auth/webauthn'
 import { preloadManuscriptEditor } from './features/books/ManuscriptEditorLoader'
-import type { ManuscriptLibrarySection } from './features/books/manuscriptLibraryNavigation'
+import { manuscriptLibrarySectionFromHistory, type ManuscriptLibrarySection } from './features/books/manuscriptLibraryNavigation'
 import type { ManuscriptSpaceView } from './features/books/ManuscriptSpace'
 import { SeriesGlossaryBoundary } from './features/books/SeriesGlossaryBoundary'
 import { NotificationPanel } from './features/notifications/NotificationPanel'
@@ -163,7 +163,7 @@ function App() {
   const [seriesRoute, setSeriesRoute] = useState<ReturnType<typeof seriesRouteFromPath>>(null)
   const isSeriesGlossary = seriesRoute?.view === 'glossary'
   const [manuscriptLibrarySection, setManuscriptLibrarySection] =
-    useState<ManuscriptLibrarySection>('all')
+    useState(() => manuscriptLibrarySectionFromHistory(window.history.state))
   const [manuscriptView, setManuscriptView] = useState<ManuscriptSpaceView>('dashboard')
   const [routeSearch, setRouteSearch] = useState(window.location.search)
   const [showMainNavigation, setShowMainNavigation] = useState(false)
@@ -273,6 +273,10 @@ function App() {
       prefetchIdeasData()
     }
     setSection(nextSection)
+    if (nextSection === 'manuscripts') {
+      const librarySection = manuscriptLibrarySectionFromHistory(window.history.state)
+      setManuscriptLibrarySection(librarySection === 'series' && !currentUser.authorWorkspaceEnabled ? 'all' : librarySection)
+    }
     if (manuscriptAccessRef.current?.id !== manuscript?.manuscriptId) {
       manuscriptAccessRef.current = null
       setManuscriptAccess(null)
@@ -284,7 +288,7 @@ function App() {
       && manuscriptAccessRef.current.mode === 'editor'
     setManuscriptView(grantAlreadyResolved ? 'editor' : manuscript?.view ?? 'dashboard')
     if (grantAlreadyResolved && manuscript.view !== 'editor') {
-      window.history.replaceState({}, '', `${MANUSCRIPTS_PATH}/${manuscript.manuscriptId}/editor${search}${window.location.hash}`)
+      window.history.replaceState(window.history.state, '', `${MANUSCRIPTS_PATH}/${manuscript.manuscriptId}/editor${search}${window.location.hash}`)
     }
     setRouteSearch(search)
     setView('dashboard')
@@ -297,7 +301,7 @@ function App() {
       ? authenticatedEntryPath(window.location, currentUser)
       : authenticatedAppPath(pathname, currentUser)
     if (path !== pathname) {
-      window.history.replaceState({}, '', authPath ? path : `${path}${search}${hash}`)
+      window.history.replaceState(window.history.state, '', authPath ? path : `${path}${search}${hash}`)
     }
     showAuthenticatedRoute(path, authPath ? '' : search, currentUser)
   }, [showAuthenticatedRoute])
@@ -395,7 +399,7 @@ function App() {
   useEffect(() => {
     function handlePopState() {
       if (editorOfflineMode && manuscriptId !== null) {
-        window.history.pushState({}, '', `/manuscripts/${manuscriptId}/editor`)
+        window.history.pushState({ librarySection: manuscriptLibrarySection }, '', `/manuscripts/${manuscriptId}/editor`)
         return
       }
       setShowMainNavigation(false)
@@ -466,6 +470,7 @@ function App() {
     editorOfflineMode,
     localPasswordLoginEnabled,
     manuscriptId,
+    manuscriptLibrarySection,
     openRegistration,
     showCurrentAuthenticatedRoute,
     user,
@@ -488,7 +493,7 @@ function App() {
     setManuscriptAccess(access)
     if (mode === 'editor' && route.view !== 'editor') {
       setManuscriptView('editor')
-      window.history.replaceState({}, '', `${MANUSCRIPTS_PATH}/${id}/editor${window.location.search}${window.location.hash}`)
+      window.history.replaceState(window.history.state, '', `${MANUSCRIPTS_PATH}/${id}/editor${window.location.search}${window.location.hash}`)
     }
   }, [])
 
@@ -819,7 +824,7 @@ function App() {
     window.history.pushState({}, '', '/login')
   }
 
-  function openSection(nextSection: AppSection) {
+  function openSection(nextSection: AppSection, librarySection = manuscriptLibrarySection) {
     if (editorOfflineMode) return
     if (!canOwn && (nextSection === 'ideas' || nextSection === 'feed')) {
       nextSection = 'manuscripts'
@@ -847,7 +852,8 @@ function App() {
       setSection(nextSection)
       setView('dashboard')
       setRouteSearch('')
-      window.history.pushState({}, '', `/${nextSection}`)
+      if (nextSection === 'manuscripts') setManuscriptLibrarySection(librarySection)
+      window.history.pushState({ librarySection }, '', `/${nextSection}`)
     }
     if (
       window.matchMedia('(min-width: 861px)').matches
@@ -866,7 +872,7 @@ function App() {
     setProfileMenuOpen(false)
     setShowMainNavigation(false)
     dismissMobileMenu()
-    window.history.pushState({}, '', `${path}${query}`)
+    window.history.pushState({ librarySection: manuscriptLibrarySection }, '', `${path}${query}`)
     if (user) showAuthenticatedRoute(path, query, user, accessHint)
   }
 
@@ -874,9 +880,13 @@ function App() {
     navigateManuscript(nextId, mode === 'editor' ? 'editor' : 'dashboard', '', mode)
   }
 
-  function openManuscriptLibrarySection(nextSection: ManuscriptLibrarySection) {
+  function selectManuscriptLibrarySection(nextSection: ManuscriptLibrarySection) {
     setManuscriptLibrarySection(nextSection)
-    openSection('manuscripts')
+    window.history.replaceState({ ...window.history.state, librarySection: nextSection }, '')
+  }
+
+  function openManuscriptLibrarySection(nextSection: ManuscriptLibrarySection) {
+    openSection('manuscripts', nextSection)
   }
 
   function openWorkspaceSearchResult(result: WorkspaceSearchResult) {
@@ -903,13 +913,12 @@ function App() {
     setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
-    setManuscriptLibrarySection('series')
     manuscriptAccessRef.current = null
     setManuscriptAccess(null)
     setManuscriptId(null)
     setSeriesRoute({ seriesId: nextSeriesId, view: nextView })
     setRouteSearch('')
-    window.history.pushState({}, '', path)
+    window.history.pushState({ librarySection: manuscriptLibrarySection }, '', path)
   }
 
   function openManuscriptView(nextView: ManuscriptSpaceView) {
@@ -924,7 +933,7 @@ function App() {
       ? `/manuscripts/${manuscriptId}`
       : `/manuscripts/${manuscriptId}/${nextView}`
     setRouteSearch('')
-    window.history.pushState({}, '', path)
+    window.history.pushState({ librarySection: manuscriptLibrarySection }, '', path)
   }
 
   const hasDisplayName = Boolean(user?.displayName.trim())
@@ -1468,7 +1477,7 @@ function App() {
                 onOpen={openManuscript}
                 onOpenSeries={openSeries}
                 activeSection={manuscriptLibrarySection}
-                onSelectSection={setManuscriptLibrarySection}
+                onSelectSection={selectManuscriptLibrarySection}
               />
             )}
 
@@ -1489,7 +1498,7 @@ function App() {
               <SeriesPage
                 key={seriesRoute.seriesId}
                 seriesId={seriesRoute.seriesId}
-                onBack={() => openManuscriptLibrarySection('series')}
+                onBack={() => openSection('manuscripts')}
                 onSelectSection={openManuscriptLibrarySection}
                 onOpenBook={openManuscript}
                 onOpenSeries={openSeries}

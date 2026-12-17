@@ -50,6 +50,22 @@ test('the Series Glossary has a direct Author route without a manuscript context
   assert.equal(authenticatedAppPath(glossary, editor), MANUSCRIPTS_PATH)
 })
 
+test('opening the Series Glossary does not wait for article editing assets or the link picker', async () => {
+  const [app, glossary, icons, styles] = await Promise.all([
+    readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/GlossaryPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/GlossaryCategoryIcon.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/GlossaryPage.css', import.meta.url), 'utf8'),
+  ])
+  assert.match(app, /<SeriesGlossaryBoundary[\s\S]*glossary\.backToSeries/)
+  assert.match(glossary, /lazy\(\(\) => import\('\.\/GlossaryArticleDocument'\)/)
+  assert.match(glossary, /if \(!needsArticleOptions\) return[\s\S]*fetchArticleOptions\(signal\)/)
+  assert.match(glossary, /void fetchScope\(signal\)/)
+  assert.match(glossary, /void fetchArticles\(1, signal\)/)
+  assert.doesNotMatch(icons, /^import .+ from '~icons\/game-icons\//m)
+  assert.match(styles, /\.glossaryPageLoadState \{/)
+})
+
 test('neutral entry uses the account-wide last manuscript and honors its access mode', () => {
   const grantedId = 'c3d2539a-3cae-423e-ad6d-3419aaa2114e'
   const user = {

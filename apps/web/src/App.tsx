@@ -53,6 +53,7 @@ import { parseRequestOptions, serializeCredential } from './features/auth/webaut
 import { preloadManuscriptEditor } from './features/books/ManuscriptEditorLoader'
 import type { ManuscriptLibrarySection } from './features/books/manuscriptLibraryNavigation'
 import type { ManuscriptSpaceView } from './features/books/ManuscriptSpace'
+import { SeriesGlossaryBoundary } from './features/books/SeriesGlossaryBoundary'
 import { NotificationPanel } from './features/notifications/NotificationPanel'
 import { OnboardingFlow } from './features/onboarding/OnboardingFlow'
 import { HeaderWorkspaceSearch } from './features/dashboard/HeaderWorkspaceSearch'
@@ -106,7 +107,7 @@ function preloadPath(path: string) {
   if (reviewTokenFromPath(path)) {
     preloadPublicReviewPage()
   } else if (seriesRoute?.view === 'glossary') {
-    void loadGlossaryPage()
+    void loadGlossaryPage().catch(() => undefined)
   } else if (seriesRoute) {
     preloadSeriesPage()
   } else if (manuscriptRouteFromPath(path)) {
@@ -1499,15 +1500,26 @@ function App() {
             )}
 
             {view === 'dashboard' && user && canOwn && seriesRoute?.view === 'glossary' && (
-              <GlossaryPage
-                key={seriesRoute.seriesId}
-                userId={user.id}
-                apiPath={`/api/manuscripts/series/${seriesRoute.seriesId}/glossary`}
-                draftScopeId={`series:${seriesRoute.seriesId}`}
-                initialArticleId={new URLSearchParams(routeSearch).get('article')}
-                onBackToSeries={() => openSeries(seriesRoute.seriesId)}
-                onError={reportError}
-              />
+              <SeriesGlossaryBoundary key={seriesRoute.seriesId} fallback={(
+                <div className="seriesGlossaryRouteError" role="status">
+                  <p>{t('glossary.loadFailed')}</p>
+                  <button type="button" className="spaceButton" onClick={() => window.location.reload()}>
+                    {t('common.retry')}
+                  </button>
+                  <button type="button" className="spaceButton" onClick={() => openSeries(seriesRoute.seriesId)}>
+                    {t('glossary.backToSeries')}
+                  </button>
+                </div>
+              )}>
+                <GlossaryPage
+                  userId={user.id}
+                  apiPath={`/api/manuscripts/series/${seriesRoute.seriesId}/glossary`}
+                  draftScopeId={`series:${seriesRoute.seriesId}`}
+                  initialArticleId={new URLSearchParams(routeSearch).get('article')}
+                  onBackToSeries={() => openSeries(seriesRoute.seriesId)}
+                  onError={reportError}
+                />
+              </SeriesGlossaryBoundary>
             )}
 
             {view === 'dashboard' && user && manuscriptId !== null && (

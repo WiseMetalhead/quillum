@@ -12,7 +12,7 @@ from .models import (
     ManuscriptItem,
     ManuscriptWritingDay,
 )
-from .services import create_book, create_oneshot
+from .services import create_book, create_oneshot, create_series
 from .test_editor_grants import connect, create_editor, create_writer, image_upload
 
 
@@ -475,3 +475,58 @@ def test_editor_drafts_are_read_only_and_revocation_hides_all_nested_objects(
         f"/api/editor/manuscripts/{manuscript.public_id}/drafts/{draft.public_id}/"
     ).status_code == 404
     assert client.get(f"/api/editor/manuscripts/{manuscript.public_id}/").status_code == 404
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", ["oneshot", "book"])
+def test_dual_role_grants_do_not_expose_owner_routes(client, django_user_model, kind):
+    writer = create_writer(django_user_model, "dual-role-writer")
+    dual = django_user_model.objects.create_user(
+        username="dual-role", editor_workspace_enabled_at=timezone.now()
+    )
+    own = create_oneshot(user=dual, title="Needle owned", synopsis="", cover=None)
+    if kind == "book":
+        series = create_series(user=writer, title="Private series", synopsis="", cover=None)
+        shared = create_book(
+            user=writer,
+            title="Needle shared",
+            synopsis="",
+            template="chapters",
+            cover=None,
+            series=series,
+        )
+        document = shared.documents.select_related("item").first()
+        assert document is not None and document.item is not None
+        item = document.item
+        document_path = f"documents/{item.public_id}/"
+    else:
+        shared = create_oneshot(user=writer, title="Needle shared", synopsis="", cover=None)
+        document_path = "document/"
+    grant = grant_access(writer, dual, shared)
+    own_path = f"/api/manuscripts/{own.public_id}/"
+    owner_shared_path = f"/api/manuscripts/{shared.public_id}/"
+    editor_path = f"/api/editor/manuscripts/{shared.public_id}/"
+    client.force_login(dual)
+
+    assert client.get(own_path).status_code == 200
+    for action in ("", "planner/", "boards/", "glossary/", "editor-grants/"):
+        assert client.get(owner_shared_path + action).status_code == 404
+    for action in ("planner/", "boards/", "glossary/", "editor-grants/"):
+        assert client.get(own_path + action).status_code == 200
+    assert client.get(editor_path).status_code == 200
+    assert client.get(editor_path + document_path).status_code == 200
+    available = client.get("/api/editor/manuscripts/").json()["items"]
+    assert {item["id"] for item in available} == {str(shared.public_id)}
+
+    owned_search = client.get("/api/manuscripts/dashboard/search/?q=Needle").json()["results"]
+    editor_search = client.get("/api/editor/workspace/search/?q=Needle").json()["results"]
+    assert {result["manuscriptId"] for result in owned_search} == {str(own.public_id)}
+    assert {result["manuscriptId"] for result in editor_search} == {str(shared.public_id)}
+
+    grant.revoked_at = timezone.now()
+    grant.save(update_fields=["revoked_at"])
+    assert client.get(editor_path).status_code == 404
+    assert client.get(editor_path + document_path).status_code == 404
+    assert client.get("/api/editor/manuscripts/").json()["items"] == []
+    assert client.get("/api/editor/workspace/search/?q=Needle").json()["results"] == []
+    assert client.get(own_path).status_code == 200

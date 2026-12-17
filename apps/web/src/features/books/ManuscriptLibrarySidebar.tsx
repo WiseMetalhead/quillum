@@ -37,7 +37,7 @@ export function ManuscriptLibrarySidebar({
   const numberFormatter = new Intl.NumberFormat(i18n.resolvedLanguage)
 
   return (
-    <aside {...previewProps} className="manuscriptLibrarySidebar collapsibleSectionSidebar" aria-label={t(editorMode ? 'editorManuscripts.title' : 'app.manuscripts')}>
+    <aside {...previewProps} className="manuscriptLibrarySidebar collapsibleSectionSidebar" aria-label={t('app.manuscripts')}>
       <div className="manuscriptLibrarySidebarBody sectionNavigation">
         <nav className="manuscriptLibraryNavigation">
           {(editorMode ? editorManuscriptLibrarySections : manuscriptLibrarySections).map(([section, labelKey]) => (

@@ -14,7 +14,7 @@ from apps.notifications.email import send_notification_email
 from apps.notifications.models import Notification
 
 from .models import Manuscript, ManuscriptEditorGrant, Series, SeriesMembership, Workspace
-from .services import create_book, create_oneshot, delete_series
+from .services import create_book, create_oneshot, create_series, delete_series
 
 
 def create_writer(django_user_model, username):
@@ -417,3 +417,59 @@ def test_available_list_ignores_drawer_and_series_organization_but_deletion_casc
 
     drawer_story.delete()
     assert not ManuscriptEditorGrant.objects.filter(manuscript_id=drawer_story.id).exists()
+
+
+@pytest.mark.django_db
+def test_owner_cards_count_only_active_editor_grants(client, django_user_model):
+    writer = create_writer(django_user_model, "card-writer")
+    active = create_editor(django_user_model, "card-active")
+    inactive = create_editor(django_user_model, "card-inactive")
+    detached = create_editor(django_user_model, "card-detached")
+    active_connection = connect(writer, active)
+    inactive_connection = connect(writer, inactive)
+    detached_connection = connect(writer, detached)
+    inactive.editor_workspace_enabled_at = None
+    inactive.save(update_fields=["editor_workspace_enabled_at"])
+    detached_connection.disconnected_at = timezone.now()
+    detached_connection.save(update_fields=["disconnected_at"])
+
+    series = create_series(user=writer, title="Series", synopsis="", cover=None)
+    story = create_oneshot(user=writer, title="Story", synopsis="", cover=None)
+    standalone = create_book(
+        user=writer, title="Standalone", synopsis="", template="chapters", cover=None,
+    )
+    book = create_book(
+        user=writer, title="Volume", synopsis="", template="chapters", cover=None, series=series,
+    )
+    for item in (story, standalone, book):
+        for connection in (active_connection, inactive_connection, detached_connection):
+            ManuscriptEditorGrant.objects.create(manuscript=item, editor_connection=connection)
+        ManuscriptEditorGrant.objects.create(
+            manuscript=item, editor_connection=active_connection, revoked_at=timezone.now(),
+        )
+
+    client.force_login(writer)
+    for path, key, item in (
+        ("/api/manuscripts/oneshots/", "items", story),
+        ("/api/manuscripts/books/", "items", standalone),
+        (f"/api/manuscripts/series/{series.public_id}/", "books", book),
+    ):
+        card = next(row for row in client.get(path).json()[key] if row["id"] == str(item.public_id))
+        assert card["editorGrantCount"] == 1
+        editor_grants = client.get(f"/api/manuscripts/{item.public_id}/editor-grants/").json()
+        granted_usernames = {grant["editor"]["username"] for grant in editor_grants["grants"]}
+        assert granted_usernames == {active.username}
+
+    ManuscriptEditorGrant.objects.filter(
+        manuscript=book, editor_connection=active_connection, revoked_at__isnull=True,
+    ).update(revoked_at=timezone.now())
+    assert client.get(f"/api/manuscripts/series/{series.public_id}/").json()["books"][0][
+        "editorGrantCount"
+    ] == 0
+
+    client.force_login(active)
+    assert "editorGrantCount" not in client.get("/api/editor/manuscripts/").json()["items"][0]
+    detail = client.get(f"/api/editor/manuscripts/{story.public_id}/")
+    assert detail.status_code == 200
+    assert "editorGrantCount" not in detail.json()["manuscript"]
+    assert client.get(f"/api/manuscripts/{story.public_id}/editor-grants/").status_code == 403

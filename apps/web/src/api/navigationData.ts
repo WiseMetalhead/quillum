@@ -22,10 +22,6 @@ export function prefetchIdeasData() {
   prefetchApiQuery('/api/ideas/?kind=all')
 }
 
-export function prefetchManuscriptData(manuscriptId: string) {
-  prefetchApiQuery(`/api/manuscripts/${manuscriptId}/`)
-}
-
 export function prefetchSeriesData(seriesId: string) {
   prefetchApiQuery(`/api/manuscripts/series/${seriesId}/`)
   prefetchApiQuery('/api/auth/tier/')

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { Icon } from '../../icons/Icon'
@@ -11,6 +12,7 @@ type MobileLibraryQueryControlsProps<T extends string> = {
   sortOptions: Array<{ value: T; label: string }>
   onSearchChange: (value: string) => void
   onSortChange: (value: T) => void
+  renderSortFilter?: (focusable: boolean) => ReactNode
 }
 
 type QueryPanel = 'search' | 'sort'
@@ -24,6 +26,7 @@ export function MobileLibraryQueryControls<T extends string>({
   sortOptions,
   onSearchChange,
   onSortChange,
+  renderSortFilter,
 }: MobileLibraryQueryControlsProps<T>) {
   const [activePanel, setActivePanel] = useState<QueryPanel | null>(null)
   const [lastPanel, setLastPanel] = useState<QueryPanel>('search')
@@ -36,11 +39,16 @@ export function MobileLibraryQueryControls<T extends string>({
     if (!activePanel) return
 
     function closeOnOutsidePointer(event: PointerEvent) {
-      if (!controlsRef.current?.contains(event.target as Node)) setActivePanel(null)
+      const target = event.target as Node
+      const openSelect = controlsRef.current?.querySelector('[role="combobox"][aria-expanded="true"]')
+      const listbox = document.getElementById(openSelect?.getAttribute('aria-controls') ?? '')
+      if (!controlsRef.current?.contains(target) && !listbox?.contains(target)) setActivePanel(null)
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setActivePanel(null)
+      if (event.key === 'Escape' && !controlsRef.current?.querySelector('[role="combobox"][aria-expanded="true"]')) {
+        setActivePanel(null)
+      }
     }
 
     document.addEventListener('pointerdown', closeOnOutsidePointer)
@@ -92,7 +100,7 @@ export function MobileLibraryQueryControls<T extends string>({
       </div>
 
       <div
-        className={`mobileLibraryQueryPanel ${activePanel ? 'open' : ''}`}
+        className={`mobileLibraryQueryPanel ${activePanel ? 'open' : ''} ${lastPanel === 'sort' && renderSortFilter ? 'withFilter' : ''}`}
         id={panelId}
         aria-hidden={!activePanel}
       >
@@ -111,19 +119,22 @@ export function MobileLibraryQueryControls<T extends string>({
               />
             </label>
           ) : (
-            <label className="mobileLibrarySortField">
-              <span className="srOnly">{sortLabel}</span>
-              <CustomSelect
-                value={sort}
-                tabIndex={activePanel ? 0 : -1}
-                ref={sortRef}
-                onChange={(event) => onSortChange(event.currentTarget.value as T)}
-              >
-                {sortOptions.map((option) => (
-                  <option value={option.value} key={option.value}>{option.label}</option>
-                ))}
-              </CustomSelect>
-            </label>
+            <>
+              <label className="mobileLibrarySortField">
+                <span className="srOnly">{sortLabel}</span>
+                <CustomSelect
+                  value={sort}
+                  tabIndex={activePanel ? 0 : -1}
+                  ref={sortRef}
+                  onChange={(event) => onSortChange(event.currentTarget.value as T)}
+                >
+                  {sortOptions.map((option) => (
+                    <option value={option.value} key={option.value}>{option.label}</option>
+                  ))}
+                </CustomSelect>
+              </label>
+              {renderSortFilter?.(activePanel === 'sort')}
+            </>
           )}
         </div>
       </div>

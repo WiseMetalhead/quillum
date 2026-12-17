@@ -8,6 +8,7 @@ export type Manuscript = {
   genres: string[]
   documentId: string | null
   structureGeneration: number
+  editorGrantCount?: number
   coverThumbnailSmallUrl: string
   coverThumbnailMediumUrl: string
   coverVersion: string

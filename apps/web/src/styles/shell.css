@@ -613,27 +613,6 @@ button.mobileNavigationUser {
   color: var(--color-text-muted);
 }
 
-.profileDropdownDivider,
-.mobileAccountDivider {
-  height: 1px;
-  margin: 6px 4px;
-  background: var(--color-border-subtle);
-}
-
-.dropdownItem.workspaceSwitcherItem,
-button.mobileWorkspaceSwitcherItem {
-  color: var(--color-text-primary);
-  font-weight: var(--text-weight-bold);
-}
-
-.workspaceSwitcherItem {
-  margin-bottom: 1px;
-}
-
-.mobileAccountDivider {
-  margin-left: 10px;
-}
-
 .dropdownItem {
   width: 100%;
   display: flex;

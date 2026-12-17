@@ -15,6 +15,7 @@ from apps.notifications.service import create_notification
 from config.media_responses import private_media_response
 
 from .collaboration import publish_access_revoked
+from .editor_grant_queries import active_editor_grants
 from .media_cache import cover_cache_version
 from .models import Manuscript, ManuscriptEditorGrant
 from .views import manuscript_lifecycle_status
@@ -76,13 +77,9 @@ def _grant_state(manuscript: Manuscript, author) -> dict:
         .order_by("-connected_at")
     )
     grants = list(
-        ManuscriptEditorGrant.objects.select_related("editor_connection__editor")
-        .filter(
-            manuscript=manuscript,
-            revoked_at__isnull=True,
-            editor_connection__author=author,
-            editor_connection__disconnected_at__isnull=True,
-        )
+        active_editor_grants()
+        .filter(manuscript=manuscript, editor_connection__author=author)
+        .select_related("editor_connection__editor")
         .order_by("-granted_at")
     )
     granted_connection_ids = {grant.editor_connection_id for grant in grants}

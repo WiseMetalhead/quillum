@@ -1,6 +1,7 @@
 export type TwoFactorMethod = 'none' | 'totp' | 'email'
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type WorkspaceKind = 'author' | 'editor'
+export type ManuscriptAccessMode = 'owner' | 'editor'
 export type StartPage = 'manuscripts' | 'last_manuscript'
 
 export type User = {
@@ -13,6 +14,7 @@ export type User = {
   timezone: string
   theme: ThemePreference
   startPage: StartPage
+  lastOpenedManuscript: { id: string; accessMode: ManuscriptAccessMode } | null
   lastOpenedManuscripts: Record<WorkspaceKind, string | null>
   authorName: string
   authorEmail: string
@@ -127,6 +129,7 @@ export type ViewState =
   | 'dashboard'
 export type AppSection = 'manuscripts' | 'ideas' | 'feed' | 'admin' | 'settings'
 export type WorkspaceSearchResult = {
+  accessMode?: ManuscriptAccessMode
   kind: 'manuscript' | 'document' | 'note' | 'glossaryArticle'
   id: string
   title: string

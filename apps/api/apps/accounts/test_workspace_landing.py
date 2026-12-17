@@ -44,7 +44,25 @@ def test_manuscript_history_and_preference_are_account_scoped(client, django_use
     client.force_login(reader)
 
     assert session_user(client)["startPage"] == "manuscripts"
+    assert session_user(client)["lastOpenedManuscript"] is None
+    assert profile(client, startPage="last_manuscript").status_code == 200
+    django_user_model.objects.filter(pk=reader.pk).update(
+        last_author_manuscript=own.public_id, last_editor_manuscript=foreign.public_id
+    )
+    assert session_user(client)["lastOpenedManuscript"] == {
+        "id": str(own.public_id),
+        "accessMode": "owner",
+    }
+    django_user_model.objects.filter(pk=reader.pk).update(last_author_manuscript=None)
+    assert session_user(client)["lastOpenedManuscript"] == {
+        "id": str(foreign.public_id),
+        "accessMode": "editor",
+    }
     assert remember(client, "author", own).status_code == 200
+    assert session_user(client)["lastOpenedManuscript"] == {
+        "id": str(own.public_id),
+        "accessMode": "owner",
+    }
     assert remember(client, "editor", foreign).status_code == 200
     assert remember(client, "author", foreign).status_code == 404
     assert remember(client, "editor", own).status_code == 404
@@ -60,9 +78,22 @@ def test_manuscript_history_and_preference_are_account_scoped(client, django_use
         "editor": str(foreign.public_id),
     }
 
+    assert user["lastOpenedManuscript"] == {
+        "id": str(foreign.public_id),
+        "accessMode": "editor",
+    }
+
     grant.revoked_at = timezone.now()
     grant.save(update_fields=["revoked_at"])
+    assert session_user(other_device)["lastOpenedManuscript"] is None
+    assert session_user(other_device)["lastOpenedManuscripts"]["author"] == str(own.public_id)
+    assert remember(other_device, "author", own).status_code == 200
+    assert session_user(client)["lastOpenedManuscript"] == {
+        "id": str(own.public_id),
+        "accessMode": "owner",
+    }
     own.delete()
+    assert session_user(other_device)["lastOpenedManuscript"] is None
     assert session_user(other_device)["lastOpenedManuscripts"] == {"author": None, "editor": None}
     assert remember(other_device, "editor", foreign).status_code == 404
 

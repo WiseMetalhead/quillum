@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { API_BASE, apiQuery, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
-import type { UserTierPayload } from '../../types'
+import type { ManuscriptAccessMode, UserTierPayload } from '../../types'
 import { PrivateImage } from '../shared/PrivateImage'
 import { AddToSeriesDialog } from './AddToSeriesDialog'
 import { CreateOneShotDialog } from './CreateOneShotDialog'
@@ -16,6 +16,8 @@ import { EditManuscriptDialog } from './EditManuscriptDialog'
 import { ManuscriptExportDialog } from './ManuscriptExportDialog'
 import { ManuscriptDrawerDialog } from './ManuscriptDrawerDialog'
 import { ManuscriptEditorAccessDialog } from './ManuscriptEditorAccessDialog'
+import { ManuscriptEditorBadge } from './ManuscriptEditorBadge'
+import { ManuscriptIdentityAvatar } from './ManuscriptIdentityAvatar'
 import type { AvailableManuscript, LibraryItem, Manuscript, Series } from './ManuscriptTypes'
 import { ManuscriptStatusChip } from './ManuscriptStatusChip'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
@@ -36,20 +38,23 @@ import { SeriesDialog } from './SeriesDialog'
 import './ManuscriptsPage.css'
 
 type ManuscriptsPageProps = {
-  mode: 'owner' | 'editor'
+  canOwn: boolean
+  canEdit: boolean
   onMessage: (message: string) => void
   onError: (error: string) => void
-  onOpen: (manuscriptId: string) => void
+  onOpen: (manuscriptId: string, mode: ManuscriptAccessMode) => void
   onOpenSeries: (seriesId: string) => void
   activeSection: ManuscriptLibrarySection
   onSelectSection: (section: ManuscriptLibrarySection) => void
 }
 
 type SortOrder = 'updated' | 'created' | 'title'
+type SourceFilter = 'all' | 'owner' | 'editor'
 type ManuscriptFilter = ManuscriptLibrarySection
 
 export function ManuscriptsPage({
-  mode,
+  canOwn,
+  canEdit,
   onMessage,
   onError,
   onOpen,
@@ -58,8 +63,16 @@ export function ManuscriptsPage({
   onSelectSection,
 }: ManuscriptsPageProps) {
   const { t, i18n } = useTranslation()
-  const editorMode = mode === 'editor'
-  const [items, setItems] = useState<Array<LibraryItem | AvailableManuscript>>([])
+  const editorMode = !canOwn
+  const [ownedItems, setOwnedItems] = useState<LibraryItem[]>([])
+  const [grantedItems, setGrantedItems] = useState<AvailableManuscript[]>([])
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all')
+  const sources = canOwn && canEdit ? sourceFilter : canOwn ? 'owner' : 'editor'
+  const items = useMemo(() => {
+    if (sources === 'owner') return ownedItems
+    if (sources === 'editor') return grantedItems
+    return [...ownedItems, ...grantedItems]
+  }, [grantedItems, ownedItems, sources])
   const [loading, setLoading] = useState(true)
   const [sortOrder, setSortOrder] = useState<SortOrder>('updated')
   const [coverUploadLimitBytes, setCoverUploadLimitBytes] = useState<number | null>(null)
@@ -80,7 +93,7 @@ export function ManuscriptsPage({
     setQuery: setSearch,
     publishResults: publishContextualSearchResults,
   } = useContextualPageSearch({
-    key: `manuscripts:${mode}`,
+    key: 'manuscripts',
     label: t('manuscripts.contextSearchLabel', {
       section: manuscriptLibrarySectionLabel(activeSection, t),
     }),
@@ -92,80 +105,79 @@ export function ManuscriptsPage({
 
   useEffect(() => {
     let active = true
-    async function load() {
-      try {
-        if (editorMode) {
-          const payload = await apiQuery<{ items: AvailableManuscript[] }>(
-            '/api/editor/manuscripts/',
-            {
-              onBackgroundUpdate: (next) => {
-                if (active) setItems(next.items)
-              },
-            },
-          )
-          if (active) setItems(payload.items)
-          return
-        }
-        const [oneShots, books, series, tier] = await Promise.all([
-          apiQuery<{ items: Manuscript[] }>('/api/manuscripts/oneshots/', {
-            onBackgroundUpdate: (payload) => {
-              if (active) setItems((current) => [
-                ...payload.items,
-                ...current.filter((item) => item.kind !== 'oneshot'),
-              ])
-            },
-          }),
-          apiQuery<{ items: Manuscript[] }>('/api/manuscripts/books/', {
-            onBackgroundUpdate: (payload) => {
-              if (active) setItems((current) => [
-                ...current.filter((item) => item.kind !== 'book'),
-                ...payload.items,
-              ])
-            },
-          }),
-          apiQuery<{ items: Series[] }>('/api/manuscripts/series/', {
-            onBackgroundUpdate: (payload) => {
-              if (active) setItems((current) => [
-                ...current.filter((item) => item.kind !== 'series'),
-                ...payload.items,
-              ])
-            },
-          }),
-          apiQuery<{ tier: UserTierPayload }>('/api/auth/tier/', {
-            onBackgroundUpdate: (payload) => {
-              if (active) {
-                setCoverUploadLimitBytes(
-                  payload.tier.quotas.find(
-                    (quota) => quota.key === 'image_upload_bytes',
-                  )?.limit ?? null,
-                )
-              }
-            },
-          }).catch(() => null),
-        ])
-        if (active) {
-          setItems([...oneShots.items, ...books.items, ...series.items])
-          setCoverUploadLimitBytes(
-            tier?.tier.quotas.find((quota) => quota.key === 'image_upload_bytes')?.limit ?? null,
-          )
-        }
-      } catch (err) {
-        if (active) {
-          onError(err instanceof Error
-            ? err.message
-            : i18n.t(editorMode ? 'editorManuscripts.loadFailed' : 'manuscripts.loadFailed'))
-        }
-      } finally {
-        if (active) {
-          setLoading(false)
-        }
+    async function loadGranted() {
+      const payload = await apiQuery<{ items: AvailableManuscript[] }>('/api/editor/manuscripts/', {
+        onBackgroundUpdate: (next) => {
+          if (active) setGrantedItems(next.items)
+        },
+      })
+      if (active) setGrantedItems(payload.items)
+    }
+    async function loadOwned() {
+      const [oneShots, books, series, tier] = await Promise.all([
+        apiQuery<{ items: Manuscript[] }>('/api/manuscripts/oneshots/', {
+          onBackgroundUpdate: (payload) => {
+            if (active) setOwnedItems((current) => [
+              ...payload.items,
+              ...current.filter((item) => item.kind !== 'oneshot'),
+            ])
+          },
+        }),
+        apiQuery<{ items: Manuscript[] }>('/api/manuscripts/books/', {
+          onBackgroundUpdate: (payload) => {
+            if (active) setOwnedItems((current) => [
+              ...current.filter((item) => item.kind !== 'book'),
+              ...payload.items,
+            ])
+          },
+        }),
+        apiQuery<{ items: Series[] }>('/api/manuscripts/series/', {
+          onBackgroundUpdate: (payload) => {
+            if (active) setOwnedItems((current) => [
+              ...current.filter((item) => item.kind !== 'series'),
+              ...payload.items,
+            ])
+          },
+        }),
+        apiQuery<{ tier: UserTierPayload }>('/api/auth/tier/', {
+          onBackgroundUpdate: (payload) => {
+            if (active) {
+              setCoverUploadLimitBytes(
+                payload.tier.quotas.find(
+                  (quota) => quota.key === 'image_upload_bytes',
+                )?.limit ?? null,
+              )
+            }
+          },
+        }).catch(() => null),
+      ])
+      if (active) {
+        setOwnedItems([...oneShots.items, ...books.items, ...series.items])
+        setCoverUploadLimitBytes(
+          tier?.tier.quotas.find((quota) => quota.key === 'image_upload_bytes')?.limit ?? null,
+        )
       }
+    }
+
+    async function load() {
+      const [ownerResult, editorResult] = await Promise.allSettled([
+        canOwn ? loadOwned() : Promise.resolve(),
+        canEdit ? loadGranted() : Promise.resolve(),
+      ])
+      if (!active) return
+      const failed = ownerResult.status === 'rejected' ? ownerResult : editorResult
+      if (failed.status === 'rejected') {
+        onError(failed.reason instanceof Error
+          ? failed.reason.message
+          : i18n.t(failed === ownerResult ? 'manuscripts.loadFailed' : 'editorManuscripts.loadFailed'))
+      }
+      setLoading(false)
     }
     void load()
     return () => {
       active = false
     }
-  }, [editorMode, i18n, onError])
+  }, [canEdit, canOwn, i18n, onError])
 
   useEffect(() => {
     if (editorMode && activeSection === 'series') onSelectSection('all')
@@ -223,7 +235,7 @@ export function ManuscriptsPage({
     title: item.title,
     meta: kindLabel(item, t),
     icon: filterIcon(item.kind),
-    onSelect: () => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id),
+    onSelect: () => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id, 'author' in item ? 'editor' : 'owner'),
   })), [onOpen, onOpenSeries, t, visibleItems])
 
   useEffect(() => {
@@ -236,6 +248,25 @@ export function ManuscriptsPage({
     book: items.filter((item) => item.kind === 'book').length,
     series: items.filter((item) => item.kind === 'series').length,
   }), [items])
+
+  function renderSourceFilter(mobile = false, focusable = true) {
+    if (!canOwn || !canEdit) return null
+    return (
+      <label className={mobile ? 'mobileLibrarySortField' : 'manuscriptSort'}>
+        <span className="srOnly">{t('manuscripts.sourceFilter')}</span>
+        <CustomSelect
+          aria-label={t('manuscripts.sourceFilter')}
+          value={sourceFilter}
+          tabIndex={focusable ? 0 : -1}
+          onChange={(event) => setSourceFilter(event.target.value as SourceFilter)}
+        >
+          <option value="all">{t('manuscripts.sourceAll')}</option>
+          <option value="owner">{t('manuscripts.sourceOwner')}</option>
+          <option value="editor">{t('manuscripts.sourceEditor')}</option>
+        </CustomSelect>
+      </label>
+    )
+  }
 
   function openCreateDialog() {
     setNewMenuOpen(false)
@@ -252,14 +283,22 @@ export function ManuscriptsPage({
     setCreateSeriesDialogOpen(true)
   }
 
+  const updateEditorCount = useCallback((manuscriptId: string, count: number) => {
+    setOwnedItems((current) => current.map((item) => (
+      item.kind !== 'series' && item.id === manuscriptId && item.editorGrantCount !== count
+        ? { ...item, editorGrantCount: count }
+        : item
+    )))
+  }, [])
+
   function handleCreated(manuscript: Manuscript) {
-    setItems((current) => [manuscript, ...current])
+    setOwnedItems((current) => [manuscript, ...current])
     setCreateDialogOpen(false)
     onMessage(t(manuscript.kind === 'book' ? 'manuscripts.bookCreated' : 'manuscripts.oneShotCreated'))
   }
 
   function handleSaved(manuscript: Manuscript) {
-    setItems((current) => current.map((item) => (
+    setOwnedItems((current) => current.map((item) => (
       item.kind !== 'series' && item.id === manuscript.id ? manuscript : item
     )))
     setEditing(null)
@@ -268,13 +307,13 @@ export function ManuscriptsPage({
 
   function handleSeriesSaved(series: Series) {
     if (createSeriesDialogOpen) {
-      setItems((current) => [series, ...current])
+      setOwnedItems((current) => [series, ...current])
       setCreateSeriesDialogOpen(false)
       onMessage(t('manuscripts.seriesCreated'))
       onOpenSeries(series.id)
       return
     }
-    setItems((current) => current.map((item) => (
+    setOwnedItems((current) => current.map((item) => (
       item.kind === 'series' && item.id === series.id ? series : item
     )))
     setEditing(null)
@@ -282,7 +321,7 @@ export function ManuscriptsPage({
   }
 
   function handleDeleted(manuscript: Manuscript) {
-    setItems((current) => current.filter((item) => (
+    setOwnedItems((current) => current.filter((item) => (
       item.kind === 'series' || item.id !== manuscript.id
     )))
     setDeleting(null)
@@ -290,7 +329,7 @@ export function ManuscriptsPage({
   }
 
   function handleSeriesDeleted(series: Series, detachedBooks: Manuscript[]) {
-    setItems((current) => [
+    setOwnedItems((current) => [
       ...detachedBooks,
       ...current.filter((item) => (
         !(item.kind === 'series' && item.id === series.id)
@@ -301,7 +340,7 @@ export function ManuscriptsPage({
   }
 
   function handleAddedToSeries(book: Manuscript, series: Series) {
-    setItems((current) => current
+    setOwnedItems((current) => current
       .filter((item) => item.kind === 'series' || item.id !== book.id)
       .map((item) => (
         item.kind === 'series' && item.id === series.id ? series : item
@@ -318,7 +357,7 @@ export function ManuscriptsPage({
         ? `/api/manuscripts/drawer/series/${item.id}/`
         : `/api/manuscripts/drawer/manuscripts/${item.id}/`
       await apiRequest(path, { method: 'PUT' })
-      setItems((current) => current.filter((candidate) => (
+      setOwnedItems((current) => current.filter((candidate) => (
         candidate.kind !== item.kind || candidate.id !== item.id
       )))
       onMessage(t('manuscripts.putInDrawerSuccess', { title: item.title }))
@@ -344,13 +383,12 @@ export function ManuscriptsPage({
       <main className="manuscriptPanel manuscriptLibraryMain" aria-labelledby="manuscripts-heading">
         <div className="manuscriptToolbar">
           <h1 id="manuscripts-heading">
-            {editorMode && activeSection === 'all'
-              ? t('editorManuscripts.title')
-              : manuscriptLibrarySectionLabel(activeSection, t)}
+            {manuscriptLibrarySectionLabel(activeSection, t)}
           </h1>
 
           <div className="manuscriptControls">
             <ContextualSearchFilterChip query={search} onClear={() => setSearch('')} />
+            {renderSourceFilter()}
             <label className="manuscriptSort">
               <span className="srOnly">{t('manuscripts.sort')}</span>
               <CustomSelect
@@ -426,8 +464,8 @@ export function ManuscriptsPage({
                 onExport={setExporting}
                 onPutInDrawer={putInDrawer}
                 drawerBusy={puttingInDrawerId === item.id}
-                readOnly={editorMode}
                 onEditorialAccess={setEditorAccess}
+                onEditorCountChange={updateEditorCount}
               />
             ))
           ) : items.length ? (
@@ -443,7 +481,7 @@ export function ManuscriptsPage({
               <p>
                 {search.trim()
                   ? t('manuscripts.tryDifferentSearch')
-                  : editorMode
+                  : sources === 'editor'
                     ? t('editorManuscripts.noFilterLead')
                     : t('manuscripts.createFilterItem', { item: singularFilterLabel(activeSection, t) })}
               </p>
@@ -453,9 +491,9 @@ export function ManuscriptsPage({
               <span className="booksEmptyIcon" aria-hidden="true">
                 <Icon name="documents-light" />
               </span>
-              <h2>{t(editorMode ? 'editorManuscripts.emptyTitle' : 'manuscripts.noManuscripts')}</h2>
-              <p>{t(editorMode ? 'editorManuscripts.emptyLead' : 'manuscripts.emptyLead')}</p>
-              {!editorMode && <div className="emptyCreateActions">
+              <h2>{t(sources === 'editor' ? 'editorManuscripts.emptyTitle' : 'manuscripts.noManuscripts')}</h2>
+              <p>{t(sources === 'editor' ? 'editorManuscripts.emptyLead' : 'manuscripts.emptyLead')}</p>
+              {sources !== 'editor' && <div className="emptyCreateActions">
                 <button type="button" className="emptyCreateButton booksButton" onClick={openCreateDialog}>
                   <Icon name="file-document-light" />
                   {t('manuscripts.createOneShot')}
@@ -474,7 +512,7 @@ export function ManuscriptsPage({
         </div>
       </main>
 
-      <nav className={`mobileLibraryBottomBar ${editorMode ? 'editorAvailableLibrary' : ''}`} aria-label={t(editorMode ? 'editorManuscripts.title' : 'app.manuscripts')}>
+      <nav className={`mobileLibraryBottomBar ${editorMode ? 'editorAvailableLibrary' : ''}`} aria-label={t('app.manuscripts')}>
         <div className="mobileLibraryBottomBarSurface">
           <MobileManuscriptCategorySelector
             filter={activeSection}
@@ -533,6 +571,7 @@ export function ManuscriptsPage({
             ]}
             onSearchChange={setSearch}
             onSortChange={setSortOrder}
+            renderSortFilter={canOwn && canEdit ? (focusable) => renderSourceFilter(true, focusable) : undefined}
           />
         </div>
       </nav>
@@ -617,9 +656,9 @@ export function ManuscriptsPage({
       {drawerOpen && (
         <ManuscriptDrawerDialog
           onClose={() => setDrawerOpen(false)}
-          onOpen={onOpen}
+          onOpen={(id) => onOpen(id, 'owner')}
           onOpenSeries={onOpenSeries}
-          onRestored={(item) => setItems((current) => [
+          onRestored={(item) => setOwnedItems((current) => [
             item,
             ...current.filter((candidate) => (
               candidate.kind !== item.kind || candidate.id !== item.id
@@ -632,6 +671,7 @@ export function ManuscriptsPage({
       {editorAccess && (
         <ManuscriptEditorAccessDialog
           manuscript={editorAccess}
+          onCountChange={updateEditorCount}
           onClose={() => setEditorAccess(null)}
           onError={onError}
           onMessage={onMessage}
@@ -729,11 +769,11 @@ function LibraryCard({
   onExport,
   onPutInDrawer,
   drawerBusy,
-  readOnly,
   onEditorialAccess,
+  onEditorCountChange,
 }: {
   item: LibraryItem | AvailableManuscript
-  onOpen: (manuscriptId: string) => void
+  onOpen: (manuscriptId: string, mode: ManuscriptAccessMode) => void
   onOpenSeries: (seriesId: string) => void
   onEdit: (item: LibraryItem) => void
   onDelete: (item: LibraryItem) => void
@@ -741,8 +781,8 @@ function LibraryCard({
   onExport: (manuscript: Manuscript) => void
   onPutInDrawer: (item: LibraryItem) => Promise<void>
   drawerBusy: boolean
-  readOnly: boolean
   onEditorialAccess: (manuscript: Manuscript) => void
+  onEditorCountChange: (manuscriptId: string, count: number) => void
 }) {
   const { t, i18n } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -765,10 +805,9 @@ function LibraryCard({
     }
   }, [menuOpen])
 
-  const authorName = 'author' in item
-    ? item.author.displayName.trim() || item.author.username
-    : ''
-  const authorInitial = Array.from(authorName)[0]?.toLocaleUpperCase() || '?'
+  const author = 'author' in item ? item.author : null
+  const readOnly = author !== null
+  const editorCount = 'editorGrantCount' in item && !readOnly ? item.editorGrantCount ?? 0 : 0
 
   const actions: LibraryAction[] = readOnly ? [] : [
     {
@@ -831,16 +870,6 @@ function LibraryCard({
           {item.kind !== 'series' && <ManuscriptStatusChip status={item.status} />}
         </div>
         <h2>{item.title}</h2>
-        {'author' in item && (
-          <span className="editorManuscriptAuthor">
-            <span className="editorManuscriptAuthorAvatar" aria-hidden="true">
-              {item.author.avatarUrl ? (
-                <PrivateImage src={`${API_BASE}${item.author.avatarUrl}`} alt="" />
-              ) : authorInitial}
-            </span>
-            <span className="editorManuscriptAuthorName">{authorName}</span>
-          </span>
-        )}
         <p>{item.synopsis || t('manuscripts.noSynopsis')}</p>
         {item.kind === 'series' && (
           <span className="seriesBookCount">
@@ -857,23 +886,17 @@ function LibraryCard({
   )
 
   return (
-    <article className={`oneShotCard ${item.kind === 'series' ? 'series' : ''} ${readOnly ? 'editorAvailable' : ''}`.trim()}>
-      {readOnly ? (
-        <button
-          type="button"
-          className="oneShotCardOpen editorAvailableManuscriptCard booksButton"
-          onClick={() => onOpen(item.id)}
-        >
-          {cardContent}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="oneShotCardOpen booksButton"
-          onClick={() => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id)}
-        >
-          {cardContent}
-        </button>
+    <article className={`oneShotCard ${item.kind === 'series' ? 'series' : ''} ${editorCount > 0 ? 'hasEditorBadge' : ''}`.trim()}>
+      <button
+        type="button"
+        className="oneShotCardOpen booksButton"
+        onClick={() => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id, readOnly ? 'editor' : 'owner')}
+      >
+        {cardContent}
+      </button>
+      {author && <SharedManuscriptAuthor author={author} />}
+      {editorCount > 0 && (
+        <ManuscriptEditorBadge manuscriptId={item.id} count={editorCount} onCountChange={onEditorCountChange} />
       )}
       {!readOnly && <div className="manuscriptCardMenu" ref={menuRef}>
         <button type="button" className={`manuscriptCardMenuButton booksButton ${menuOpen ? 'active' : ''}`} aria-label={t('manuscripts.actionsFor', { title: item.title })} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
@@ -899,6 +922,59 @@ function LibraryCard({
         />
       )}
     </article>
+  )
+}
+
+function SharedManuscriptAuthor({ author }: { author: AvailableManuscript['author'] }) {
+  const { t } = useTranslation()
+  const tooltipId = useId()
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const name = author.displayName.trim() || author.username
+
+  useEffect(() => {
+    if (!open) return
+    function dismissOutside(event: PointerEvent) {
+      if (!buttonRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismissOutside)
+    document.addEventListener('keydown', dismissOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside)
+      document.removeEventListener('keydown', dismissOnEscape)
+    }
+  }, [open])
+
+  return (
+    <div
+      className="manuscriptCardMenu sharedManuscriptAuthor"
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpen(true) }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === 'mouse' && !buttonRef.current?.matches(':focus-visible')) setOpen(false)
+      }}
+    >
+      <button
+        type="button"
+        className="manuscriptCardMenuButton booksButton"
+        ref={buttonRef}
+        aria-label={t('manuscripts.sourceEditor')}
+        aria-describedby={tooltipId}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="mynaui-pen" />
+      </button>
+      <span className="sharedManuscriptAuthorTooltip" id={tooltipId} role="tooltip" hidden={!open}>
+        <span className="sharedManuscriptAuthorIdentity">
+          {open && <ManuscriptIdentityAvatar name={name} avatarUrl={author.avatarUrl} />}
+          <span>{t('manuscripts.sharedAuthor', { name })}</span>
+        </span>
+      </span>
+    </div>
   )
 }
 

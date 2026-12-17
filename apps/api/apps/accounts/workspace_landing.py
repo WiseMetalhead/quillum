@@ -39,6 +39,20 @@ def last_opened_manuscripts(user):
     return result
 
 
+def last_opened_manuscript(user, legacy):
+    if user.start_page != User.START_PAGE_LAST_MANUSCRIPT:
+        return None
+
+    manuscript_id = user.last_opened_manuscript
+    for workspace, mode in ((WORKSPACE_AUTHOR, "owner"), (WORKSPACE_EDITOR, "editor")):
+        if manuscript_id:
+            if can_open_manuscript(user, workspace, manuscript_id):
+                return {"id": str(manuscript_id), "accessMode": mode}
+        elif legacy[workspace]:
+            return {"id": legacy[workspace], "accessMode": mode}
+    return None
+
+
 @never_cache
 @require_POST
 def remember_opened_manuscript(request, workspace, manuscript_id):
@@ -50,6 +64,9 @@ def remember_opened_manuscript(request, workspace, manuscript_id):
     if not can_open_manuscript(user, workspace, manuscript_id):
         return JsonResponse({"error": "manuscript_not_found"}, status=404)
 
-    updates = {RECENT_MANUSCRIPT_FIELDS[workspace]: manuscript_id}
+    updates = {
+        RECENT_MANUSCRIPT_FIELDS[workspace]: manuscript_id,
+        "last_opened_manuscript": manuscript_id,
+    }
     User.objects.filter(pk=user.pk).exclude(**updates).update(**updates)
     return JsonResponse({"ok": True})

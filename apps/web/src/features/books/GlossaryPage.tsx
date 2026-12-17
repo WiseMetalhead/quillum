@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type FormEvent, type ReactNode, type RefObject, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { useTranslation } from 'react-i18next'
 import TadpoleIcon from '~icons/svg-spinners/tadpole'
@@ -14,7 +14,7 @@ import { StorageImagePickerDialog } from '../shared/StorageImagePickerDialog'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { usePersistentSidebarState } from '../shared/usePersistentSidebarState'
-import { GlossaryArticleDocument, type GlossaryArticleDocumentHandle } from './GlossaryArticleDocument'
+import type { GlossaryArticleDocumentHandle } from './GlossaryArticleDocument'
 import {
   GlossaryArticleExportDialog,
   type GlossaryArticleExportFormat,
@@ -26,7 +26,7 @@ import { GlossaryCategoryDialogFrame } from './GlossaryCategoryDialogFrame'
 import type { GlossaryAttributeLink } from './GlossaryAttributeTypes'
 import { GlossaryOverview, type GlossaryOverviewHandle } from './GlossaryOverview'
 import { useGlossaryWideArticle } from './useGlossaryAttributeEnvironment'
-import { GlossaryCategoryIcon, glossaryGameIcons } from './GlossaryCategoryIcon'
+import { GlossaryCategoryIcon, GlossaryGameIcon, glossaryGameIconIds } from './GlossaryCategoryIcon'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
 import type {
   GlossaryArticle,
@@ -55,6 +55,10 @@ type ArticlePage = {
   pageSize: number
   initials: string[]
 }
+
+const GlossaryArticleDocument = lazy(() => import('./GlossaryArticleDocument').then((module) => ({
+  default: module.GlossaryArticleDocument,
+})))
 
 const ICON_PAGE_SIZE = 48
 const ACCEPTED_GLOSSARY_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -332,6 +336,7 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
   })
   const [articleOptions, setArticleOptions] = useState<GlossaryArticleSummary[]>([])
   const [loading, setLoading] = useState(true)
+  const [articleListStatus, setArticleListStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [activeArticle, setActiveArticle] = useState<GlossaryArticle | null>(null)
   const [articleTab, setArticleTab] = useState<GlossaryArticleTab>('overview')
   const [articleEditing, setArticleEditing] = useState(false)
@@ -356,7 +361,7 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
   const [attributeDefinitionsRefresh, setAttributeDefinitionsRefresh] = useState(0)
   const [categoryName, setCategoryName] = useState('')
   const [categoryDescription, setCategoryDescription] = useState('')
-  const [categoryIcon, setCategoryIcon] = useState(Object.keys(glossaryGameIcons)[0])
+  const [categoryIcon, setCategoryIcon] = useState(glossaryGameIconIds[0])
   const [iconSearch, setIconSearch] = useState('')
   const [iconLimit, setIconLimit] = useState(ICON_PAGE_SIZE)
   const [categorySubmitting, setCategorySubmitting] = useState(false)
@@ -410,7 +415,7 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
   )
   const filteredCategoryIcons = useMemo(() => {
     const query = iconSearch.trim().toLowerCase()
-    return Object.entries(glossaryGameIcons).filter(([id]) => id.includes(query))
+    return glossaryGameIconIds.filter((id) => id.includes(query))
   }, [iconSearch])
 
   const categoryLabel = useCallback((category: GlossaryCategory) => (
@@ -455,15 +460,11 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
     onQueryChange: clearInitialForContextSearch,
   })
 
-  const loadScope = useCallback(async () => {
-    const payload = await apiRequest<{ glossary: GlossaryScope }>(
-      `${apiPath}/`,
-    )
-    setScope(payload.glossary)
-    return payload.glossary
-  }, [apiPath])
+  const fetchScope = useCallback((signal?: AbortSignal) => (
+    apiRequest<{ glossary: GlossaryScope }>(`${apiPath}/`, { signal })
+  ), [apiPath])
 
-  const loadArticles = useCallback(async (page = 1) => {
+  const fetchArticles = useCallback((page: number, signal?: AbortSignal) => {
     const params = new URLSearchParams({
       view: view.startsWith('category:') ? 'all' : view,
       sort,
@@ -473,92 +474,81 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
     if (view.startsWith('category:')) params.set('categoryId', view.slice('category:'.length))
     if (search.trim()) params.set('search', search.trim())
     if (initial) params.set('initial', initial)
-    const payload = await apiRequest<ArticlePage>(
-      `${apiPath}/articles/?${params}`,
-    )
-    setArticlePage(payload)
+    return apiRequest<ArticlePage>(`${apiPath}/articles/?${params}`, { signal })
   }, [initial, apiPath, search, sort, view])
 
-  const loadArticleOptions = useCallback(async () => {
+  const fetchArticleOptions = useCallback(async (signal?: AbortSignal) => {
     const first = await apiRequest<ArticlePage>(
-      `${apiPath}/articles/?pageSize=100&sort=az`,
+      `${apiPath}/articles/?pageSize=100&sort=az`, { signal },
     )
-    const pageCount = Math.ceil(first.total / first.pageSize)
-    const remaining = pageCount > 1
-      ? await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) => (
-        apiRequest<ArticlePage>(
-          `${apiPath}/articles/?pageSize=100&sort=az&page=${index + 2}`,
-        )
-      )))
-      : []
-    setArticleOptions([first, ...remaining].flatMap((payload) => payload.items))
+    const remaining = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(first.total / first.pageSize) - 1) }, (_, index) => (
+      apiRequest<ArticlePage>(
+        `${apiPath}/articles/?pageSize=100&sort=az&page=${index + 2}`, { signal },
+      )
+    )))
+    return [first, ...remaining].flatMap((payload) => payload.items)
   }, [apiPath])
 
-  useEffect(() => {
-    let active = true
-    async function initializeGlossary() {
-      try {
-        const [scopePayload, firstOptions] = await Promise.all([
-          apiRequest<{ glossary: GlossaryScope }>(
-            `${apiPath}/`,
-          ),
-          apiRequest<ArticlePage>(
-            `${apiPath}/articles/?pageSize=100&sort=az`,
-          ),
-        ])
-        const pageCount = Math.ceil(firstOptions.total / firstOptions.pageSize)
-        const remaining = pageCount > 1
-          ? await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) => (
-            apiRequest<ArticlePage>(
-              `${apiPath}/articles/?pageSize=100&sort=az&page=${index + 2}`,
-            )
-          )))
-          : []
-        if (!active) return
-        setScope(scopePayload.glossary)
-        setArticleOptions([firstOptions, ...remaining].flatMap((payload) => payload.items))
-      } catch (error) {
-        if (active) {
-          onError(error instanceof Error ? error.message : i18n.t('glossary.loadFailed'))
-        }
-      } finally {
-        if (active) setLoading(false)
-      }
-    }
-    void initializeGlossary()
-    return () => {
-      active = false
-    }
-  }, [i18n, apiPath, onError])
+  async function loadScope() {
+    const payload = await fetchScope()
+    setScope(payload.glossary)
+    return payload.glossary
+  }
+
+  async function loadArticles(page = 1) {
+    setArticlePage(await fetchArticles(page))
+  }
+
+  async function loadArticleOptions() {
+    setArticleOptions(await fetchArticleOptions())
+  }
 
   useEffect(() => {
-    let active = true
-    async function refreshArticleList() {
-      const params = new URLSearchParams({
-        view: view.startsWith('category:') ? 'all' : view,
-        sort,
-        page: '1',
-        pageSize: '48',
-      })
-      if (view.startsWith('category:')) params.set('categoryId', view.slice('category:'.length))
-      if (search.trim()) params.set('search', search.trim())
-      if (initial) params.set('initial', initial)
-      try {
-        const payload = await apiRequest<ArticlePage>(
-          `${apiPath}/articles/?${params}`,
-        )
-        if (active) setArticlePage(payload)
-      } catch (error) {
-        if (active) {
-          onError(error instanceof Error ? error.message : i18n.t('glossary.loadFailed'))
-        }
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)])
+    void fetchScope(signal).then(({ glossary }) => {
+      if (!controller.signal.aborted) setScope(glossary)
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) {
+        onError(error instanceof Error ? error.message : i18n.t('glossary.loadFailed'))
       }
-    }
-    void refreshArticleList()
-    return () => {
-      active = false
-    }
-  }, [i18n, initial, apiPath, onError, search, sort, view])
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false)
+    })
+    return () => controller.abort()
+  }, [i18n, fetchScope, onError])
+
+  const needsArticleOptions = activeArticle !== null
+  useEffect(() => {
+    if (!needsArticleOptions) return
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)])
+    void fetchArticleOptions(signal).then((options) => {
+      if (!controller.signal.aborted) setArticleOptions(options)
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) {
+        onError(error instanceof Error ? error.message : i18n.t('glossary.loadFailed'))
+      }
+    })
+    return () => controller.abort()
+  }, [i18n, fetchArticleOptions, needsArticleOptions, onError])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)])
+    void fetchArticles(1, signal).then((page) => {
+      if (!controller.signal.aborted) {
+        setArticlePage(page)
+        setArticleListStatus('ready')
+      }
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) {
+        setArticleListStatus('failed')
+        onError(error instanceof Error ? error.message : i18n.t('glossary.loadFailed'))
+      }
+    })
+    return () => controller.abort()
+  }, [i18n, fetchArticles, onError])
 
   useEffect(() => {
     if (!articleMenuOpen) return
@@ -843,7 +833,7 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
     setEditingCategory(null)
     setCategoryName('')
     setCategoryDescription('')
-    setCategoryIcon(Object.keys(glossaryGameIcons)[0])
+    setCategoryIcon(glossaryGameIconIds[0])
     setIconSearch('')
     setIconLimit(ICON_PAGE_SIZE)
     setCategoryDialog('create')
@@ -855,7 +845,7 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
     setCategoryDescription(category.description)
     setCategoryIcon(category.icon)
     setIconSearch('')
-    const iconIndex = Object.keys(glossaryGameIcons).indexOf(category.icon)
+    const iconIndex = glossaryGameIconIds.indexOf(category.icon)
     setIconLimit(Math.max(ICON_PAGE_SIZE, Math.ceil((iconIndex + 1) / ICON_PAGE_SIZE) * ICON_PAGE_SIZE))
     setCategoryDialog('manage')
   }
@@ -1187,10 +1177,17 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
     </button>
   )
 
-  if (loading && !scope) return <TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loading')} />
-  if (!scope) return <div className="manuscriptPageState">{backToSeries}{t('glossary.loadFailed')}</div>
-
-  if (articleLoading) return <TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loadingArticle')} />
+  if (!scope || articleLoading) return (
+    <section className="glossaryPageLoadState">
+      {backToSeries && <header>{backToSeries}</header>}
+      {loading || articleLoading ? (
+        <TadpoleLoadingState
+          className="glossaryDocumentState"
+          label={t(articleLoading ? 'glossary.loadingArticle' : 'glossary.loading')}
+        />
+      ) : <p role="status">{t('glossary.loadFailed')}</p>}
+    </section>
+  )
 
   function renderArticle(activeArticle: GlossaryArticle, scope: GlossaryScope) {
     const currentCategory = scope.categories.find((category) => category.id === activeArticle.categoryId)
@@ -1285,25 +1282,27 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
               </div>
             </header>
             {pinOverview && <div className="glossaryArticlePinnedOverview">{overview}</div>}
-            <GlossaryArticleDocument
-              ref={articleDocumentRef}
-              key={activeArticle.id}
-              userId={userId}
-              apiPath={apiPath}
-              draftScopeId={draftScopeId}
-              article={activeArticle}
-              articleOptions={articleOptions}
-              editable={articleEditing}
-              onChange={articleChanged}
-              onOpenArticle={(id) => void openArticle(id)}
-              headings={headings}
-              onSelectHeading={(index) => scrollToArticleHeading(index, true)}
-              onOpenTableOfContents={() => setMobileArticleTocOpen(true)}
-              onToggleMode={() => void toggleArticleMode()}
-              onError={onError}
-              saveStatusHost={saveStatusHost}
-              overview={pinOverview ? undefined : overview}
-            />
+            <Suspense fallback={<TadpoleLoadingState className="glossaryDocumentState" label={t('glossary.loadingArticle')} />}>
+              <GlossaryArticleDocument
+                ref={articleDocumentRef}
+                key={activeArticle.id}
+                userId={userId}
+                apiPath={apiPath}
+                draftScopeId={draftScopeId}
+                article={activeArticle}
+                articleOptions={articleOptions}
+                editable={articleEditing}
+                onChange={articleChanged}
+                onOpenArticle={(id) => void openArticle(id)}
+                headings={headings}
+                onSelectHeading={(index) => scrollToArticleHeading(index, true)}
+                onOpenTableOfContents={() => setMobileArticleTocOpen(true)}
+                onToggleMode={() => void toggleArticleMode()}
+                onError={onError}
+                saveStatusHost={saveStatusHost}
+                overview={pinOverview ? undefined : overview}
+              />
+            </Suspense>
           </main>
         </div>
         <MobileLibraryActionSheet
@@ -1509,7 +1508,11 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
           {articlePage.initials.map((letter) => <button key={letter} type="button" className={`spaceButton ${initial === letter ? 'active' : ''}`} onClick={() => setInitial(letter)}>{letter}</button>)}
         </nav>
         <div className="glossaryResults">
-          {articlePage.items.length === 0 ? (
+          {articleListStatus === 'loading' ? (
+            <TadpoleLoadingState className="glossaryDocumentState" label={t('glossary.loading')} />
+          ) : articleListStatus === 'failed' ? (
+            <p role="status">{t('glossary.loadFailed')}</p>
+          ) : articlePage.items.length === 0 ? (
             <div className="glossaryEmpty"><Icon name="notebook-light" /><h2>{t('glossary.emptyTitle')}</h2><p>{t('glossary.emptyLead')}</p></div>
           ) : (
             <div className={`glossaryCards ${layout}`}>
@@ -1759,7 +1762,7 @@ export function GlossaryPage({ userId, apiPath, draftScopeId, initialArticleId, 
               <label className="dialogField"><span>{t('glossary.searchIcons')}</span><input value={iconSearch} onChange={(event) => { setIconSearch(event.target.value); setIconLimit(ICON_PAGE_SIZE) }} /></label>
               <div className="glossaryIconChooser">
                 <div className="glossaryIconPicker">
-                  {filteredCategoryIcons.slice(0, iconLimit).map(([id, Component]) => <button key={id} type="button" className={`spaceButton ${categoryIcon === id ? 'active' : ''}`} aria-label={t('glossary.selectIcon')} aria-pressed={categoryIcon === id} onClick={() => setCategoryIcon(id)}><Component aria-hidden="true" /></button>)}
+                  {filteredCategoryIcons.slice(0, iconLimit).map((id) => <button key={id} type="button" className={`spaceButton ${categoryIcon === id ? 'active' : ''}`} aria-label={t('glossary.selectIcon')} aria-pressed={categoryIcon === id} onClick={() => setCategoryIcon(id)}><GlossaryGameIcon name={id} /></button>)}
                 </div>
                 {filteredCategoryIcons.length > iconLimit && <button type="button" className="glossaryLoadMoreIcons spaceButton" onClick={() => setIconLimit((limit) => limit + ICON_PAGE_SIZE)}>{t('glossary.loadMoreIcons')}</button>}
                 <small className="glossaryIconAttribution">

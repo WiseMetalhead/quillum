@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { apiRequest } from '../../api/client'
 import { Icon, type IconName } from '../../icons/Icon'
 import type { WorkspaceSearchResult } from '../../types'
+import { mergeWorkspaceSearchResults, type WorkspaceSearchSource } from './workspaceSearchConfig'
 import type {
   ActiveContextualWorkspaceSearch,
   ContextualWorkspaceSearchResult,
@@ -17,13 +18,12 @@ const SEARCH_ICONS: Record<WorkspaceSearchResult['kind'], IconName> = {
 }
 
 type Props = {
-  endpoint: string
+  sources: readonly WorkspaceSearchSource[]
   kinds: ReadonlyArray<WorkspaceSearchResult['kind']>
   placeholder: string
   emptyMessage: string
   onSelect: (result: WorkspaceSearchResult) => void
   contextualSearch?: ActiveContextualWorkspaceSearch | null
-  showAuthor?: boolean
   presentation: 'header' | 'mobileOverlay'
   clearOnSelect?: boolean
   disabled?: boolean
@@ -47,13 +47,12 @@ type ResultRowProps = {
 }
 
 export function WorkspaceSearch({
-  endpoint,
+  sources,
   kinds,
   placeholder,
   emptyMessage,
   onSelect,
   contextualSearch = null,
-  showAuthor = false,
   presentation,
   clearOnSelect = false,
   disabled = false,
@@ -63,7 +62,7 @@ export function WorkspaceSearch({
   const [localQuery, setLocalQuery] = useState('')
   const [results, setResults] = useState<WorkspaceSearchResult[]>([])
   const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'all' | 'partial' | null>(null)
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -97,7 +96,7 @@ export function WorkspaceSearch({
       updateQuery('')
       setResults([])
       setActiveIndex(-1)
-      setFailed(false)
+      setFailed(null)
       setLoading(false)
     }
     onSelect(result)
@@ -136,7 +135,7 @@ export function WorkspaceSearch({
       setOnline(navigator.onLine)
       setActiveIndex(-1)
       setResults([])
-      setFailed(false)
+      setFailed(null)
       setLoading(false)
     }
     window.addEventListener('online', updateOnlineState)
@@ -154,28 +153,24 @@ export function WorkspaceSearch({
     const timer = window.setTimeout(async () => {
       if (requestVersion !== requestVersionRef.current) return
       setLoading(true)
-      try {
+      const responses = await Promise.allSettled(sources.map(async ({ endpoint, accessMode }) => {
         const payload = await apiRequest<{ results: WorkspaceSearchResult[] }>(
           `${endpoint}?q=${encodeURIComponent(normalizedQuery)}`,
-          { signal: controller.signal },
+          { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) },
         )
-        if (requestVersion !== requestVersionRef.current) return
-        setResults(payload.results)
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-        if (requestVersion !== requestVersionRef.current) return
-        setFailed(true)
-      } finally {
-        if (!controller.signal.aborted && requestVersion === requestVersionRef.current) {
-          setLoading(false)
-        }
-      }
+        return payload.results.map((result) => ({ ...result, accessMode }))
+      }))
+      if (controller.signal.aborted || requestVersion !== requestVersionRef.current) return
+      const merged = mergeWorkspaceSearchResults(responses)
+      setResults(merged.results)
+      setFailed(merged.failure)
+      setLoading(false)
     }, 250)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [disabled, endpoint, globalSearchReady, normalizedQuery, online])
+  }, [disabled, globalSearchReady, normalizedQuery, online, sources])
 
   useEffect(() => {
     if (!open) return
@@ -222,7 +217,7 @@ export function WorkspaceSearch({
     return [
       t(`dashboard.searchKinds.${result.kind}`),
       result.kind !== 'manuscript' ? result.contextTitle : '',
-      showAuthor ? result.authorName ?? '' : '',
+      result.accessMode === 'editor' ? result.authorName ?? '' : '',
     ].filter(Boolean).join(' · ')
   }
 
@@ -243,6 +238,9 @@ export function WorkspaceSearch({
     )
   }
 
+  const partialSearchError = (
+    <p className="workspaceSearchState" role="status">{t('dashboard.searchPartialFailed')}</p>
+  )
   const showResults = !disabled && open && normalizedQuery.length >= minimumQueryLength
 
   return (
@@ -270,7 +268,7 @@ export function WorkspaceSearch({
             updateQuery(event.target.value)
             setActiveIndex(-1)
             setResults([])
-            setFailed(false)
+            setFailed(null)
             setLoading(false)
             setOpen(true)
           }}
@@ -331,10 +329,13 @@ export function WorkspaceSearch({
                     <p className="workspaceSearchState" role="status">{t('dashboard.searchOffline')}</p>
                   ) : loading ? (
                     <p className="workspaceSearchState" role="status">{t('dashboard.searchLoading')}</p>
-                  ) : failed ? (
+                  ) : failed === 'all' ? (
                     <p className="workspaceSearchState" role="status">{t('dashboard.searchFailed')}</p>
-                  ) : orderedGlobalResults.length ? (
-                    orderedGlobalResults.map(renderGlobalResult)
+                  ) : orderedGlobalResults.length || failed === 'partial' ? (
+                    <>
+                      {failed === 'partial' && partialSearchError}
+                      {orderedGlobalResults.map(renderGlobalResult)}
+                    </>
                   ) : (
                     <p className="workspaceSearchState" role="status">{emptyMessage}</p>
                   )}
@@ -345,20 +346,25 @@ export function WorkspaceSearch({
             <p className="workspaceSearchState" role="status">{t('dashboard.searchOffline')}</p>
           ) : loading ? (
             <p className="workspaceSearchState" role="status">{t('dashboard.searchLoading')}</p>
-          ) : failed ? (
+          ) : failed === 'all' ? (
             <p className="workspaceSearchState" role="status">{t('dashboard.searchFailed')}</p>
-          ) : orderedGlobalResults.length === 0 ? (
+          ) : orderedGlobalResults.length === 0 && !failed ? (
             <p className="workspaceSearchState" role="status">{emptyMessage}</p>
-          ) : kinds.map((kind) => {
-            const kindResults = orderedGlobalResults.filter((result) => result.kind === kind)
-            if (!kindResults.length) return null
-            return (
-              <div className="workspaceSearchGroup" role="group" aria-label={t(`dashboard.searchGroups.${kind}`)} key={kind}>
-                <strong className="workspaceSearchGroupTitle">{t(`dashboard.searchGroups.${kind}`)}</strong>
-                {kindResults.map(renderGlobalResult)}
-              </div>
-            )
-          })}
+          ) : (
+            <>
+              {failed === 'partial' && partialSearchError}
+              {kinds.map((kind) => {
+                const kindResults = orderedGlobalResults.filter((result) => result.kind === kind)
+                if (!kindResults.length) return null
+                return (
+                  <div className="workspaceSearchGroup" role="group" aria-label={t(`dashboard.searchGroups.${kind}`)} key={kind}>
+                    <strong className="workspaceSearchGroupTitle">{t(`dashboard.searchGroups.${kind}`)}</strong>
+                    {kindResults.map(renderGlobalResult)}
+                  </div>
+                )
+              })}
+            </>
+          )}
         </div>
       )}
     </div>

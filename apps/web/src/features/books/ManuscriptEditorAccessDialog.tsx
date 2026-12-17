@@ -16,6 +16,7 @@ import type {
 
 type Props = {
   manuscript: Manuscript
+  onCountChange: (manuscriptId: string, count: number) => void
   onClose: () => void
   onError: (error: string) => void
   onMessage: (message: string) => void
@@ -31,6 +32,7 @@ function identityInitial(identity: EditorGrantIdentity) {
 
 export function ManuscriptEditorAccessDialog({
   manuscript,
+  onCountChange,
   onClose,
   onError,
   onMessage,
@@ -110,6 +112,7 @@ export function ManuscriptEditorAccessDialog({
         },
       )
       applyState(payload)
+      onCountChange(manuscript.id, payload.grants.length)
       onMessage(t('editorAccess.granted'))
     } catch (error) {
       onError(error instanceof Error ? error.message : t('editorAccess.grantFailed'))
@@ -128,6 +131,7 @@ export function ManuscriptEditorAccessDialog({
         { method: 'DELETE' },
       )
       applyState(payload)
+      onCountChange(manuscript.id, payload.grants.length)
       onMessage(t('editorAccess.revoked'))
     } catch (error) {
       onError(error instanceof Error ? error.message : t('editorAccess.revokeFailed'))

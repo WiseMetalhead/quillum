@@ -60,6 +60,7 @@ class User(AbstractUser):
     start_page = models.CharField(
         max_length=16, choices=START_PAGE_CHOICES, default=START_PAGE_MANUSCRIPTS
     )
+    last_opened_manuscript = models.UUIDField(null=True, blank=True, editable=False)
     last_author_manuscript = models.UUIDField(null=True, blank=True, editable=False)
     last_editor_manuscript = models.UUIDField(null=True, blank=True, editable=False)
     tier = models.CharField(max_length=16, choices=TIER_CHOICES, default=TIER_NOVICE)

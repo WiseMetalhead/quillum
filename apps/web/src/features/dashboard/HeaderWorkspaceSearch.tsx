@@ -3,29 +3,28 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../icons/Icon'
 import type { WorkspaceSearchResult } from '../../types'
+import type { WorkspaceSearchSource } from './workspaceSearchConfig'
 import { useMobileViewport } from '../shared/useMobileViewport'
 import { useActiveContextualWorkspaceSearch } from './useContextualWorkspaceSearch'
 import { WorkspaceSearch } from './WorkspaceSearch'
 
 type Props = {
-  endpoint: string
+  sources: readonly WorkspaceSearchSource[]
   kinds: ReadonlyArray<WorkspaceSearchResult['kind']>
   placeholder: string
   emptyMessage: string
   onSelect: (result: WorkspaceSearchResult) => void
   onOpen?: () => void
-  showAuthor?: boolean
   disabled?: boolean
 }
 
 export function HeaderWorkspaceSearch({
-  endpoint,
+  sources,
   kinds,
   placeholder,
   emptyMessage,
   onSelect,
   onOpen,
-  showAuthor = false,
   disabled = false,
 }: Props) {
   const { t } = useTranslation()
@@ -99,13 +98,12 @@ export function HeaderWorkspaceSearch({
     return (
       <WorkspaceSearch
         key={contextualSearch?.key ?? 'workspace'}
-        endpoint={endpoint}
+        sources={sources}
         kinds={kinds}
         placeholder={placeholder}
         emptyMessage={emptyMessage}
         onSelect={onSelect}
         contextualSearch={contextualSearch}
-        showAuthor={showAuthor}
         presentation="header"
         clearOnSelect
         disabled={disabled}
@@ -151,13 +149,12 @@ export function HeaderWorkspaceSearch({
             <Icon name="close-light" />
           </button>
           <WorkspaceSearch
-            endpoint={endpoint}
+            sources={sources}
             kinds={kinds}
             placeholder={placeholder}
             emptyMessage={emptyMessage}
             onSelect={selectMobileResult}
             onEscape={closeMobileSearch}
-            showAuthor={showAuthor}
             presentation="mobileOverlay"
             clearOnSelect
           />

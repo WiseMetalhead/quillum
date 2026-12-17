@@ -5,45 +5,42 @@ import {
   MANUSCRIPTS_PATH,
   authenticatedAppPath,
   authenticatedEntryPath,
-  authorWorkspaceRequiredForPath,
   canonicalAppPath,
   sectionFromPath,
   seriesRouteFromPath,
-  workspaceStartPath,
 } from '../src/appRoutes.ts'
 
-const writer = { feedEnabled: true, isSuperuser: false }
-const editor = { feedEnabled: false, isSuperuser: false }
+import { manuscriptLibrarySectionFromHistory } from '../src/features/books/manuscriptLibraryNavigation.ts'
+
+const writer = { feedEnabled: true, isSuperuser: false, authorWorkspaceEnabled: true }
+const editor = { feedEnabled: false, isSuperuser: false, authorWorkspaceEnabled: false }
 const manuscriptId = 'c85ee872-a0a2-4c0c-824c-6e9a326d483e'
 
-test('both workspaces land on Manuscripts, including from the old home URL', () => {
+test('both roles land on Manuscripts, including from the old home URL', () => {
   for (const path of ['/', '/workspace', '/workspace/', '/books', '/manuscripts/']) {
     assert.equal(canonicalAppPath(path), MANUSCRIPTS_PATH)
   }
   for (const path of ['/', '/workspace', '/login', '/registration', '/forgot-password', '/manuscripts']) {
-    assert.equal(authenticatedAppPath(path, writer, 'author'), MANUSCRIPTS_PATH)
-    assert.equal(authenticatedAppPath(path, editor, 'editor'), MANUSCRIPTS_PATH)
+    assert.equal(authenticatedAppPath(path, writer), MANUSCRIPTS_PATH)
+    assert.equal(authenticatedAppPath(path, editor), MANUSCRIPTS_PATH)
   }
   assert.equal(sectionFromPath(MANUSCRIPTS_PATH), 'manuscripts')
 })
 
-test('library landing retains explicit routes available in the active workspace', () => {
+test('manuscript routes reach permission resolution for either role', () => {
   const overview = `/manuscripts/${manuscriptId}`
   const editorPath = `${overview}/editor`
   for (const path of [overview, `${overview}/boards`, editorPath, '/ideas', '/feed', '/settings']) {
-    assert.equal(authenticatedAppPath(path, writer, 'author'), path)
+    assert.equal(authenticatedAppPath(path, writer), path)
   }
-  assert.equal(authenticatedAppPath(`/books/${manuscriptId}/boards`, writer, 'author'), `${overview}/boards`)
-  assert.equal(authenticatedAppPath(`${overview}/boards`, editor, 'editor'), editorPath)
-  assert.equal(authenticatedAppPath(editorPath, editor, 'editor'), editorPath)
-  assert.equal(authenticatedAppPath('/settings', editor, 'editor'), '/settings')
-  assert.equal(authenticatedAppPath('/admin', { ...editor, isSuperuser: true }, 'editor'), '/admin')
+  assert.equal(authenticatedAppPath(`/books/${manuscriptId}/boards`, writer), `${overview}/boards`)
+  assert.equal(authenticatedAppPath(`${overview}/boards`, editor), `${overview}/boards`)
+  assert.equal(authenticatedAppPath(editorPath, editor), editorPath)
+  assert.equal(authenticatedAppPath('/settings', editor), '/settings')
+  assert.equal(authenticatedAppPath('/admin', { ...editor, isSuperuser: true }), '/admin')
   for (const path of ['/ideas', '/feed', '/admin', `/manuscripts/series/${manuscriptId}`]) {
-    assert.equal(authenticatedAppPath(path, editor, 'editor'), MANUSCRIPTS_PATH)
+    assert.equal(authenticatedAppPath(path, editor), MANUSCRIPTS_PATH)
   }
-  assert.equal(authorWorkspaceRequiredForPath(`/books/${manuscriptId}/boards`), true)
-  assert.equal(authorWorkspaceRequiredForPath(editorPath), false)
-  assert.equal(authorWorkspaceRequiredForPath('/workspace'), false)
 })
 
 test('the Series Glossary has a direct Author route without a manuscript context', () => {
@@ -51,28 +48,58 @@ test('the Series Glossary has a direct Author route without a manuscript context
   const glossary = `${series}/glossary`
   assert.deepEqual(seriesRouteFromPath(series), { seriesId: manuscriptId, view: 'books' })
   assert.deepEqual(seriesRouteFromPath(`${glossary}/`), { seriesId: manuscriptId, view: 'glossary' })
-  assert.equal(authenticatedAppPath(glossary, writer, 'author'), glossary)
-  assert.equal(authenticatedAppPath(glossary, editor, 'editor'), MANUSCRIPTS_PATH)
-  assert.equal(authorWorkspaceRequiredForPath(glossary), true)
+  assert.equal(authenticatedAppPath(glossary, writer), glossary)
+  assert.equal(authenticatedAppPath(glossary, editor), MANUSCRIPTS_PATH)
 })
 
-test('only neutral entry uses the known manuscript in the active workspace', () => {
+test('Manuscripts restores the category of each navigation entry and defaults direct links to All', async () => {
+  for (const section of ['all', 'oneshot', 'book', 'series']) {
+    assert.equal(manuscriptLibrarySectionFromHistory({ librarySection: section }), section)
+  }
+  assert.equal(manuscriptLibrarySectionFromHistory(null), 'all')
+  assert.equal(manuscriptLibrarySectionFromHistory({ librarySection: 'invalid' }), 'all')
+
+  const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8')
+  const openSeries = app.slice(app.indexOf('  function openSeries('), app.indexOf('  function openManuscriptView('))
+  assert.match(openSeries, /pushState\(\{ librarySection: manuscriptLibrarySection \}/)
+  assert.doesNotMatch(openSeries, /setManuscriptLibrarySection/)
+  assert.match(app, /replaceState\(\{ \.\.\.window.history.state, librarySection: nextSection \}/)
+  assert.match(app, /onBack=\{\(\) => openSection\('manuscripts'\)\}/)
+})
+
+test('opening the Series Glossary does not wait for article editing assets or the link picker', async () => {
+  const [app, glossary, icons, styles] = await Promise.all([
+    readFile(new URL('../src/App.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/GlossaryPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/GlossaryCategoryIcon.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/GlossaryPage.css', import.meta.url), 'utf8'),
+  ])
+  assert.match(app, /<SeriesGlossaryBoundary[\s\S]*glossary\.backToSeries/)
+  assert.match(glossary, /lazy\(\(\) => import\('\.\/GlossaryArticleDocument'\)/)
+  assert.match(glossary, /if \(!needsArticleOptions\) return[\s\S]*fetchArticleOptions\(signal\)/)
+  assert.match(glossary, /void fetchScope\(signal\)/)
+  assert.match(glossary, /void fetchArticles\(1, signal\)/)
+  assert.doesNotMatch(icons, /^import .+ from '~icons\/game-icons\//m)
+  assert.match(styles, /\.glossaryPageLoadState \{/)
+})
+
+test('neutral entry uses the account-wide last manuscript and honors its access mode', () => {
   const grantedId = 'c3d2539a-3cae-423e-ad6d-3419aaa2114e'
   const user = {
     ...writer,
     startPage: 'last_manuscript' as const,
-    lastOpenedManuscripts: { author: manuscriptId, editor: grantedId },
+    lastOpenedManuscript: { id: manuscriptId, accessMode: 'owner' as const },
   }
+  const lastShared = { ...user, lastOpenedManuscript: { id: grantedId, accessMode: 'editor' as const } }
   const target = (pathname: string, search = '', hash = '') => ({ pathname, search, hash })
 
-  assert.equal(authenticatedEntryPath(target('/login'), user, 'author'), `/manuscripts/${manuscriptId}`)
-  assert.equal(authenticatedEntryPath(target('/'), user, 'editor'), `/manuscripts/${grantedId}/editor`)
-  assert.equal(workspaceStartPath(user, 'editor'), `/manuscripts/${grantedId}/editor`)
-  assert.equal(workspaceStartPath({ ...user, startPage: 'manuscripts' }, 'author'), MANUSCRIPTS_PATH)
-  assert.equal(workspaceStartPath({ ...user, lastOpenedManuscripts: { author: manuscriptId, editor: null } }, 'editor'), MANUSCRIPTS_PATH)
-  assert.equal(authenticatedEntryPath(target('/manuscripts'), user, 'author'), MANUSCRIPTS_PATH)
-  assert.equal(authenticatedEntryPath(target('/settings', '?tab=account'), user, 'author'), '/settings')
-  assert.equal(authenticatedEntryPath(target(`/manuscripts/${grantedId}/boards`), user, 'author'), `/manuscripts/${grantedId}/boards`)
+  assert.equal(authenticatedEntryPath(target('/login'), user), `/manuscripts/${manuscriptId}`)
+  assert.equal(authenticatedEntryPath(target('/'), lastShared), `/manuscripts/${grantedId}/editor`)
+  assert.equal(authenticatedEntryPath(target('/workspace'), { ...user, lastOpenedManuscript: null }), MANUSCRIPTS_PATH)
+  assert.equal(authenticatedEntryPath(target('/'), { ...user, startPage: 'manuscripts' }), MANUSCRIPTS_PATH)
+  assert.equal(authenticatedEntryPath(target('/manuscripts'), user), MANUSCRIPTS_PATH)
+  assert.equal(authenticatedEntryPath(target('/settings', '?tab=account'), user), '/settings')
+  assert.equal(authenticatedEntryPath(target(`/manuscripts/${grantedId}/boards`), user), `/manuscripts/${grantedId}/boards`)
 })
 
 test('installed app uses the neutral entry and offline retry opens the library', async () => {

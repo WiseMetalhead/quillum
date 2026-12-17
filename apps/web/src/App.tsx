@@ -11,7 +11,6 @@ import type { ApiSupportContext } from './api/client'
 import {
   prefetchAvailableManuscripts,
   prefetchLibraryData,
-  prefetchManuscriptData,
   prefetchFeedData,
   prefetchIdeasData,
   prefetchSeriesData,
@@ -39,13 +38,12 @@ import {
   MANUSCRIPTS_PATH,
   authenticatedAppPath,
   authenticatedEntryPath,
-  authorWorkspaceRequiredForPath,
   canonicalAppPath,
   isDefaultEntryPath,
   manuscriptRouteFromPath,
+  notificationDestination,
   sectionFromPath,
   seriesRouteFromPath,
-  workspaceStartPath,
 } from './appRoutes'
 import { setInterfaceLanguage } from './i18n'
 import './App.css'
@@ -53,13 +51,17 @@ import { AuthViews } from './features/auth/AuthViews'
 import { EditorInvitationPage } from './features/auth/EditorInvitationPage'
 import { parseRequestOptions, serializeCredential } from './features/auth/webauthn'
 import { preloadManuscriptEditor } from './features/books/ManuscriptEditorLoader'
-import type { ManuscriptLibrarySection } from './features/books/manuscriptLibraryNavigation'
+import { manuscriptLibrarySectionFromHistory, type ManuscriptLibrarySection } from './features/books/manuscriptLibraryNavigation'
 import type { ManuscriptSpaceView } from './features/books/ManuscriptSpace'
+import { SeriesGlossaryBoundary } from './features/books/SeriesGlossaryBoundary'
 import { NotificationPanel } from './features/notifications/NotificationPanel'
 import { OnboardingFlow } from './features/onboarding/OnboardingFlow'
 import { HeaderWorkspaceSearch } from './features/dashboard/HeaderWorkspaceSearch'
 import {
   AUTHOR_WORKSPACE_SEARCH_KINDS,
+  COMBINED_SEARCH_SOURCES,
+  EDITOR_SEARCH_SOURCES,
+  OWNER_SEARCH_SOURCES,
   EDITOR_WORKSPACE_SEARCH_KINDS,
 } from './features/dashboard/workspaceSearchConfig'
 import { PWA_UPDATE_EVENT } from './pwa/registerPwa'
@@ -75,14 +77,13 @@ import { Icon } from './icons/Icon'
 import { applyThemePreference, getThemePreference, subscribeThemeChange } from './theme'
 import type {
   AppSection,
-  NotificationKind,
+  ManuscriptAccessMode,
   ServicePageMetadata,
   ServicePagesPayload,
   SessionPayload,
   TwoFactorMethod,
   User,
   ViewState,
-  WorkspaceKind,
   WorkspaceSearchResult,
 } from './types'
 
@@ -106,7 +107,7 @@ function preloadPath(path: string) {
   if (reviewTokenFromPath(path)) {
     preloadPublicReviewPage()
   } else if (seriesRoute?.view === 'glossary') {
-    void loadGlossaryPage()
+    void loadGlossaryPage().catch(() => undefined)
   } else if (seriesRoute) {
     preloadSeriesPage()
   } else if (manuscriptRouteFromPath(path)) {
@@ -131,7 +132,6 @@ function App() {
   const reviewToken = reviewTokenFromPath(window.location.pathname)
   const [view, setView] = useState<ViewState>('loading')
   const [user, setUser] = useState<User | null>(null)
-  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceKind>('author')
   const [openRegistration, setOpenRegistration] = useState(false)
   const [servicePages, setServicePages] = useState<ServicePageMetadata[]>([])
   const [localPasswordLoginEnabled, setLocalPasswordLoginEnabled] = useState(true)
@@ -156,11 +156,14 @@ function App() {
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [twoFactorMethod, setTwoFactorMethod] = useState<TwoFactorMethod | null>(null)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [manuscriptAccessHint, setManuscriptAccessHint] = useState<ManuscriptAccessMode | null>(null)
   const [manuscriptId, setManuscriptId] = useState<string | null>(null)
+  const manuscriptAccessRef = useRef<{ id: string; mode: ManuscriptAccessMode } | null>(null)
+  const [manuscriptAccess, setManuscriptAccess] = useState<{ id: string; mode: ManuscriptAccessMode } | null>(null)
   const [seriesRoute, setSeriesRoute] = useState<ReturnType<typeof seriesRouteFromPath>>(null)
   const isSeriesGlossary = seriesRoute?.view === 'glossary'
   const [manuscriptLibrarySection, setManuscriptLibrarySection] =
-    useState<ManuscriptLibrarySection>('all')
+    useState(() => manuscriptLibrarySectionFromHistory(window.history.state))
   const [manuscriptView, setManuscriptView] = useState<ManuscriptSpaceView>('dashboard')
   const [routeSearch, setRouteSearch] = useState(window.location.search)
   const [showMainNavigation, setShowMainNavigation] = useState(false)
@@ -172,7 +175,9 @@ function App() {
   const mobileMenuRef = useRef<HTMLDivElement>(null)
   const privateMediaUserIdRef = useRef<number | null>(null)
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
-  const authorWorkspaceActive = activeWorkspace === 'author'
+  const canOwn = Boolean(user?.authorWorkspaceEnabled)
+  const canEdit = Boolean(user?.editorWorkspaceEnabled)
+  const ownerManuscript = manuscriptId === manuscriptAccess?.id && manuscriptAccess.mode === 'owner'
 
   const dismissMobileMenu = useCallback(() => {
     const focusedElement = document.activeElement
@@ -250,42 +255,55 @@ function App() {
     return session
   }, [clearError, refreshServicePages])
 
-  const showAuthenticatedRoute = useCallback((path: string, search: string, workspace: WorkspaceKind) => {
+  const showAuthenticatedRoute = useCallback((
+    path: string, search: string, currentUser: User, accessHint: ManuscriptAccessMode | null = null,
+  ) => {
     const nextSection = sectionFromPath(path)
     const manuscript = manuscriptRouteFromPath(path)
     const series = seriesRouteFromPath(path)
     preloadPath(path)
-    if (workspace === 'editor') {
-      if (path === MANUSCRIPTS_PATH) prefetchAvailableManuscripts()
-    } else if (manuscript) {
-      prefetchManuscriptData(manuscript.manuscriptId)
-    } else if (series) {
-      if (series.view === 'books') prefetchSeriesData(series.seriesId)
-    } else if (nextSection === 'manuscripts') {
-      prefetchLibraryData()
+    if (series?.view === 'books') {
+      prefetchSeriesData(series.seriesId)
+    } else if (path === MANUSCRIPTS_PATH) {
+      if (currentUser.authorWorkspaceEnabled) prefetchLibraryData()
+      if (currentUser.editorWorkspaceEnabled) prefetchAvailableManuscripts()
     } else if (nextSection === 'feed') {
       prefetchFeedData()
     } else if (nextSection === 'ideas') {
       prefetchIdeasData()
     }
     setSection(nextSection)
+    if (nextSection === 'manuscripts') {
+      const librarySection = manuscriptLibrarySectionFromHistory(window.history.state)
+      setManuscriptLibrarySection(librarySection === 'series' && !currentUser.authorWorkspaceEnabled ? 'all' : librarySection)
+    }
+    if (manuscriptAccessRef.current?.id !== manuscript?.manuscriptId) {
+      manuscriptAccessRef.current = null
+      setManuscriptAccess(null)
+    }
+    setManuscriptAccessHint(accessHint)
     setManuscriptId(manuscript?.manuscriptId ?? null)
     setSeriesRoute(series)
-    setManuscriptView(manuscript?.view ?? 'dashboard')
+    const grantAlreadyResolved = manuscript && manuscriptAccessRef.current?.id === manuscript.manuscriptId
+      && manuscriptAccessRef.current.mode === 'editor'
+    setManuscriptView(grantAlreadyResolved ? 'editor' : manuscript?.view ?? 'dashboard')
+    if (grantAlreadyResolved && manuscript.view !== 'editor') {
+      window.history.replaceState(window.history.state, '', `${MANUSCRIPTS_PATH}/${manuscript.manuscriptId}/editor${search}${window.location.hash}`)
+    }
     setRouteSearch(search)
     setView('dashboard')
   }, [])
 
-  const showCurrentAuthenticatedRoute = useCallback((currentUser: User, workspace: WorkspaceKind, entering = false) => {
+  const showCurrentAuthenticatedRoute = useCallback((currentUser: User, entering = false) => {
     const { pathname, search, hash } = window.location
     const authPath = ['/login', '/registration', '/forgot-password'].includes(pathname)
     const path = entering
-      ? authenticatedEntryPath(window.location, currentUser, workspace)
-      : authenticatedAppPath(pathname, currentUser, workspace)
+      ? authenticatedEntryPath(window.location, currentUser)
+      : authenticatedAppPath(pathname, currentUser)
     if (path !== pathname) {
-      window.history.replaceState({}, '', authPath ? path : `${path}${search}${hash}`)
+      window.history.replaceState(window.history.state, '', authPath ? path : `${path}${search}${hash}`)
     }
-    showAuthenticatedRoute(path, authPath ? '' : search, workspace)
+    showAuthenticatedRoute(path, authPath ? '' : search, currentUser)
   }, [showAuthenticatedRoute])
 
   const applySession = useCallback((session: SessionPayload) => {
@@ -294,15 +312,14 @@ function App() {
       clearPrivateMediaCache()
       clearApiQueryCache()
       privateMediaUserIdRef.current = sessionUserId
+      manuscriptAccessRef.current = null
+      setManuscriptAccess(null)
     }
     setOpenRegistration(session.openRegistration)
     setLocalPasswordLoginEnabled(session.localPasswordLoginEnabled)
     setOidcEnabled(session.oidcEnabled)
     setOidcProviderName(session.oidcProviderName)
     setUser(session.user)
-    const sessionWorkspace = session.activeWorkspace
-      ?? (session.user?.authorWorkspaceEnabled ? 'author' : 'editor')
-    setActiveWorkspace(sessionWorkspace)
     if (session.user?.onboardingCompleted) {
       void setInterfaceLanguage(session.user.language)
     }
@@ -329,7 +346,7 @@ function App() {
       setRouteSearch('')
       setView('onboarding')
     } else if (session.authenticated && session.user) {
-      showCurrentAuthenticatedRoute(session.user, sessionWorkspace, true)
+      showCurrentAuthenticatedRoute(session.user, true)
     } else if (
       window.location.pathname === '/registration'
       && session.openRegistration
@@ -352,20 +369,7 @@ function App() {
 
     async function loadSession() {
       try {
-        let session = await refreshSession()
-        if (
-          session.authenticated
-          && session.user?.authorWorkspaceEnabled
-          && session.user.editorWorkspaceEnabled
-          && session.activeWorkspace === 'editor'
-          && authorWorkspaceRequiredForPath(window.location.pathname)
-        ) {
-          const switched = await apiRequest<{ user: User; activeWorkspace: WorkspaceKind }>(
-            '/api/auth/workspace/switch/',
-            { method: 'POST', body: JSON.stringify({ workspace: 'author' }) },
-          )
-          session = { ...session, user: switched.user, activeWorkspace: switched.activeWorkspace }
-        }
+        const session = await refreshSession()
         if (active) {
           applySession(session)
         }
@@ -393,9 +397,9 @@ function App() {
   }, [applySession, i18n, refreshSession, reportError, reviewToken])
 
   useEffect(() => {
-    async function handlePopState() {
+    function handlePopState() {
       if (editorOfflineMode && manuscriptId !== null) {
-        window.history.pushState({}, '', `/manuscripts/${manuscriptId}/editor`)
+        window.history.pushState({ librarySection: manuscriptLibrarySection }, '', `/manuscripts/${manuscriptId}/editor`)
         return
       }
       setShowMainNavigation(false)
@@ -455,44 +459,20 @@ function App() {
         dismissMobileMenu()
         return
       }
-      let routeWorkspace = activeWorkspace
-      if (
-        routeWorkspace === 'editor'
-        && user.authorWorkspaceEnabled
-        && authorWorkspaceRequiredForPath(canonicalPath)
-      ) {
-        try {
-          const switched = await apiRequest<{ user: User; activeWorkspace: WorkspaceKind }>(
-            '/api/auth/workspace/switch/',
-            { method: 'POST', body: JSON.stringify({ workspace: 'author' }) },
-          )
-          clearPrivateMediaCache()
-          clearApiQueryCache()
-          setUser(switched.user)
-          setActiveWorkspace(switched.activeWorkspace)
-          routeWorkspace = switched.activeWorkspace
-        } catch (caught) {
-          reportError(caught instanceof Error ? caught.message : t('workspaceSwitcher.failed'))
-          return
-        }
-      }
-      showCurrentAuthenticatedRoute(user, routeWorkspace)
+      showCurrentAuthenticatedRoute(user)
       setProfileMenuOpen(false)
       dismissMobileMenu()
     }
-    const onPopState = () => void handlePopState()
-    window.addEventListener('popstate', onPopState)
-    return () => window.removeEventListener('popstate', onPopState)
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
   }, [
-    activeWorkspace,
     dismissMobileMenu,
     editorOfflineMode,
     localPasswordLoginEnabled,
     manuscriptId,
+    manuscriptLibrarySection,
     openRegistration,
-    reportError,
     showCurrentAuthenticatedRoute,
-    t,
     user,
   ])
 
@@ -505,8 +485,24 @@ function App() {
     }
   }, [dismissMobileMenu])
 
+  const handleManuscriptAccessResolved = useCallback((id: string, mode: ManuscriptAccessMode) => {
+    const route = manuscriptRouteFromPath(canonicalAppPath(window.location.pathname))
+    if (route?.manuscriptId !== id) return
+    const access = { id, mode }
+    manuscriptAccessRef.current = access
+    setManuscriptAccess(access)
+    if (mode === 'editor' && route.view !== 'editor') {
+      setManuscriptView('editor')
+      window.history.replaceState(window.history.state, '', `${MANUSCRIPTS_PATH}/${id}/editor${window.location.search}${window.location.hash}`)
+    }
+  }, [])
+
   const handleEditorAccessLost = useCallback(() => {
     clearPrivateMediaCache()
+    clearApiQueryCache()
+    manuscriptAccessRef.current = null
+    setManuscriptAccess(null)
+    setManuscriptLibrarySection('all')
     setEditorOfflineMode(false)
     setSection('manuscripts')
     setManuscriptId(null)
@@ -521,8 +517,8 @@ function App() {
     clearMessage()
     clearError()
     window.history.replaceState({}, '', MANUSCRIPTS_PATH)
-    showAuthenticatedRoute(MANUSCRIPTS_PATH, '', activeWorkspace)
-  }, [activeWorkspace, clearError, clearMessage, showAuthenticatedRoute])
+    showAuthenticatedRoute(MANUSCRIPTS_PATH, '', nextUser)
+  }, [clearError, clearMessage, showAuthenticatedRoute])
 
   useEffect(() => {
     if (!profileMenuOpen) {
@@ -584,12 +580,8 @@ function App() {
   function applyAuthenticatedUser(
     nextUser: User,
     allowInvitationReturn = true,
-    nextWorkspace?: WorkspaceKind,
   ) {
-    const authenticatedWorkspace = nextWorkspace
-      ?? (nextUser.authorWorkspaceEnabled ? 'author' : 'editor')
     setUser(nextUser)
-    setActiveWorkspace(authenticatedWorkspace)
     if (nextUser.onboardingCompleted) {
       void setInterfaceLanguage(nextUser.language)
     }
@@ -614,67 +606,12 @@ function App() {
     if (!allowInvitationReturn) {
       window.history.replaceState({}, '', MANUSCRIPTS_PATH)
     }
-    showCurrentAuthenticatedRoute(nextUser, authenticatedWorkspace, true)
+    showCurrentAuthenticatedRoute(nextUser, allowInvitationReturn)
   }
 
-  async function navigateNotification(path: string, kind: NotificationKind) {
-    const url = new URL(path, window.location.origin)
-    const explicitWorkspace = url.searchParams.get('workspace')
-    url.searchParams.delete('workspace')
-    const destination = `${url.pathname}${url.search}${url.hash}`
-    let targetWorkspace: WorkspaceKind | null = explicitWorkspace === 'author' || explicitWorkspace === 'editor'
-      ? explicitWorkspace
-      : null
-    if (!targetWorkspace && kind.startsWith('service.editor_manuscript_access_')) {
-      targetWorkspace = 'editor'
-    } else if (
-      !targetWorkspace
-      && (
-        kind.startsWith('user.')
-        || kind.startsWith('service.audio_transcription_')
-        || kind === 'service.review_share_expired'
-      )
-    ) {
-      targetWorkspace = 'author'
-    } else if (!targetWorkspace && authorWorkspaceRequiredForPath(url.pathname)) {
-      targetWorkspace = 'author'
-    }
-    const targetAvailable = targetWorkspace === 'author'
-      ? user?.authorWorkspaceEnabled
-      : targetWorkspace === 'editor'
-        ? user?.editorWorkspaceEnabled
-        : false
-    if (targetWorkspace && targetAvailable && targetWorkspace !== activeWorkspace) {
-      await switchWorkspace(targetWorkspace, destination)
-      return
-    }
-    window.history.pushState({}, '', destination)
+  function navigateNotification(path: string) {
+    window.history.pushState({}, '', notificationDestination(path, window.location.origin))
     window.dispatchEvent(new PopStateEvent('popstate'))
-  }
-
-  async function switchWorkspace(nextWorkspace: WorkspaceKind, destination?: string) {
-    if (editorOfflineMode || nextWorkspace === activeWorkspace) return
-    clearError()
-    try {
-      const payload = await apiRequest<{ user: User; activeWorkspace: WorkspaceKind }>(
-        '/api/auth/workspace/switch/',
-        { method: 'POST', body: JSON.stringify({ workspace: nextWorkspace }) },
-      )
-      clearPrivateMediaCache()
-      clearApiQueryCache()
-      setUser(payload.user)
-      setActiveWorkspace(payload.activeWorkspace)
-      setProfileMenuOpen(false)
-      setShowMainNavigation(false)
-      dismissMobileMenu()
-      const destinationUrl = new URL(destination ?? workspaceStartPath(payload.user, payload.activeWorkspace), window.location.origin)
-      const targetPath = authenticatedAppPath(destinationUrl.pathname, payload.user, payload.activeWorkspace)
-      setManuscriptLibrarySection('all')
-      window.history.pushState({}, '', `${targetPath}${destinationUrl.search}${destinationUrl.hash}`)
-      showAuthenticatedRoute(targetPath, destinationUrl.search, payload.activeWorkspace)
-    } catch (caught) {
-      reportError(caught instanceof Error ? caught.message : t('workspaceSwitcher.failed'))
-    }
   }
 
   async function handleRegistration(event: FormEvent<HTMLFormElement>) {
@@ -887,23 +824,15 @@ function App() {
     window.history.pushState({}, '', '/login')
   }
 
-  function openSection(nextSection: AppSection) {
+  function openSection(nextSection: AppSection, librarySection = manuscriptLibrarySection) {
     if (editorOfflineMode) return
-    if (
-      activeWorkspace === 'editor'
-      && (nextSection === 'ideas' || nextSection === 'feed')
-      && user?.authorWorkspaceEnabled
-    ) {
-      void switchWorkspace('author', `/${nextSection}`)
-      return
-    }
-    if (activeWorkspace === 'editor' && (nextSection === 'ideas' || nextSection === 'feed')) {
+    if (!canOwn && (nextSection === 'ideas' || nextSection === 'feed')) {
       nextSection = 'manuscripts'
     }
     if (nextSection === 'manuscripts') {
       preloadManuscriptsPage()
-      if (authorWorkspaceActive) prefetchLibraryData()
-      else prefetchAvailableManuscripts()
+      if (canOwn) prefetchLibraryData()
+      if (canEdit) prefetchAvailableManuscripts()
     } else if (nextSection === 'feed') {
       preloadFeedPage()
       prefetchFeedData()
@@ -916,12 +845,15 @@ function App() {
       setProfileMenuOpen(false)
       setShowMainNavigation(false)
       dismissMobileMenu()
+      manuscriptAccessRef.current = null
+      setManuscriptAccess(null)
       setManuscriptId(null)
       setSeriesRoute(null)
       setSection(nextSection)
       setView('dashboard')
       setRouteSearch('')
-      window.history.pushState({}, '', `/${nextSection}`)
+      if (nextSection === 'manuscripts') setManuscriptLibrarySection(librarySection)
+      window.history.pushState({ librarySection }, '', `/${nextSection}`)
     }
     if (
       window.matchMedia('(min-width: 861px)').matches
@@ -933,69 +865,44 @@ function App() {
     completeNavigation()
   }
 
-  function openManuscript(nextManuscriptId: string) {
-    preloadManuscriptSpace()
-    if (authorWorkspaceActive) prefetchManuscriptData(nextManuscriptId)
+  function navigateManuscript(
+    nextId: string, nextView: ManuscriptSpaceView, query = '', accessHint: ManuscriptAccessMode | null = null,
+  ) {
+    const path = `${MANUSCRIPTS_PATH}/${nextId}${nextView === 'dashboard' ? '' : `/${nextView}`}`
     setProfileMenuOpen(false)
     setShowMainNavigation(false)
     dismissMobileMenu()
-    setSection('manuscripts')
-    setSeriesRoute(null)
-    setManuscriptId(nextManuscriptId)
-    const nextView: ManuscriptSpaceView = authorWorkspaceActive ? 'dashboard' : 'editor'
-    setManuscriptView(nextView)
-    setRouteSearch('')
-    window.history.pushState({}, '', `/manuscripts/${nextManuscriptId}${nextView === 'editor' ? '/editor' : ''}`)
+    window.history.pushState({ librarySection: manuscriptLibrarySection }, '', `${path}${query}`)
+    if (user) showAuthenticatedRoute(path, query, user, accessHint)
+  }
+
+  function openManuscript(nextId: string, mode: ManuscriptAccessMode = 'owner') {
+    navigateManuscript(nextId, mode === 'editor' ? 'editor' : 'dashboard', '', mode)
+  }
+
+  function selectManuscriptLibrarySection(nextSection: ManuscriptLibrarySection) {
+    setManuscriptLibrarySection(nextSection)
+    window.history.replaceState({ ...window.history.state, librarySection: nextSection }, '')
   }
 
   function openManuscriptLibrarySection(nextSection: ManuscriptLibrarySection) {
-    setManuscriptLibrarySection(nextSection)
-    openSection('manuscripts')
-  }
-
-  function openEditorDocument(nextManuscriptId: string, itemId: string | null) {
-    preloadManuscriptSpace()
-    preloadManuscriptEditor()
-    if (authorWorkspaceActive) prefetchManuscriptData(nextManuscriptId)
-    setProfileMenuOpen(false)
-    setShowMainNavigation(false)
-    dismissMobileMenu()
-    setSection('manuscripts')
-    setSeriesRoute(null)
-    setManuscriptId(nextManuscriptId)
-    setManuscriptView('editor')
-    const query = itemId ? `?item=${encodeURIComponent(itemId)}` : ''
-    setRouteSearch(query)
-    window.history.pushState({}, '', `/manuscripts/${nextManuscriptId}/editor${query}`)
+    openSection('manuscripts', nextSection)
   }
 
   function openWorkspaceSearchResult(result: WorkspaceSearchResult) {
     if (result.kind === 'manuscript') {
-      openManuscript(result.manuscriptId)
+      openManuscript(result.manuscriptId, result.accessMode)
       return
     }
     if (result.kind === 'document') {
-      openEditorDocument(result.manuscriptId, result.itemId ?? null)
+      preloadManuscriptEditor()
+      const query = result.itemId ? `?item=${encodeURIComponent(result.itemId)}` : ''
+      navigateManuscript(result.manuscriptId, 'editor', query, result.accessMode)
       return
     }
-    preloadManuscriptSpace()
-    prefetchManuscriptData(result.manuscriptId)
-    setProfileMenuOpen(false)
-    setShowMainNavigation(false)
-    dismissMobileMenu()
-    setSection('manuscripts')
-    setSeriesRoute(null)
-    setManuscriptId(result.manuscriptId)
     const nextView = result.kind === 'note' ? 'boards' : 'glossary'
     const parameter = result.kind === 'note' ? 'note' : 'article'
-    const query = `?${parameter}=${encodeURIComponent(result.id)}`
-    setManuscriptView(nextView)
-    setRouteSearch(query)
-    window.history.pushState(
-      {},
-      '',
-      `/manuscripts/${result.manuscriptId}/${nextView}${query}`,
-    )
+    navigateManuscript(result.manuscriptId, nextView, `?${parameter}=${encodeURIComponent(result.id)}`)
   }
 
   function openSeries(nextSeriesId: string, nextView: 'books' | 'glossary' = 'books') {
@@ -1006,11 +913,12 @@ function App() {
     setShowMainNavigation(false)
     dismissMobileMenu()
     setSection('manuscripts')
-    setManuscriptLibrarySection('series')
+    manuscriptAccessRef.current = null
+    setManuscriptAccess(null)
     setManuscriptId(null)
     setSeriesRoute({ seriesId: nextSeriesId, view: nextView })
     setRouteSearch('')
-    window.history.pushState({}, '', path)
+    window.history.pushState({ librarySection: manuscriptLibrarySection }, '', path)
   }
 
   function openManuscriptView(nextView: ManuscriptSpaceView) {
@@ -1019,13 +927,13 @@ function App() {
     }
     setShowMainNavigation(false)
     dismissMobileMenu()
-    if (!authorWorkspaceActive) nextView = 'editor'
+    if (!ownerManuscript) nextView = 'editor'
     setManuscriptView(nextView)
     const path = nextView === 'dashboard'
       ? `/manuscripts/${manuscriptId}`
       : `/manuscripts/${manuscriptId}/${nextView}`
     setRouteSearch('')
-    window.history.pushState({}, '', path)
+    window.history.pushState({ librarySection: manuscriptLibrarySection }, '', path)
   }
 
   const hasDisplayName = Boolean(user?.displayName.trim())
@@ -1048,11 +956,11 @@ function App() {
     setSection('manuscripts')
     setRouteSearch('')
     if (user?.onboardingCompleted) {
-      showAuthenticatedRoute(MANUSCRIPTS_PATH, '', activeWorkspace)
+      showAuthenticatedRoute(MANUSCRIPTS_PATH, '', user)
     } else {
       setView(user ? 'onboarding' : 'login')
     }
-  }, [activeWorkspace, showAuthenticatedRoute, user])
+  }, [showAuthenticatedRoute, user])
 
   async function copyErrorToClipboard() {
     if (!error) return
@@ -1093,9 +1001,9 @@ function App() {
         onClick={() => openSection('manuscripts')}
       >
         <Icon name="documents-light" className="navIcon" />
-        {t(authorWorkspaceActive ? 'app.manuscripts' : 'editorManuscripts.title')}
+        {t('app.manuscripts')}
       </button>
-      {authorWorkspaceActive && (
+      {canOwn && (
         <>
           <button
             type="button"
@@ -1192,7 +1100,7 @@ function App() {
                     {mainNavigationItems}
                   </div>
                   <div className="manuscriptNavGroup" inert={showMainNavigation}>
-                    {authorWorkspaceActive && (
+                    {ownerManuscript && (
                       <>
                         <button
                           type="button"
@@ -1250,20 +1158,17 @@ function App() {
 
             <div className="headerActions">
               <HeaderWorkspaceSearch
-                key={authorWorkspaceActive ? 'author-search' : 'editor-search'}
-                endpoint={authorWorkspaceActive
-                  ? '/api/manuscripts/dashboard/search/'
-                  : '/api/editor/workspace/search/'}
-                kinds={authorWorkspaceActive
+                key={`${user.id}:${canOwn}:${canEdit}`}
+                sources={canOwn && canEdit ? COMBINED_SEARCH_SOURCES : canOwn ? OWNER_SEARCH_SOURCES : EDITOR_SEARCH_SOURCES}
+                kinds={canOwn
                   ? AUTHOR_WORKSPACE_SEARCH_KINDS
                   : EDITOR_WORKSPACE_SEARCH_KINDS}
-                placeholder={t(authorWorkspaceActive
+                placeholder={t(canOwn
                   ? 'dashboard.searchPlaceholder'
                   : 'editorDashboard.searchPlaceholder')}
-                emptyMessage={t(authorWorkspaceActive
+                emptyMessage={t(canOwn
                   ? 'dashboard.searchEmpty'
                   : 'editorDashboard.searchEmpty')}
-                showAuthor={!authorWorkspaceActive}
                 disabled={editorOfflineMode}
                 onOpen={() => {
                   setProfileMenuOpen(false)
@@ -1306,24 +1211,6 @@ function App() {
                       <span>{displayName}</span>
                       {hasDisplayName && <small>{user.username}</small>}
                     </div>
-                    {user.authorWorkspaceEnabled && user.editorWorkspaceEnabled && (
-                      <>
-                        <button
-                          type="button"
-                          className="dropdownItem workspaceSwitcherItem"
-                          onClick={() => void switchWorkspace(authorWorkspaceActive ? 'editor' : 'author')}
-                        >
-                          <Icon
-                            name={authorWorkspaceActive ? 'mynaui-pen' : 'books-light'}
-                            className="menuIcon"
-                          />
-                          {t(authorWorkspaceActive
-                            ? 'workspaceSwitcher.toEditor'
-                            : 'workspaceSwitcher.toAuthor')}
-                        </button>
-                        <div className="profileDropdownDivider" role="separator" />
-                      </>
-                    )}
                     <button
                       type="button"
                       className="dropdownItem"
@@ -1380,9 +1267,9 @@ function App() {
                         onClick={() => openSection('manuscripts')}
                       >
                         <Icon name="documents-light" />
-                        <span>{t(authorWorkspaceActive ? 'app.manuscripts' : 'editorManuscripts.title')}</span>
+                        <span>{t('app.manuscripts')}</span>
                       </button>
-                      {authorWorkspaceActive && (
+                      {canOwn && (
                         <>
                           <button
                             type="button"
@@ -1412,7 +1299,7 @@ function App() {
                       <>
                         <div className="mobileNavigationDivider" role="separator" />
                         <div className="mobileNavigationGroup">
-                          {authorWorkspaceActive && <>
+                          {ownerManuscript && <>
                           <button
                             type="button"
                             className={`mobileNavigationItem spaceButton ${manuscriptView === 'dashboard' ? 'active' : ''}`}
@@ -1491,22 +1378,6 @@ function App() {
                       role="group"
                       inert={mobileAccountOpen ? undefined : true}
                     >
-                        {user.authorWorkspaceEnabled && user.editorWorkspaceEnabled && (
-                          <>
-                            <button
-                              type="button"
-                              className="mobileNavigationItem mobileWorkspaceSwitcherItem spaceButton"
-                              role="menuitem"
-                              onClick={() => void switchWorkspace(authorWorkspaceActive ? 'editor' : 'author')}
-                            >
-                              <Icon name={authorWorkspaceActive ? 'mynaui-pen' : 'books-light'} />
-                              <span>{t(authorWorkspaceActive
-                                ? 'workspaceSwitcher.toEditor'
-                                : 'workspaceSwitcher.toAuthor')}</span>
-                            </button>
-                            <div className="mobileAccountDivider" role="separator" />
-                          </>
-                        )}
                         <button
                           type="button"
                           className={`mobileNavigationItem spaceButton ${section === 'settings' ? 'active' : ''}`}
@@ -1579,7 +1450,7 @@ function App() {
               <EditorInvitationPage
                 user={user}
                 servicePages={servicePages}
-                onAuthenticated={(nextUser, nextWorkspace) => applyAuthenticatedUser(nextUser, false, nextWorkspace)}
+                onAuthenticated={(nextUser) => applyAuthenticatedUser(nextUser, false)}
               />
             )}
 
@@ -1599,14 +1470,14 @@ function App() {
 
             {view === 'dashboard' && user && section === 'manuscripts' && manuscriptId === null && seriesRoute === null && (
               <ManuscriptsPage
-                key={activeWorkspace}
-                mode={authorWorkspaceActive ? 'owner' : 'editor'}
+                canOwn={canOwn}
+                canEdit={canEdit}
                 onMessage={setMessage}
                 onError={reportError}
                 onOpen={openManuscript}
                 onOpenSeries={openSeries}
                 activeSection={manuscriptLibrarySection}
-                onSelectSection={setManuscriptLibrarySection}
+                onSelectSection={selectManuscriptLibrarySection}
               />
             )}
 
@@ -1623,11 +1494,11 @@ function App() {
               />
             )}
 
-            {view === 'dashboard' && user && authorWorkspaceActive && seriesRoute?.view === 'books' && (
+            {view === 'dashboard' && user && canOwn && seriesRoute?.view === 'books' && (
               <SeriesPage
                 key={seriesRoute.seriesId}
                 seriesId={seriesRoute.seriesId}
-                onBack={() => openManuscriptLibrarySection('series')}
+                onBack={() => openSection('manuscripts')}
                 onSelectSection={openManuscriptLibrarySection}
                 onOpenBook={openManuscript}
                 onOpenSeries={openSeries}
@@ -1637,20 +1508,32 @@ function App() {
               />
             )}
 
-            {view === 'dashboard' && user && authorWorkspaceActive && seriesRoute?.view === 'glossary' && (
-              <GlossaryPage
-                key={seriesRoute.seriesId}
-                userId={user.id}
-                apiPath={`/api/manuscripts/series/${seriesRoute.seriesId}/glossary`}
-                draftScopeId={`series:${seriesRoute.seriesId}`}
-                initialArticleId={new URLSearchParams(routeSearch).get('article')}
-                onBackToSeries={() => openSeries(seriesRoute.seriesId)}
-                onError={reportError}
-              />
+            {view === 'dashboard' && user && canOwn && seriesRoute?.view === 'glossary' && (
+              <SeriesGlossaryBoundary key={seriesRoute.seriesId} fallback={(
+                <div className="seriesGlossaryRouteError" role="status">
+                  <p>{t('glossary.loadFailed')}</p>
+                  <button type="button" className="spaceButton" onClick={() => window.location.reload()}>
+                    {t('common.retry')}
+                  </button>
+                  <button type="button" className="spaceButton" onClick={() => openSeries(seriesRoute.seriesId)}>
+                    {t('glossary.backToSeries')}
+                  </button>
+                </div>
+              )}>
+                <GlossaryPage
+                  userId={user.id}
+                  apiPath={`/api/manuscripts/series/${seriesRoute.seriesId}/glossary`}
+                  draftScopeId={`series:${seriesRoute.seriesId}`}
+                  initialArticleId={new URLSearchParams(routeSearch).get('article')}
+                  onBackToSeries={() => openSeries(seriesRoute.seriesId)}
+                  onError={reportError}
+                />
+              </SeriesGlossaryBoundary>
             )}
 
             {view === 'dashboard' && user && manuscriptId !== null && (
               <ManuscriptSpace
+                key={`${user.id}:${manuscriptId}:${canOwn}:${canEdit}`}
                 userId={user.id}
                 manuscriptId={manuscriptId}
                 view={manuscriptView}
@@ -1659,7 +1542,10 @@ function App() {
                 onMessage={setMessage}
                 onViewChange={openManuscriptView}
                 onOfflineModeChange={handleEditorOfflineModeChange}
-                accessMode={authorWorkspaceActive ? 'owner' : 'editor'}
+                canOwn={canOwn}
+                canEdit={canEdit}
+                accessHint={manuscriptAccessHint}
+                onAccessResolved={handleManuscriptAccessResolved}
                 onAccessLost={handleEditorAccessLost}
               />
             )}

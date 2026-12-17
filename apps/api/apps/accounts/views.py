@@ -91,7 +91,7 @@ from .services import delete_account_data
 from .sessions import revoke_user_sessions
 from .tiers import image_upload_limit, user_tier_payload
 from .timezones import validate_timezone_name
-from .workspace_landing import last_opened_manuscripts
+from .workspace_landing import last_opened_manuscript, last_opened_manuscripts
 
 User = get_user_model()
 AVATAR_ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
@@ -135,6 +135,7 @@ def user_payload(user):
     feed_available = author_workspace_enabled and regional_enabled
     news_enabled = feed_available and has_enabled_news_sources(user)
     contests_enabled = feed_available and has_enabled_contest_sources(user)
+    recent_manuscripts = last_opened_manuscripts(user)
     return {
         "id": user.id,
         "username": user.get_username(),
@@ -145,7 +146,8 @@ def user_payload(user):
         "timezone": user.timezone,
         "theme": user.theme,
         "startPage": user.start_page,
-        "lastOpenedManuscripts": last_opened_manuscripts(user),
+        "lastOpenedManuscripts": recent_manuscripts,
+        "lastOpenedManuscript": last_opened_manuscript(user, recent_manuscripts),
         "tier": user.tier,
         "authorName": user.author_name,
         "authorEmail": user.author_email,

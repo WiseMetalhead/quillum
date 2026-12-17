@@ -8,6 +8,7 @@ import { ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import type { Manuscript } from './ManuscriptTypes'
 import { BookNavigator } from './BookNavigator'
+import { EditorContentsPanel } from './EditorContentsPanel'
 import type { BookTree } from './BookNavigator'
 import {
   annotationsEndpoint,
@@ -133,6 +134,10 @@ const CONTENTS_COLLAPSED_BREAKPOINT = 1110
 const INSPECTOR_REPLACES_CONTENTS_BREAKPOINT = 1450
 const RESPONSIVE_EDITOR_MIN_WIDTH = 560
 
+function contentsCollapsed(width: number, inspectorOpen: boolean) {
+  return width <= (inspectorOpen ? INSPECTOR_REPLACES_CONTENTS_BREAKPOINT : CONTENTS_COLLAPSED_BREAKPOINT)
+}
+
 export type EditorDocument = {
   id: string
   content: JSONContent
@@ -220,6 +225,7 @@ export function ManuscriptEditorPage({
   const [inspectorWidth, setInspectorWidth] = useState(INSPECTOR_MIN_WIDTH)
   const [scaffoldWidth, setScaffoldWidth] = useState(0)
   const [mobileContentsOpen, setMobileContentsOpen] = useState(false)
+  const [edgeContentsOpen, setEdgeContentsOpen] = useState(false)
   const scaffoldRef = useRef<HTMLDivElement>(null)
   const conflictDialogRef = useRef<HTMLElement>(null)
   const stopResizeRef = useRef<(() => void) | null>(null)
@@ -317,9 +323,8 @@ export function ManuscriptEditorPage({
       const editorMinimum = nextScaffoldWidth <= RESPONSIVE_LAYOUT_BREAKPOINT
         ? RESPONSIVE_EDITOR_MIN_WIDTH
         : EDITOR_MIN_WIDTH
-      const contentsCollapsed = nextScaffoldWidth <= CONTENTS_COLLAPSED_BREAKPOINT
-        || (inspectorOpen && nextScaffoldWidth <= INSPECTOR_REPLACES_CONTENTS_BREAKPOINT)
-      const contentsReserved = contentsCollapsed
+      const collapsed = contentsCollapsed(nextScaffoldWidth, inspectorOpen)
+      const contentsReserved = collapsed
         ? 0
         : contentsWidth + RESIZER_WIDTH
       let overflow = contentsReserved + editorMinimum + INSPECTOR_RAIL_WIDTH
@@ -328,7 +333,7 @@ export function ManuscriptEditorPage({
       if (overflow <= 0) return
       const nextInspector = Math.max(INSPECTOR_MIN_WIDTH, inspectorWidth - overflow)
       overflow -= inspectorWidth - nextInspector
-      const nextContents = contentsCollapsed
+      const nextContents = collapsed
         ? contentsWidth
         : Math.max(CONTENTS_MIN_WIDTH, contentsWidth - overflow)
       if (nextInspector !== inspectorWidth) setInspectorWidth(nextInspector)
@@ -675,7 +680,7 @@ export function ManuscriptEditorPage({
     const editorMinimum = scaffoldWidth <= RESPONSIVE_LAYOUT_BREAKPOINT
       ? RESPONSIVE_EDITOR_MIN_WIDTH
       : EDITOR_MIN_WIDTH
-    const contentsReserved = scaffoldWidth <= CONTENTS_COLLAPSED_BREAKPOINT
+    const contentsReserved = contentsCollapsed(scaffoldWidth, inspectorOpen)
       ? 0
       : contentsWidth + RESIZER_WIDTH
     const reservedWidth = side === 'contents'
@@ -768,6 +773,7 @@ export function ManuscriptEditorPage({
 
   async function openBookDocument(itemId: string) {
     setMobileContentsOpen(false)
+    setEdgeContentsOpen(false)
     if (itemId === selectedItemId) return
     const generation = await editorRef.current?.prepareVersionAction()
     if (generation === null) return
@@ -943,7 +949,14 @@ export function ManuscriptEditorPage({
         <div className="editorLocalSaveWarning" role="status">{t('editorShell.offlineLocalError')}</div>
       )}
 
-      <aside className={`contentsPanel ${mobileContentsOpen ? 'mobileOpen' : ''}`} inert={offlineMode ? true : undefined}>
+      <EditorContentsPanel
+        disabled={offlineMode}
+        mobileOpen={mobileContentsOpen}
+        edgeEnabled={manuscript.kind === 'book' && !offlineMode && !isMobileViewport
+          && scaffoldWidth > 0 && contentsCollapsed(scaffoldWidth, inspectorOpen)}
+        edgeOpen={edgeContentsOpen}
+        onEdgeChange={setEdgeContentsOpen}
+      >
         <header>
           <h2>{t('editorShell.tableOfContents')}</h2>
           {!registeredEditor && <div className="contentsAddControl">
@@ -1018,7 +1031,7 @@ export function ManuscriptEditorPage({
           <Icon name="arrow-left-1" />
           <span>{t('editorShell.collapseContents')}</span>
         </button>
-      </aside>
+      </EditorContentsPanel>
       {mobileContentsOpen && <div className="editorContentsBackdrop" role="presentation" onPointerDown={() => setMobileContentsOpen(false)} />}
 
       {!registeredEditor && createKind && (

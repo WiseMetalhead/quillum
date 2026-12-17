@@ -11,6 +11,7 @@ import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { useMobileViewport } from '../shared/useMobileViewport'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
 import type { PlannerItem, PlannerTask, PlannerTaskPriority } from './PlannerTypes'
+import './PlannerTasks.css'
 
 type Props = {
   manuscriptId: string

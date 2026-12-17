@@ -40,6 +40,20 @@ test('density applies to library and editor controls without scaling manuscript 
   }
 })
 
+test('editor tasks load their shared styles without opening the Planner route', async () => {
+  const [tasks, styles, inspector] = await Promise.all([
+    source('features/books/PlannerTasks.tsx'),
+    source('features/books/PlannerTasks.css'),
+    source('features/books/EditorTasksPanel.css'),
+  ])
+  assert.match(tasks, /import '\.\/PlannerTasks\.css'/)
+  assert.match(styles, /^\.plannerTasks \{[^}]*display: flex;/m)
+  assert.match(styles, /button\.plannerAddTask \{[^}]*background: var\(--color-action-primary\)/)
+  assert.match(styles, /\.plannerTaskEmpty \{[^}]*display: grid;/)
+  assert.match(styles, /\.plannerItemFormGrid \{[^}]*display: grid;/)
+  assert.match(inspector, /\.plannerTasks\.editorTasks \{[^}]*border: 0;/)
+})
+
 test('desktop Planner overrides retain the same toolbar height and sidebar as Boards', async () => {
   const [shell, shared, boards, planner] = await Promise.all([
     source('styles/shell.css'),

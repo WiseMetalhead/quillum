@@ -155,7 +155,7 @@ export function EditorNotesPanel({ manuscriptId, selectedItemId, onError }: Prop
           <button type="button" className={`spaceButton ${scope === 'all' ? 'active' : ''}`} onClick={() => setScope('all')}>{t('notes.allNotes')}</button>
           <button type="button" className={`spaceButton ${scope === 'linked' ? 'active' : ''}`} onClick={() => setScope('linked')}>{t('notes.linkedNotes')}</button>
         </div>
-        <button type="button" className="plannerAddTask editorAddNoteButton spaceButton" onClick={() => { setActiveNote(null); setEditing(true) }}>
+        <button type="button" className="editorAddNoteButton spaceButton" onClick={() => { setActiveNote(null); setEditing(true) }}>
           <Icon name="document-light" /> {t('notes.addNote')}
         </button>
       </header>

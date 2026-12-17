@@ -91,15 +91,17 @@ async function parseApiPayload<T>(response: Response): Promise<T & ApiPayload> {
 export async function apiRequest<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
   lastApiErrorSupport = null
   const { invalidateQueryCache = true, ...requestInit } = init
+  const headers = new Headers(requestInit.headers)
+  const method = (requestInit.method ?? 'GET').toUpperCase()
+  if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+    if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+    if (!headers.has('X-CSRFToken')) headers.set('X-CSRFToken', getCookie('csrftoken'))
+  }
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     ...requestInit,
     cache: API_REQUEST_CACHE,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCookie('csrftoken'),
-      ...requestInit.headers,
-    },
+    headers,
   })
 
   const payload = await parseApiPayload<T>(response)

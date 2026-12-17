@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -23,19 +23,13 @@ import { EditorDocumentSkeleton } from './EditorSkeleton'
 import type { EditorPreferences } from './EditorPreferences'
 import { CommentsPanel } from './CommentsPanel'
 import type { AnnotationDraft, DocumentAnnotation } from './Annotations'
-import { VersionsPanel } from './VersionsPanel'
-import { EditorTasksPanel } from './EditorTasksPanel'
-import { EditorNotesPanel } from './EditorNotesPanel'
-import { GlossaryInspectorPanel } from './GlossaryInspectorPanel'
 import type { PlannerData } from './PlannerTypes'
 import { ActionDialog } from '../shared/ActionDialog'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { useMobileViewport } from '../shared/useMobileViewport'
-import { ReviewShareDialog, type ReviewShareScopeOption } from './ReviewShareDialog'
-import { ManuscriptExportDialog } from './ManuscriptExportDialog'
+import type { ReviewShareScopeOption } from './ReviewShareDialog'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
-import { DocumentComparison } from './DocumentComparison'
 import {
   contentHash,
   createOfflineDocument,
@@ -45,6 +39,14 @@ import {
 } from './OfflineDocuments'
 import type { EditorConnectionState, OfflineDocument } from './OfflineDocuments'
 import { illustrationProjection } from './IllustrationProjection'
+
+const VersionsPanel = lazy(() => import('./VersionsPanel').then((module) => ({ default: module.VersionsPanel })))
+const EditorTasksPanel = lazy(() => import('./EditorTasksPanel').then((module) => ({ default: module.EditorTasksPanel })))
+const EditorNotesPanel = lazy(() => import('./EditorNotesPanel').then((module) => ({ default: module.EditorNotesPanel })))
+const GlossaryInspectorPanel = lazy(() => import('./GlossaryInspectorPanel').then((module) => ({ default: module.GlossaryInspectorPanel })))
+const ReviewShareDialog = lazy(() => import('./ReviewShareDialog').then((module) => ({ default: module.ReviewShareDialog })))
+const ManuscriptExportDialog = lazy(() => import('./ManuscriptExportDialog').then((module) => ({ default: module.ManuscriptExportDialog })))
+const DocumentComparison = lazy(() => import('./DocumentComparison').then((module) => ({ default: module.DocumentComparison })))
 
 const inspectorTools = [
   { id: 'Comments', icon: 'dialog-2-light', labelKey: 'editorShell.comments' },
@@ -176,7 +178,14 @@ export function ManuscriptEditorPage({
   const [inspectorOpen, setInspectorOpen] = useState(initialAnnotationId !== null)
   const [document, setDocument] = useState<EditorDocument | null>(null)
   const [bookTree, setBookTree] = useState<BookTree | null>(null)
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(initialDocumentItemId)
+  const [bookTreeFailed, setBookTreeFailed] = useState(false)
+  const [loadedItemId, setLoadedItemId] = useState<string | null>()
+  const [requestedItemId, setRequestedItemId] = useState<string | null>(initialDocumentItemId)
+  const selectedItemId = bookTree?.items.find((item) => item.id === requestedItemId && item.kind === 'document')?.id
+    ?? bookTree?.items.find((item) => item.kind === 'document')?.id
+    ?? null
+  const awaitingBookTree = manuscript.kind === 'book' && !bookTree && !bookTreeFailed
+  const hasDocument = manuscript.kind === 'oneshot' || selectedItemId !== null
   const [createLocationId, setCreateLocationId] = useState<string | null>(null)
   const [addMenuOpen, setAddMenuOpen] = useState(false)
   const [createKind, setCreateKind] = useState<'folder' | 'document' | null>(null)
@@ -185,12 +194,14 @@ export function ManuscriptEditorPage({
   const [preferences, setPreferences] = useState<EditorPreferences | null>(null)
   const [annotations, setAnnotations] = useState<DocumentAnnotation[]>([])
   const [taskPlanner, setTaskPlanner] = useState<PlannerData | null>(null)
+  const [taskPlannerLoading, setTaskPlannerLoading] = useState(true)
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | null>(initialAnnotationId)
   const [annotationDraft, setAnnotationDraft] = useState<AnnotationDraft | null>(null)
   const [annotationPositions, setAnnotationPositions] = useState<Record<string, number>>({})
   const [annotationPositionsReady, setAnnotationPositionsReady] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
+  const documentLoading = hasDocument && (loading || (!loadFailed && loadedItemId !== selectedItemId))
   const [initialOfflineDocument, setInitialOfflineDocument] = useState<OfflineDocument | null>(null)
   const [connectionState, setConnectionState] = useState<EditorConnectionState>('online')
   const [conflict, setConflict] = useState<{
@@ -246,7 +257,7 @@ export function ManuscriptEditorPage({
     parameters.delete('inspector')
     parameters.delete('annotation')
     const search = parameters.toString()
-    window.history.replaceState({}, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
   }, [initialAnnotationId, initialDialog])
 
   useEffect(() => {
@@ -261,7 +272,7 @@ export function ManuscriptEditorPage({
   useEffect(() => {
     if (routeDocumentRef.current !== initialDocumentItemId) {
       routeDocumentRef.current = initialDocumentItemId
-      setSelectedItemId(initialDocumentItemId)
+      setRequestedItemId(initialDocumentItemId)
     }
   }, [initialDocumentItemId])
 
@@ -328,51 +339,74 @@ export function ManuscriptEditorPage({
   }, [contentsWidth, inspectorOpen, inspectorWidth])
 
   useEffect(() => {
-    let active = true
+    if (manuscript.kind !== 'book') return
+    const controller = new AbortController()
+    void apiRequest<{ tree: BookTree }>(manuscriptTreeEndpoint(manuscript.id, accessMode), {
+      signal: controller.signal,
+    }).then(({ tree }) => {
+      if (!controller.signal.aborted) setBookTree(tree)
+    }).catch((err: unknown) => {
+      if (controller.signal.aborted) return
+      if (registeredEditor && err instanceof ApiError && err.status === 404) {
+        onAccessLost?.()
+        return
+      }
+      setBookTreeFailed(true)
+      onError(err instanceof Error ? err.message : i18n.t('editorShell.loadDocumentFailed'))
+    })
+    return () => controller.abort()
+  }, [accessMode, i18n, manuscript.id, manuscript.kind, onAccessLost, onError, registeredEditor])
+
+  useEffect(() => {
+    if (registeredEditor || isMobileViewport) return
+    const controller = new AbortController()
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    void apiRequest<{ planner: PlannerData }>(
+      `/api/manuscripts/${manuscript.id}/planner/?timezone=${encodeURIComponent(timezone)}`,
+      { signal: controller.signal },
+    ).then(({ planner }) => {
+      if (!controller.signal.aborted) setTaskPlanner(planner)
+    }).catch((err: unknown) => {
+      if (!controller.signal.aborted) {
+        onError(err instanceof Error ? err.message : i18n.t('editorShell.loadTasksFailed'))
+      }
+    }).finally(() => {
+      if (!controller.signal.aborted) setTaskPlannerLoading(false)
+    })
+    return () => controller.abort()
+  }, [i18n, isMobileViewport, manuscript.id, onError, registeredEditor])
+
+  useEffect(() => {
+    if (!hasDocument) return
+    const controller = new AbortController()
+    const { signal } = controller
     async function loadDocument() {
       setLoading(true)
       setLoadFailed(false)
       try {
-        let documentItemId = selectedItemId
-        if (manuscript.kind === 'book') {
-          const treePayload = await apiRequest<{ tree: BookTree }>(
-            manuscriptTreeEndpoint(manuscript.id, accessMode),
-          )
-          if (!treePayload.tree.items.some((item) => item.id === documentItemId && item.kind === 'document')) {
-            documentItemId = treePayload.tree.items.find((item) => item.kind === 'document')?.id ?? null
-            if (documentItemId) setSelectedItemId(documentItemId)
-          }
-          setBookTree(treePayload.tree)
-          if (!documentItemId) throw new Error('book_has_no_documents')
-        }
-        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-        const [documentPayload, preferencesPayload, annotationsPayload, storedOfflineDocument, taskPlannerPayload] = await Promise.all([
+        const documentItemId = selectedItemId
+        const [documentPayload, preferencesPayload, annotationsPayload, storedOfflineDocument] = await Promise.all([
           apiRequest<{ document: EditorDocument }>(
-            documentEndpoint(manuscript, documentItemId, accessMode),
+            documentEndpoint(manuscript, documentItemId, accessMode), { signal },
           ),
           apiRequest<{ preferences: EditorPreferences }>(
-            registeredEditor ? '/api/editor/preferences/' : '/api/manuscripts/editor-preferences/',
+            registeredEditor ? '/api/editor/preferences/' : '/api/manuscripts/editor-preferences/', { signal },
           ),
           apiRequest<{ items: DocumentAnnotation[] }>(
-            annotationsEndpoint(manuscript, documentItemId, accessMode),
+            annotationsEndpoint(manuscript, documentItemId, accessMode), { signal },
           ),
           (registeredEditor ? Promise.resolve(null) : getOfflineDocument(userId, manuscript.id, documentItemId)).catch(() => {
-            onError('offline_storage_failed')
-            return null
-          }),
-          (registeredEditor ? Promise.resolve(null) : apiRequest<{ planner: PlannerData }>(
-            `/api/manuscripts/${manuscript.id}/planner/?timezone=${encodeURIComponent(timezone)}`,
-          )).catch((err) => {
-            onError(err instanceof Error ? err.message : i18n.t('editorShell.loadTasksFailed'))
+            if (!signal.aborted) onError('offline_storage_failed')
             return null
           }),
         ])
-        if (active) {
+        if (!signal.aborted) {
           let editorDocument = documentPayload.document
           let recoveredDocument = storedOfflineDocument
           if (storedOfflineDocument && documentPayload.document.syncMode === 'collaborative') {
             const serverHash = await contentHash(documentPayload.document.content)
             const localHash = await contentHash(storedOfflineDocument.content)
+            if (signal.aborted) return
             if (localHash === serverHash) {
               await deleteOfflineDocument(userId, manuscript.id, documentItemId)
               recoveredDocument = null
@@ -384,6 +418,7 @@ export function ManuscriptEditorPage({
           } else if (storedOfflineDocument) {
             const serverHash = await contentHash(documentPayload.document.content)
             const localHash = await contentHash(storedOfflineDocument.content)
+            if (signal.aborted) return
             if (
               storedOfflineDocument.lastAttemptHash
               && storedOfflineDocument.lastAttemptHash === serverHash
@@ -412,14 +447,15 @@ export function ManuscriptEditorPage({
               setConnectionState('conflict')
             }
           }
+          if (signal.aborted) return
           setDocument(editorDocument)
+          setLoadedItemId(documentItemId)
           setInitialOfflineDocument(recoveredDocument)
           setPreferences(preferencesPayload.preferences)
           setAnnotations(annotationsPayload.items)
-          setTaskPlanner(taskPlannerPayload?.planner ?? null)
         }
       } catch (err) {
-        if (active) {
+        if (!signal.aborted) {
           if (registeredEditor && err instanceof ApiError && err.status === 404) {
             onAccessLost?.()
             return
@@ -428,14 +464,12 @@ export function ManuscriptEditorPage({
           onError(err instanceof Error ? err.message : i18n.t('editorShell.loadDocumentFailed'))
         }
       } finally {
-        if (active) setLoading(false)
+        if (!signal.aborted) setLoading(false)
       }
     }
     void loadDocument()
-    return () => {
-      active = false
-    }
-  }, [accessMode, i18n, manuscript, onAccessLost, onError, registeredEditor, selectedItemId, userId])
+    return () => controller.abort()
+  }, [accessMode, hasDocument, i18n, manuscript, onAccessLost, onError, registeredEditor, selectedItemId, userId])
 
   useEffect(() => {
     if (registeredEditor) return
@@ -737,7 +771,7 @@ export function ManuscriptEditorPage({
     if (itemId === selectedItemId) return
     const generation = await editorRef.current?.prepareVersionAction()
     if (generation === null) return
-    setSelectedItemId(itemId)
+    setRequestedItemId(itemId)
   }
 
   async function openExportDialog() {
@@ -800,7 +834,7 @@ export function ManuscriptEditorPage({
         },
       )
       const next = await refreshBookTree()
-      if (payload.item.kind === 'document') setSelectedItemId(payload.item.id)
+      if (payload.item.kind === 'document') setRequestedItemId(payload.item.id)
       setBookTree(next)
       return true
     } catch (err) {
@@ -832,7 +866,7 @@ export function ManuscriptEditorPage({
       })
       const next = await refreshBookTree()
       if (action === 'trash' && itemId === selectedItemId) {
-        setSelectedItemId(next.items.find((item) => item.kind === 'document')?.id ?? null)
+        setRequestedItemId(next.items.find((item) => item.kind === 'document')?.id ?? null)
       }
     } catch (err) {
       onError(err instanceof Error ? err.message : i18n.t(action === 'trash' ? 'editorShell.trashItemFailed' : 'editorShell.restoreItemFailed'))
@@ -1030,9 +1064,9 @@ export function ManuscriptEditorPage({
         disabled={offlineMode}
       />
 
-      {loading ? (
+      {awaitingBookTree || documentLoading ? (
         <EditorDocumentSkeleton />
-      ) : loadFailed || !document || !preferences ? (
+      ) : loadFailed || !hasDocument || !document || !preferences ? (
         <main className="editorPanel editorLoadingState">{t('editorShell.documentOpenFailed')}</main>
       ) : (
         <DocumentEditor
@@ -1089,46 +1123,52 @@ export function ManuscriptEditorPage({
       )}
 
       {!registeredEditor && shareDialogOpen && reviewShareScopeOptions.length > 0 && (
-        <ReviewShareDialog
-          manuscriptId={manuscript.id}
-          scopeOptions={reviewShareScopeOptions}
-          onClose={() => setShareDialogOpen(false)}
-          onError={onError}
-          onMessage={onMessage}
-        />
+        <Suspense fallback={null}>
+          <ReviewShareDialog
+            manuscriptId={manuscript.id}
+            scopeOptions={reviewShareScopeOptions}
+            onClose={() => setShareDialogOpen(false)}
+            onError={onError}
+            onMessage={onMessage}
+          />
+        </Suspense>
       )}
 
       {!registeredEditor && exportDialogOpen && (
-        <ManuscriptExportDialog
-          manuscript={manuscript}
-          onClose={() => setExportDialogOpen(false)}
-          onError={onError}
-          onMessage={onMessage}
-        />
+        <Suspense fallback={null}>
+          <ManuscriptExportDialog
+            manuscript={manuscript}
+            onClose={() => setExportDialogOpen(false)}
+            onError={onError}
+            onMessage={onMessage}
+          />
+        </Suspense>
       )}
 
       {mobileVersionsOpen && isMobileViewport && !offlineMode && (
-        <VersionsPanel
-          mobilePresentation
-          manuscriptId={manuscript.id}
-          documentItemId={selectedItemId}
-          manuscriptKind={manuscript.kind}
-          prepareVersionAction={async () => (
-            await editorRef.current?.prepareVersionAction() ?? null
-          )}
-          onRestored={(restoredDocument, restoredAnnotations) => {
-            setDocument(restoredDocument)
-            setAnnotations(restoredAnnotations)
-            setActiveAnnotationId(null)
-            setAnnotationDraft(null)
-            setAnnotationPositions({})
-            setAnnotationPositionsReady(false)
-          }}
-          onError={onError}
-          onClose={() => setMobileVersionsOpen(false)}
-          accessMode={accessMode}
-          onAccessLost={onAccessLost}
-        />
+        <Suspense fallback={null}>
+          <VersionsPanel
+            mobilePresentation
+            manuscriptId={manuscript.id}
+            documentItemId={selectedItemId}
+            manuscriptKind={manuscript.kind}
+            prepareVersionAction={async () => (
+              await editorRef.current?.prepareVersionAction() ?? null
+            )}
+            onRestored={(restoredDocument, restoredAnnotations) => {
+              setDocument(restoredDocument)
+              setAnnotations(restoredAnnotations)
+              setActiveAnnotationId(null)
+              setAnnotationDraft(null)
+              setAnnotationPositions({})
+              setAnnotationPositionsReady(false)
+            }}
+            onError={onError}
+            onClose={() => setMobileVersionsOpen(false)}
+            accessMode={accessMode}
+            onAccessLost={onAccessLost}
+          />
+        </Suspense>
       )}
 
       {isMobileViewport && !offlineMode && (mobileCommentsOpen || annotationDraft) && (
@@ -1193,80 +1233,84 @@ export function ManuscriptEditorPage({
               </button>
             </header>
             <div className="inspectorPanelBody">
-              {offlineMode ? (
-                <div className="inspectorEmptyState">
-                  <span>{t('editorShell.offlineMode')}</span>
-                  <p>{t('editorShell.offlineToolsLead')}</p>
-                </div>
-              ) : activeInspectorTool === 'Comments' ? (
-                <CommentsPanel
-                  manuscriptId={manuscript.id}
-                  documentItemId={selectedItemId}
-                  manuscriptKind={manuscript.kind}
-                  annotations={sortedAnnotations}
-                  activeAnnotationId={activeAnnotationId}
-                  draft={annotationDraft}
-                  onStartAnnotation={() => {
-                    if (!editorRef.current?.startAnnotation()) onError('annotation_selection_required')
-                  }}
-                  onCancelDraft={() => setAnnotationDraft(null)}
-                  onCreated={annotationCreated}
-                  onAnnotationChange={updateAnnotation}
-                  onDeleteAnnotation={async (annotationId) => (
-                    await editorRef.current?.deleteAnnotation(annotationId) ?? false
-                  )}
-                  onActivate={activateAnnotation}
-                  onError={onError}
-                  accessMode={accessMode}
-                  onAccessLost={onAccessLost}
-                />
-              ) : activeInspectorTool === 'Drafts / Revisions' ? (
-                <VersionsPanel
-                  manuscriptId={manuscript.id}
-                  documentItemId={selectedItemId}
-                  manuscriptKind={manuscript.kind}
-                  prepareVersionAction={async () => (
-                    await editorRef.current?.prepareVersionAction() ?? null
-                  )}
-                  onRestored={(restoredDocument, restoredAnnotations) => {
-                    setDocument(restoredDocument)
-                    setAnnotations(restoredAnnotations)
-                    setActiveAnnotationId(null)
-                    setAnnotationDraft(null)
-                    setAnnotationPositions({})
-                    setAnnotationPositionsReady(false)
-                  }}
-                  onError={onError}
-                  accessMode={accessMode}
-                  onAccessLost={onAccessLost}
-                />
-              ) : activeInspectorTool === 'Tasks' ? (
-                <EditorTasksPanel
-                  manuscriptId={manuscript.id}
-                  selectedItemId={selectedItemId}
-                  planner={taskPlanner}
-                  onChange={setTaskPlanner}
-                  onError={onError}
-                />
-              ) : activeInspectorTool === 'Notes' ? (
-                <EditorNotesPanel
-                  manuscriptId={manuscript.id}
-                  selectedItemId={selectedItemId}
-                  onError={onError}
-                />
-              ) : activeInspectorTool === 'Glossary' ? (
-                <GlossaryInspectorPanel
-                  userId={userId}
-                  manuscript={manuscript}
-                  selectedItemId={selectedItemId}
-                  onError={onError}
-                />
-              ) : (
-                <div className="inspectorEmptyState">
-                  <span>{t(inspectorTools.find((tool) => tool.id === activeInspectorTool)!.labelKey)}</span>
-                  <p>{t('editorShell.unavailableToolLead')}</p>
-                </div>
-              )}
+              <Suspense fallback={<TadpoleLoadingState className="inspectorEmptyState" label={t('common.loading')} />}>
+                {offlineMode ? (
+                  <div className="inspectorEmptyState">
+                    <span>{t('editorShell.offlineMode')}</span>
+                    <p>{t('editorShell.offlineToolsLead')}</p>
+                  </div>
+                ) : activeInspectorTool === 'Comments' ? (
+                  <CommentsPanel
+                    manuscriptId={manuscript.id}
+                    documentItemId={selectedItemId}
+                    manuscriptKind={manuscript.kind}
+                    annotations={sortedAnnotations}
+                    activeAnnotationId={activeAnnotationId}
+                    draft={annotationDraft}
+                    onStartAnnotation={() => {
+                      if (!editorRef.current?.startAnnotation()) onError('annotation_selection_required')
+                    }}
+                    onCancelDraft={() => setAnnotationDraft(null)}
+                    onCreated={annotationCreated}
+                    onAnnotationChange={updateAnnotation}
+                    onDeleteAnnotation={async (annotationId) => (
+                      await editorRef.current?.deleteAnnotation(annotationId) ?? false
+                    )}
+                    onActivate={activateAnnotation}
+                    onError={onError}
+                    accessMode={accessMode}
+                    onAccessLost={onAccessLost}
+                  />
+                ) : activeInspectorTool === 'Drafts / Revisions' ? (
+                  <VersionsPanel
+                    manuscriptId={manuscript.id}
+                    documentItemId={selectedItemId}
+                    manuscriptKind={manuscript.kind}
+                    prepareVersionAction={async () => (
+                      await editorRef.current?.prepareVersionAction() ?? null
+                    )}
+                    onRestored={(restoredDocument, restoredAnnotations) => {
+                      setDocument(restoredDocument)
+                      setAnnotations(restoredAnnotations)
+                      setActiveAnnotationId(null)
+                      setAnnotationDraft(null)
+                      setAnnotationPositions({})
+                      setAnnotationPositionsReady(false)
+                    }}
+                    onError={onError}
+                    accessMode={accessMode}
+                    onAccessLost={onAccessLost}
+                  />
+                ) : activeInspectorTool === 'Tasks' && taskPlannerLoading ? (
+                  <TadpoleLoadingState className="inspectorEmptyState" label={t('common.loading')} />
+                ) : activeInspectorTool === 'Tasks' ? (
+                  <EditorTasksPanel
+                    manuscriptId={manuscript.id}
+                    selectedItemId={selectedItemId}
+                    planner={taskPlanner}
+                    onChange={setTaskPlanner}
+                    onError={onError}
+                  />
+                ) : activeInspectorTool === 'Notes' ? (
+                  <EditorNotesPanel
+                    manuscriptId={manuscript.id}
+                    selectedItemId={selectedItemId}
+                    onError={onError}
+                  />
+                ) : activeInspectorTool === 'Glossary' ? (
+                  <GlossaryInspectorPanel
+                    userId={userId}
+                    manuscript={manuscript}
+                    selectedItemId={selectedItemId}
+                    onError={onError}
+                  />
+                ) : (
+                  <div className="inspectorEmptyState">
+                    <span>{t(inspectorTools.find((tool) => tool.id === activeInspectorTool)!.labelKey)}</span>
+                    <p>{t('editorShell.unavailableToolLead')}</p>
+                  </div>
+                )}
+              </Suspense>
             </div>
           </aside>
         </>
@@ -1308,26 +1352,28 @@ export function ManuscriptEditorPage({
                 <p>{t('editorShell.resolveConflictLead')}</p>
               </div>
             </header>
-            <DocumentComparison
-              ariaLabel={t('editorShell.resolveConflict')}
-              left={{
-                content: conflict.server.content,
-                label: t('documentComparison.serverVersion'),
-                updatedAt: conflict.server.updatedAt,
-              }}
-              right={{
-                content: conflict.local.content,
-                label: t('documentComparison.localVersion'),
-                updatedAt: conflict.local.updatedAt,
-              }}
-              mobileConflictControls={{
-                title: t('editorShell.resolveConflict'),
-                resolving: resolvingConflict,
-                onChoose: (choice) => setPendingConflictChoice(choice === 'left' ? 'server' : 'local'),
-                rightDisabled: !localConflictAllowed,
-              }}
-              assetUrl={registeredEditor ? (assetId) => editorAssetUrl(manuscript.id, assetId) : undefined}
-            />
+            <Suspense fallback={<TadpoleLoadingState label={t('common.loading')} />}>
+              <DocumentComparison
+                ariaLabel={t('editorShell.resolveConflict')}
+                left={{
+                  content: conflict.server.content,
+                  label: t('documentComparison.serverVersion'),
+                  updatedAt: conflict.server.updatedAt,
+                }}
+                right={{
+                  content: conflict.local.content,
+                  label: t('documentComparison.localVersion'),
+                  updatedAt: conflict.local.updatedAt,
+                }}
+                mobileConflictControls={{
+                  title: t('editorShell.resolveConflict'),
+                  resolving: resolvingConflict,
+                  onChoose: (choice) => setPendingConflictChoice(choice === 'left' ? 'server' : 'local'),
+                  rightDisabled: !localConflictAllowed,
+                }}
+                assetUrl={registeredEditor ? (assetId) => editorAssetUrl(manuscript.id, assetId) : undefined}
+              />
+            </Suspense>
             {!localConflictAllowed && <p className="fieldError">{t('editorShell.localConflictIllustrationsChanged')}</p>}
             <footer>
               <button type="button" className="spaceButton secondaryAction" disabled={resolvingConflict} onClick={() => setPendingConflictChoice('server')}>

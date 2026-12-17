@@ -1,14 +1,3 @@
-.manuscriptPageState {
-  min-height: calc(100dvh - var(--app-header-height));
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
-}
-
-.manuscriptDashboardWorkspace .manuscriptPageState.tadpoleLoadingState {
-  background: transparent;
-}
-
 .manuscriptDashboard {
   height: calc(100dvh - var(--app-header-height));
   min-height: 0;

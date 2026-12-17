@@ -10,3 +10,14 @@
 @import "./ManuscriptResponsive.css";
 @import "./ReviewShareDialog.css";
 @import "./ManuscriptExportDialog.css";
+
+.manuscriptPageState {
+  min-height: calc(100dvh - var(--app-header-height));
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+
+.manuscriptDashboardWorkspace .manuscriptPageState.tadpoleLoadingState {
+  background: transparent;
+}

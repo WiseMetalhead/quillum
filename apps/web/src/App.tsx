@@ -71,7 +71,6 @@ import { CookieConsent } from './features/shared/CookieConsent'
 import { clearPrivateMediaCache } from './features/shared/privateMediaCache'
 import { TadpoleLoadingState } from './features/shared/TadpoleLoadingState'
 import { ThemeToggle } from './features/shared/ThemeToggle'
-import { ServicePageView } from './features/service-pages/ServicePageView'
 import { servicePageSlugFromPath } from './features/service-pages/servicePages'
 import { Icon } from './icons/Icon'
 import { applyThemePreference, getThemePreference, subscribeThemeChange } from './theme'
@@ -96,6 +95,9 @@ const ManuscriptSpace = lazy(loadManuscriptSpace)
 const PublicReviewPage = lazy(loadPublicReviewPage)
 const SeriesPage = lazy(loadSeriesPage)
 const SettingsPage = lazy(loadSettingsPage)
+const ServicePageView = lazy(() => import('./features/service-pages/ServicePageView').then((module) => ({
+  default: module.ServicePageView,
+})))
 
 function reviewTokenFromPath(path: string) {
   const match = path.match(/^\/review\/([^/]+)\/?$/)
@@ -104,14 +106,16 @@ function reviewTokenFromPath(path: string) {
 
 function preloadPath(path: string) {
   const seriesRoute = seriesRouteFromPath(path)
+  const manuscriptRoute = manuscriptRouteFromPath(path)
   if (reviewTokenFromPath(path)) {
     preloadPublicReviewPage()
   } else if (seriesRoute?.view === 'glossary') {
     void loadGlossaryPage().catch(() => undefined)
   } else if (seriesRoute) {
     preloadSeriesPage()
-  } else if (manuscriptRouteFromPath(path)) {
+  } else if (manuscriptRoute) {
     preloadManuscriptSpace()
+    if (manuscriptRoute.view === 'editor') preloadManuscriptEditor()
   } else if (path === MANUSCRIPTS_PATH) {
     preloadManuscriptsPage()
   } else if (path === '/feed') {

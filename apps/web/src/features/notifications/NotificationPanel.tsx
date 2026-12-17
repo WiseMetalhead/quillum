@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { API_BASE, apiRequest } from "../../api/client";
@@ -11,8 +11,11 @@ import type {
 import { TadpoleLoadingState } from "../shared/TadpoleLoadingState";
 import { useMobileViewport } from "../shared/useMobileViewport";
 import { groupNotificationItems } from "./notificationGroups";
-import { SafeNotificationMarkdown } from "./SafeNotificationMarkdown";
 import "./NotificationPanel.css";
+
+const SafeNotificationMarkdown = lazy(() => import("./SafeNotificationMarkdown").then((module) => ({
+  default: module.SafeNotificationMarkdown,
+})));
 
 type Props = {
   disabled: boolean;
@@ -122,7 +125,9 @@ function NotificationBody({
       className={`notificationBody ${expanded ? "expanded" : "collapsed"}`}
     >
       {markdown ? (
-        <SafeNotificationMarkdown source={body} />
+        <Suspense fallback={null}>
+          <SafeNotificationMarkdown source={body} />
+        </Suspense>
       ) : (
         <span>{body}</span>
       )}

@@ -4,9 +4,6 @@ import { loadGlossaryPage } from '../../AppPageLoader'
 import { ApiError, apiRequest } from '../../api/client'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import type { Manuscript } from './ManuscriptTypes'
-import { ManuscriptDashboard } from './ManuscriptDashboard'
-import { PlannerPage } from './PlannerPage'
-import { BoardsPage } from './BoardsPage'
 import { EditorScaffoldSkeleton } from './EditorSkeleton'
 import {
   loadManuscriptEditorPage,
@@ -19,6 +16,9 @@ export type ManuscriptSpaceView = 'dashboard' | 'planner' | 'boards' | 'glossary
 
 const ManuscriptEditorPage = lazy(loadManuscriptEditorPage)
 const GlossaryPage = lazy(loadGlossaryPage)
+const ManuscriptDashboard = lazy(() => import('./ManuscriptDashboard').then((module) => ({ default: module.ManuscriptDashboard })))
+const PlannerPage = lazy(() => import('./PlannerPage').then((module) => ({ default: module.PlannerPage })))
+const BoardsPage = lazy(() => import('./BoardsPage').then((module) => ({ default: module.BoardsPage })))
 
 type ManuscriptSpaceProps = {
   userId: number
@@ -132,10 +132,10 @@ export function ManuscriptSpace({
   }, [canEdit, canOwn, i18n, initialAccessHint, manuscriptId, onAccessLost, onAccessResolved, onError])
 
   useEffect(() => {
-    if (!manuscript) return
+    if (!manuscript || effectiveView === 'editor') return
     const timer = window.setTimeout(preloadManuscriptEditor, 250)
     return () => window.clearTimeout(timer)
-  }, [manuscript])
+  }, [effectiveView, manuscript])
 
   if (loadFailed) {
     return <div className="manuscriptPageState">{t('editorShell.manuscriptOpenFailed')}</div>
@@ -160,18 +160,25 @@ export function ManuscriptSpace({
       />
     </Suspense>
   )
+  const loadingView = <TadpoleLoadingState className="manuscriptPageState" label={t('common.loading')} />
   if (view === 'planner') return (
-    <PlannerPage
-      manuscript={manuscript}
-      onManuscriptChange={setManuscript}
-      onError={onError}
-      onOpenEditorDocument={(itemId) => {
-        setEditorTarget({ manuscriptId, itemId })
-        onViewChange('editor')
-      }}
-    />
+    <Suspense fallback={loadingView}>
+      <PlannerPage
+        manuscript={manuscript}
+        onManuscriptChange={setManuscript}
+        onError={onError}
+        onOpenEditorDocument={(itemId) => {
+          setEditorTarget({ manuscriptId, itemId })
+          onViewChange('editor')
+        }}
+      />
+    </Suspense>
   )
-  if (view === 'boards') return <BoardsPage manuscript={manuscript} initialNoteId={routeNoteId} onError={onError} />
+  if (view === 'boards') return (
+    <Suspense fallback={loadingView}>
+      <BoardsPage manuscript={manuscript} initialNoteId={routeNoteId} onError={onError} />
+    </Suspense>
+  )
   if (view === 'glossary') return (
     <Suspense fallback={<TadpoleLoadingState className="manuscriptPageState" label={t('glossary.loading')} />}>
       <GlossaryPage
@@ -184,14 +191,16 @@ export function ManuscriptSpace({
     </Suspense>
   )
   return (
-    <ManuscriptDashboard
-      manuscript={manuscript}
-      onManuscriptChange={setManuscript}
-      onError={onError}
-      onOpenEditorDocument={(itemId) => {
-        setEditorTarget({ manuscriptId, itemId })
-        onViewChange('editor')
-      }}
-    />
+    <Suspense fallback={loadingView}>
+      <ManuscriptDashboard
+        manuscript={manuscript}
+        onManuscriptChange={setManuscript}
+        onError={onError}
+        onOpenEditorDocument={(itemId) => {
+          setEditorTarget({ manuscriptId, itemId })
+          onViewChange('editor')
+        }}
+      />
+    </Suspense>
   )
 }

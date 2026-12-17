@@ -1,8 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { be } from './locales/be'
 import { en } from './locales/en'
-import { ru } from './locales/ru'
 
 export const supportedLanguages = ['en', 'ru', 'be'] as const
 export type SupportedLanguage = (typeof supportedLanguages)[number]
@@ -30,11 +28,47 @@ export function detectedLanguage(): SupportedLanguage {
   return 'en'
 }
 
+const loadCatalog = {
+  ru: () => import('./locales/ru').then((module) => module.ru),
+  be: () => import('./locales/be').then((module) => module.be),
+}
+
+async function initializeInterfaceLanguage() {
+  const preferred = detectedLanguage()
+  const catalog = preferred === 'en' ? null : await loadCatalog[preferred]().catch(() => null)
+  const language = catalog ? preferred : 'en'
+  document.documentElement.lang = language
+  return i18n.use(initReactI18next).init({
+    resources: {
+      en: { translation: en },
+      ...(catalog ? { [preferred]: { translation: catalog } } : {}),
+    },
+    lng: language,
+    fallbackLng: 'en',
+    supportedLngs: [...supportedLanguages],
+    load: 'languageOnly',
+    interpolation: { escapeValue: false },
+    returnNull: false,
+  })
+}
+
+export const interfaceLanguageReady = initializeInterfaceLanguage()
+
+let changeLanguageRequest = 0
+
 export async function setInterfaceLanguage(
   value: string,
   options: { persist?: boolean } = {},
 ): Promise<SupportedLanguage> {
+  const request = ++changeLanguageRequest
+  await interfaceLanguageReady
   const language = normalizeLanguage(value) ?? 'en'
+  if (language !== 'en' && !i18n.hasResourceBundle(language, 'translation')) {
+    const catalog = await loadCatalog[language]().catch(() => null)
+    if (!catalog) return normalizeLanguage(i18n.resolvedLanguage) ?? 'en'
+    i18n.addResourceBundle(language, 'translation', catalog)
+  }
+  if (request !== changeLanguageRequest) return normalizeLanguage(i18n.resolvedLanguage) ?? 'en'
   if (options.persist !== false) {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
   }
@@ -42,22 +76,5 @@ export async function setInterfaceLanguage(
   await i18n.changeLanguage(language)
   return language
 }
-
-const initialLanguage = detectedLanguage()
-document.documentElement.lang = initialLanguage
-
-void i18n.use(initReactI18next).init({
-  resources: {
-    en: { translation: en },
-    ru: { translation: ru },
-    be: { translation: be },
-  },
-  lng: initialLanguage,
-  fallbackLng: 'en',
-  supportedLngs: [...supportedLanguages],
-  load: 'languageOnly',
-  interpolation: { escapeValue: false },
-  returnNull: false,
-})
 
 export default i18n

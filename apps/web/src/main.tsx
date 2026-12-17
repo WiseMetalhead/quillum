@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/noto-sans/wght.css'
 import '@fontsource-variable/noto-sans/wght-italic.css'
-import './i18n'
+import { interfaceLanguageReady } from './i18n'
 import './styles/tokens.css'
 import './styles/typography.css'
 import './styles/scrollbars.css'
@@ -13,12 +13,14 @@ import App from './App.tsx'
 import { ContextualWorkspaceSearchProvider } from './features/dashboard/ContextualWorkspaceSearchProvider.tsx'
 import { registerPwa } from './pwa/registerPwa.ts'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ContextualWorkspaceSearchProvider>
-      <App />
-    </ContextualWorkspaceSearchProvider>
-  </StrictMode>,
-)
+void interfaceLanguageReady.then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ContextualWorkspaceSearchProvider>
+        <App />
+      </ContextualWorkspaceSearchProvider>
+    </StrictMode>,
+  )
 
-registerPwa()
+  registerPwa()
+})

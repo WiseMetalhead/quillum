@@ -1,6 +1,26 @@
-import { defineConfig } from 'vite'
+import compression from 'compression'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import Icons from 'unplugin-icons/vite'
+import { bundleSharedIcons } from './bundleSharedIcons.ts'
+
+function compressDevModules(): Plugin {
+  const modulePrefixes = ['/src/', '/node_modules/', '/@id/', '/@vite/', '/@react-refresh']
+  return {
+    name: 'quillum-compress-dev-modules',
+    apply: 'serve',
+    configureServer(server) {
+      const compress = compression({
+        filter: (request, response) => (
+          modulePrefixes.some((prefix) => request.url?.startsWith(prefix))
+          && compression.filter(request, response)
+        ),
+      })
+      // The middleware supports Connect; its declarations use Express request types.
+      server.middlewares.use(compress as Connect.NextHandleFunction)
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -35,6 +55,8 @@ export default defineConfig({
     },
   },
   plugins: [
+    compressDevModules(),
+    bundleSharedIcons(),
     react(),
     Icons({
       compiler: 'jsx',

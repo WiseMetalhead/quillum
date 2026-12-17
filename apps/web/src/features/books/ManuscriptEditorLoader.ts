@@ -12,5 +12,5 @@ export function loadManuscriptEditorPage(): Promise<EditorPageModule> {
 }
 
 export function preloadManuscriptEditor() {
-  void loadManuscriptEditorPage()
+  void loadManuscriptEditorPage().catch(() => undefined)
 }

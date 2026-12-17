@@ -895,10 +895,10 @@ function LibraryCard({
         {cardContent}
       </button>
       {author && <SharedManuscriptAuthor author={author} />}
+      {editorCount > 0 && (
+        <ManuscriptEditorBadge manuscriptId={item.id} count={editorCount} onCountChange={onEditorCountChange} />
+      )}
       {!readOnly && <div className="manuscriptCardMenu" ref={menuRef}>
-        {editorCount > 0 && (
-          <ManuscriptEditorBadge manuscriptId={item.id} count={editorCount} onCountChange={onEditorCountChange} />
-        )}
         <button type="button" className={`manuscriptCardMenuButton booksButton ${menuOpen ? 'active' : ''}`} aria-label={t('manuscripts.actionsFor', { title: item.title })} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
           <Icon name="menu-dots-light" />
         </button>

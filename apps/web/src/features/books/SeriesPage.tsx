@@ -582,10 +582,10 @@ function SeriesBookCard({
           </time>
         </div>
       </button>
+      {editorCount > 0 && (
+        <ManuscriptEditorBadge manuscriptId={book.id} count={editorCount} onCountChange={onEditorCountChange} />
+      )}
       <div className="manuscriptCardMenu" ref={menuRef}>
-        {editorCount > 0 && (
-          <ManuscriptEditorBadge manuscriptId={book.id} count={editorCount} onCountChange={onEditorCountChange} />
-        )}
         <button type="button" className={`manuscriptCardMenuButton booksButton ${menuOpen ? 'active' : ''}`} aria-label={t('manuscripts.actionsFor', { title: book.title })} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
           <Icon name="menu-dots-light" />
         </button>

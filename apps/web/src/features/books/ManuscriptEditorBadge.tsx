@@ -146,8 +146,10 @@ export function ManuscriptEditorBadge({ manuscriptId, count, onCountChange }: Pr
           }
         }}
       >
-        <Icon name="pen-light" />
-        <span aria-hidden="true">{count > 99 ? '99+' : formatCount.format(count)}</span>
+        <span className="manuscriptEditorBadgeContent" aria-hidden="true">
+          <Icon name="pen-light" />
+          <span>{count > 99 ? '99+' : formatCount.format(count)}</span>
+        </span>
       </button>
       {open && createPortal(
         <div

@@ -457,7 +457,8 @@ def test_owner_cards_count_only_active_editor_grants(client, django_user_model):
         card = next(row for row in client.get(path).json()[key] if row["id"] == str(item.public_id))
         assert card["editorGrantCount"] == 1
         editor_grants = client.get(f"/api/manuscripts/{item.public_id}/editor-grants/").json()
-        assert {grant["editor"]["username"] for grant in editor_grants["grants"]} == {active.username}
+        granted_usernames = {grant["editor"]["username"] for grant in editor_grants["grants"]}
+        assert granted_usernames == {active.username}
 
     ManuscriptEditorGrant.objects.filter(
         manuscript=book, editor_connection=active_connection, revoked_at__isnull=True,

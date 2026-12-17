@@ -89,7 +89,8 @@ def series_payload(series: Series) -> dict:
 def series_book_payload(membership: SeriesMembership) -> dict:
     return {
         **owned_manuscript_payload(
-            membership.manuscript, editor_grant_count=getattr(membership, "editor_grant_count", None)
+            membership.manuscript,
+            editor_grant_count=getattr(membership, "editor_grant_count", None),
         ),
         "seriesPosition": membership.position,
     }

@@ -29,6 +29,7 @@ button.editorAddNoteButton {
   border-radius: 7px;
   color: var(--color-text-on-accent);
   background: var(--color-action-primary);
+  font: inherit;
   font-size: var(--text-size-action-small);
   line-height: var(--text-line-control);
   font-weight: var(--text-weight-bold);

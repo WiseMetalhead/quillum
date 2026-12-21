@@ -10,7 +10,7 @@
     "packages/editor-schema"
   ],
   "devDependencies": {
-    "minimatch": "11.0.13"
+    "minimatch": "11.0.18"
   },
   "overrides": {
     "minimatch": "$minimatch"

@@ -389,13 +389,9 @@
   min-height: 0;
   padding: 14px;
   overflow-wrap: anywhere;
-  font-size: var(--text-size-body-small);
-  line-height: var(--text-line-reading);
 }
 
 .glossaryInspectorReader .glossaryTiptap .tableWrapper {
-  max-width: 100%;
-  overflow-x: auto;
   overscroll-behavior-x: contain;
 }
 
@@ -404,58 +400,13 @@
 }
 
 .glossaryInspectorReader .glossaryCallout {
-  display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
   gap: 8px;
-  align-items: center;
-}
-
-.glossaryInspectorReader .glossaryCalloutIcon {
-  display: grid;
-  place-items: center;
-  color: var(--color-info-600);
 }
 
 .glossaryInspectorReader .glossaryCalloutIcon svg {
   width: 17px;
   height: 17px;
-}
-
-.glossaryInspectorReader .glossaryCalloutContent {
-  min-width: 0;
-}
-
-.glossaryInspectorReader .glossaryCalloutContent > :first-child {
-  margin-top: 0;
-}
-
-.glossaryInspectorReader .glossaryCalloutContent > :last-child {
-  margin-bottom: 0;
-}
-
-.glossaryInspectorReader .glossaryCallout[data-kind='attention'] .glossaryCalloutIcon,
-.glossaryInspectorReader .glossaryCallout[data-kind='note'] .glossaryCalloutIcon {
-  color: var(--color-warning);
-}
-
-.glossaryInspectorReader .glossaryCallout[data-kind='warning'] .glossaryCalloutIcon {
-  color: var(--color-danger);
-}
-
-.glossaryInspectorReader .glossaryCallout[data-kind='check'] .glossaryCalloutIcon,
-.glossaryInspectorReader .glossaryCallout[data-kind='tip'] .glossaryCalloutIcon {
-  color: var(--color-success-strong);
-}
-
-.glossaryInspectorReader .glossaryIllustration {
-  max-width: 100%;
-}
-
-.glossaryInspectorReader .glossaryIllustration img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
 }
 
 .glossaryInspectorOutgoing {

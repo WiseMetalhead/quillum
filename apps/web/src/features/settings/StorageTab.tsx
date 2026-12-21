@@ -629,7 +629,7 @@ export function StorageTab({ onError, onMessage }: StorageTabProps) {
                   <button
                     key={item}
                     type="button"
-                    className={`storageGroupButton storagePickerSecondaryAction spaceButton ${group === item ? 'active' : ''}`}
+                    className={`storageGroupButton spaceButton ${group === item ? 'active' : ''}`}
                     role="tab"
                     aria-selected={group === item}
                     onClick={() => {

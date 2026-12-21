@@ -54,6 +54,29 @@ test('editor tasks load their shared styles without opening the Planner route', 
   assert.match(inspector, /\.plannerTasks\.editorTasks \{[^}]*border: 0;/)
 })
 
+test('glossary articles load rich text styles in the inspector without visiting the glossary page', async () => {
+  const [document, styles, inspector] = await Promise.all([
+    source('features/books/GlossaryArticleDocument.tsx'),
+    source('features/books/GlossaryArticleDocument.css'),
+    source('features/books/GlossaryInspectorPanel.css'),
+  ])
+  assert.match(document, /import '\.\/GlossaryArticleDocument\.css'/)
+  assert.match(styles, /\.glossaryTiptap blockquote \{[^}]*border-left:/)
+  assert.match(styles, /\.glossaryCallout\[data-kind='warning'\] \{[^}]*background:/)
+  assert.match(styles, /\.glossaryTiptap \.tableWrapper \{[^}]*overflow-x: auto;/)
+  assert.match(styles, /\.glossaryTiptap td \{[^}]*border:/)
+  assert.match(inspector, /\.glossaryInspectorReader \.glossaryTiptap \{[^}]*min-height: 0;/)
+})
+
+test('settings controls are independent of admin and image picker styles', async () => {
+  const [admin, storage] = await Promise.all([
+    source('features/admin/AdminPage.css'),
+    source('features/settings/StorageTab.tsx'),
+  ])
+  assert.doesNotMatch(admin, /^\.avatarPreview\b/m)
+  assert.doesNotMatch(storage, /storagePickerSecondaryAction/)
+})
+
 test('desktop Planner overrides retain the same toolbar height and sidebar as Boards', async () => {
   const [shell, shared, boards, planner] = await Promise.all([
     source('styles/shell.css'),

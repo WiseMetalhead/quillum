@@ -1,0 +1,177 @@
+.glossaryDocument {
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface);
+}
+
+.glossaryTiptap {
+  min-height: 360px;
+  padding: 24px clamp(20px, 5vw, 64px);
+  outline: none;
+  color: var(--color-text-primary);
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-reading);
+}
+
+.glossaryTiptap h1,
+.glossaryTiptap h2,
+.glossaryTiptap h3,
+.glossaryTiptap h4,
+.glossaryTiptap h5 {
+  line-height: 1.25;
+}
+
+.glossaryTiptap blockquote {
+  margin-left: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--color-warning);
+  color: var(--color-text-secondary);
+}
+
+.glossaryTiptap hr {
+  border: 0;
+  border-top: 1px solid var(--color-border-strong);
+  margin: 28px 0;
+}
+
+.glossaryTiptap .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.glossaryTiptap table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.glossaryTiptap th,
+.glossaryTiptap td {
+  min-width: 120px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-strong);
+  vertical-align: top;
+}
+
+.glossaryTiptap th {
+  background: var(--color-canvas-subtle);
+}
+
+.glossaryCallout {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  margin: 20px 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-info-600);
+  border-radius: 6px;
+  background: var(--color-info-50);
+}
+
+.glossaryCalloutIcon {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  color: var(--color-info-600);
+}
+
+.glossaryCalloutIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.glossaryCalloutContent {
+  min-width: 0;
+}
+
+.glossaryCalloutContent > :first-child {
+  margin-top: 0;
+}
+
+.glossaryCalloutContent > :last-child {
+  margin-bottom: 0;
+}
+
+.glossaryCallout[data-kind='attention'],
+.glossaryCallout[data-kind='note'] {
+  border-color: var(--color-warning);
+  background: var(--color-warning-surface);
+}
+
+.glossaryCallout[data-kind='attention'] .glossaryCalloutIcon,
+.glossaryCallout[data-kind='note'] .glossaryCalloutIcon {
+  color: var(--color-warning);
+}
+
+.glossaryCallout[data-kind='warning'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger-surface);
+}
+
+.glossaryCallout[data-kind='warning'] .glossaryCalloutIcon {
+  color: var(--color-danger);
+}
+
+.glossaryCallout[data-kind='check'],
+.glossaryCallout[data-kind='tip'] {
+  border-color: var(--color-success);
+  background: var(--color-success-surface);
+}
+
+.glossaryCallout[data-kind='check'] .glossaryCalloutIcon,
+.glossaryCallout[data-kind='tip'] .glossaryCalloutIcon {
+  color: var(--color-success-strong);
+}
+
+.glossaryIllustration {
+  position: relative;
+  max-width: 100%;
+  margin: 24px auto;
+  text-align: center;
+}
+
+.glossaryIllustrationFrame {
+  position: relative;
+}
+
+.glossaryDocument.editable .glossaryIllustration.selected .glossaryIllustrationFrame {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.glossaryIllustration[data-alignment='left'] {
+  margin-left: 0;
+  text-align: left;
+}
+
+.glossaryIllustration[data-alignment='right'] {
+  margin-right: 0;
+  text-align: right;
+}
+
+.glossaryIllustration img {
+  width: 100%;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.glossaryIllustration figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+}
+
+.glossaryInternalLink {
+  color: var(--color-warning-strong);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}

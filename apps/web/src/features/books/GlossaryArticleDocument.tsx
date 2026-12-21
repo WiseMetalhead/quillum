@@ -37,6 +37,7 @@ import {
   getOfflineGlossaryArticle,
   putOfflineGlossaryArticle,
 } from './OfflineGlossaryArticles'
+import './GlossaryArticleDocument.css'
 
 type Draft = {
   title: string

@@ -67,7 +67,11 @@ def request_scan(document, glossary, expected_generation):
             scan.requested_generation, scan.requested_revision, scan.requested_language,
         ) == (generation, revision, language):
             return True
-        if result_is_current(scan, generation, revision, language) and not scan.requested_at:
+        if (
+            result_is_current(scan, generation, revision, language)
+            and not scan.requested_at
+            and not scan.mentions.filter(ranges__isnull=True).exists()
+        ):
             return True
         scan.status = Status.QUEUED
         scan.requested_at = timezone.now()
@@ -120,6 +124,7 @@ def _finish_scan(scan, inputs, mentions):
                     requires_review=item["requiresReview"],
                     count=item["count"],
                     examples=item["examples"],
+                    ranges=item["ranges"],
                 )
                 for item in mentions if item["articleId"] in valid
             )
@@ -213,7 +218,7 @@ def _next_backfill_document(run):
 def _backfill_document(document_id):
     snapshot = document_inputs(document_id, content=True)
     if not snapshot or snapshot[0] is None or not any(
-        segment.strip() for segment in text_segments(snapshot[4])
+        segment.strip() for _, _, segment in text_segments(snapshot[4])
     ):
         return "skipped"
     glossary_id, generation, revision, language, _ = snapshot

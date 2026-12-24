@@ -20,6 +20,7 @@ import {
 } from './ManuscriptEndpoints'
 import { DocumentEditor } from './DocumentEditor'
 import type { DocumentEditorHandle } from './DocumentEditor'
+import type { GlossaryActiveHighlight } from './GlossaryMentionHighlight'
 import { EditorDocumentSkeleton } from './EditorSkeleton'
 import type { EditorPreferences } from './EditorPreferences'
 import { CommentsPanel } from './CommentsPanel'
@@ -215,7 +216,9 @@ export function ManuscriptEditorPage({
   } | null>(null)
   const [editorInstance, setEditorInstance] = useState(0)
   const [glossarySaveSignal, setGlossarySaveSignal] = useState(0)
+  const [activeGlossaryHighlight, setActiveGlossaryHighlight] = useState<GlossaryActiveHighlight | null>(null)
   const handleDocumentSaved = useCallback(() => setGlossarySaveSignal((signal) => signal + 1), [])
+  const handleGlossaryHighlightCleared = useCallback(() => setActiveGlossaryHighlight(null), [])
   const [resolvingConflict, setResolvingConflict] = useState(false)
   const [pendingConflictChoice, setPendingConflictChoice] = useState<'local' | 'server' | null>(null)
   const [shareDialogOpen, setShareDialogOpen] = useState(initialDialog === 'share')
@@ -232,6 +235,10 @@ export function ManuscriptEditorPage({
   const conflictDialogRef = useRef<HTMLElement>(null)
   const stopResizeRef = useRef<(() => void) | null>(null)
   const editorRef = useRef<DocumentEditorHandle>(null)
+  const clearGlossaryHighlight = useCallback(() => {
+    editorRef.current?.clearGlossaryHighlight()
+    setActiveGlossaryHighlight(null)
+  }, [])
   const routeDocumentRef = useRef(initialDocumentItemId)
   const registeredEditor = accessMode === 'editor'
   const localConflictAllowed = !registeredEditor && (!conflict || (
@@ -1128,6 +1135,7 @@ export function ManuscriptEditorPage({
           onExport={() => void openExportDialog()}
           onConnectionStateChange={handleEditorConnectionStateChange}
           onDocumentSaved={handleDocumentSaved}
+          onGlossaryHighlightCleared={handleGlossaryHighlightCleared}
           onSaveConflict={(content) => void handleSaveConflict(content)}
           onAnnotationsChanged={() => void refreshAnnotations()}
           onCollaborationEpochStale={(content, hasUnsyncedChanges) => {
@@ -1321,6 +1329,10 @@ export function ManuscriptEditorPage({
                     selectedItemId={selectedItemId}
                     saveSignal={glossarySaveSignal}
                     prepareAnalysis={async () => await editorRef.current?.prepareVersionAction() ?? null}
+                    prepareHighlight={async () => await editorRef.current?.prepareGlossaryHighlight() ?? null}
+                    activeHighlight={activeGlossaryHighlight}
+                    onHighlightShown={setActiveGlossaryHighlight}
+                    clearHighlight={clearGlossaryHighlight}
                     onError={onError}
                   />
                 ) : (

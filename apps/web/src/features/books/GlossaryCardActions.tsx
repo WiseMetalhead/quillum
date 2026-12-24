@@ -6,12 +6,13 @@ import { Icon } from '../../icons/Icon'
 
 type Props = {
   title: string
+  highlight?: { active: boolean; toggle: () => void }
   link?: { linked: boolean; toggle: () => void }
   visibility?: { hidden: boolean; toggle: () => void }
   disabled?: boolean
 }
 
-export function GlossaryCardActions({ title, link, visibility, disabled }: Props) {
+export function GlossaryCardActions({ title, highlight, link, visibility, disabled }: Props) {
   const { t } = useTranslation()
   const menuId = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -49,7 +50,8 @@ export function GlossaryCardActions({ title, link, visibility, disabled }: Props
     const rect = trigger.getBoundingClientRect()
     const width = Math.min(232, window.innerWidth - 16)
     const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
-    const placeAbove = window.innerHeight - rect.bottom < 100 && rect.top > 100
+    const menuHeight = 12 + [highlight, link, visibility].filter(Boolean).length * 40
+    const placeAbove = window.innerHeight - rect.bottom < menuHeight && rect.top > menuHeight
     setPosition(placeAbove
       ? { width, left, bottom: window.innerHeight - rect.top + 4 }
       : { width, left, top: rect.bottom + 4 })
@@ -103,6 +105,13 @@ export function GlossaryCardActions({ title, link, visibility, disabled }: Props
           style={position}
           onKeyDown={handleMenuKey}
         >
+          {highlight && (
+            <button type="button" className="spaceButton" role="menuitem" tabIndex={-1}
+              onClick={() => { closeAndFocusTrigger(); highlight.toggle() }}>
+              <Icon name={highlight.active ? 'close-light' : 'eye-scan-light'} />
+              {t(highlight.active ? 'glossaryScan.clearHighlight' : 'glossaryScan.showHighlight')}
+            </button>
+          )}
           {link && (
             <button type="button" className="spaceButton" role="menuitem" tabIndex={-1}
               onClick={() => { closeAndFocusTrigger(); link.toggle() }}>

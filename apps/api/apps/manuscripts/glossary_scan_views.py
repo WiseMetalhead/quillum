@@ -3,8 +3,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .glossary import _document_for_context, _read_json, _uuid, resolve_glossary
-from .glossary_scans import request_scan, result_is_current
+from .glossary_matching import find_mentions
+from .glossary_scans import document_inputs, request_scan, result_is_current
 from .models import (
+    DocumentGlossaryAssociation,
     DocumentGlossaryDismissal,
     DocumentGlossaryScan,
     GlossaryArticle,
@@ -46,6 +48,71 @@ def scan_payload(document, glossary):
     }
 
 
+def _highlight_ranges(ranges, count):
+    if len(ranges) != count:
+        return JsonResponse({"error": "glossary_highlight_too_many"}, status=422)
+    return JsonResponse({"ranges": ranges})
+
+
+def _linked_highlight_payload(document, glossary, article_id, generation):
+    snapshot = document_inputs(document.pk, content=True)
+    changed = {"error": "glossary_highlight_document_changed"}
+    if not snapshot or snapshot[:2] != (glossary.pk, generation):
+        return JsonResponse(changed, status=409)
+    association = DocumentGlossaryAssociation.objects.filter(
+        document=document, article__glossary=glossary, article__public_id=article_id,
+    )
+    link = association.select_related("article").only("article__title").first()
+    if link is None:
+        return JsonResponse({"error": "glossary_highlight_not_linked"}, status=404)
+    article = link.article
+    names = [article.title, *article.aliases.values_list("name", flat=True)]
+    mentions = find_mentions(snapshot[4], ((article.pk, name) for name in names), snapshot[3])
+    if document_inputs(document.pk) != snapshot[:4]:
+        return JsonResponse(changed, status=409)
+    if not association.exists():
+        return JsonResponse({"error": "glossary_highlight_not_linked"}, status=404)
+    if not mentions:
+        return JsonResponse({"ranges": []})
+    return _highlight_ranges(mentions[0]["ranges"], mentions[0]["count"])
+
+
+def highlight_payload(document, glossary, params):
+    try:
+        article_id = _uuid(params.get("articleId"), "glossary_article_id_invalid")
+    except ValueError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    try:
+        generation = int(params.get("expectedGeneration", ""))
+    except ValueError:
+        return JsonResponse({"error": "glossary_scan_generation_required"}, status=400)
+    if params.get("source") == "linked":
+        return _linked_highlight_payload(document, glossary, article_id, generation)
+    inputs = document_inputs(document.pk)
+    if not inputs or inputs[0] != glossary.pk or inputs[1] != generation:
+        return JsonResponse({"error": "glossary_highlight_refresh_required"}, status=409)
+    scan = DocumentGlossaryScan.objects.filter(document=document, glossary=glossary).first()
+    if scan is None or not result_is_current(scan, *inputs[1:]):
+        return JsonResponse({"error": "glossary_highlight_refresh_required"}, status=409)
+    hidden = DocumentGlossaryDismissal.objects.filter(document=document).values_list(
+        "article_id", flat=True,
+    )
+    mention = (
+        scan.mentions.filter(
+            article__glossary=glossary, article__public_id=article_id,
+            scan__result_generation=generation, scan__result_revision=inputs[2],
+            scan__result_language=inputs[3],
+        ).exclude(article_id__in=hidden)
+        .values_list("ranges", "count").first()
+    )
+    if mention is None:
+        return JsonResponse({"error": "glossary_highlight_not_found"}, status=404)
+    ranges, count = mention
+    if ranges is None:
+        return JsonResponse({"error": "glossary_highlight_refresh_required"}, status=409)
+    return _highlight_ranges(ranges, count)
+
+
 @never_cache
 @require_http_methods(["GET", "POST", "PATCH"])
 def glossary_document_scan(request, manuscript_id):
@@ -61,6 +128,8 @@ def glossary_document_scan(request, manuscript_id):
     if document is None:
         return JsonResponse({"error": "glossary_document_not_found"}, status=404)
     if request.method == "GET":
+        if "articleId" in payload:
+            return highlight_payload(document, glossary, payload)
         return JsonResponse(scan_payload(document, glossary))
     if request.method == "POST":
         generation = payload.get("expectedGeneration")

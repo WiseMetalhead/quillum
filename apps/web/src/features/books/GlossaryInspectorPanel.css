@@ -186,6 +186,10 @@
   box-shadow: 0 5px 14px rgb(var(--color-shadow-rgb) / 5%);
 }
 
+.glossaryInspectorCards .glossaryInspectorLinkedCard {
+  grid-template-columns: minmax(0, 1fr) repeat(2, 30px);
+}
+
 .glossaryInspectorOpen {
   min-width: 0;
   display: grid;
@@ -243,7 +247,7 @@
   line-height: var(--text-line-meta);
 }
 
-.glossaryInspectorCards .glossaryCardActionsTrigger {
+.glossaryInspectorCards :is(.glossaryCardActionsTrigger, .glossaryInspectorHighlightButton) {
   width: 30px;
   height: 30px;
   display: grid;
@@ -256,13 +260,14 @@
   cursor: pointer;
 }
 
-.glossaryInspectorCards .glossaryCardActionsTrigger:hover:not(:disabled),
-.glossaryInspectorCards .glossaryCardActionsTrigger[aria-expanded="true"] {
+.glossaryInspectorCards :is(.glossaryCardActionsTrigger, .glossaryInspectorHighlightButton):hover:not(:disabled),
+.glossaryInspectorCards .glossaryCardActionsTrigger[aria-expanded="true"],
+.glossaryInspectorCards .glossaryInspectorHighlightButton[aria-pressed="true"] {
   color: var(--color-action-primary);
   background: var(--color-action-surface);
 }
 
-.glossaryCardActionsTrigger svg {
+:is(.glossaryCardActionsTrigger, .glossaryInspectorHighlightButton) svg {
   width: 16px;
   height: 16px;
 }

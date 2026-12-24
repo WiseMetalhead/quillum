@@ -49,6 +49,8 @@ import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import type { StorageItem } from '../../types'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
 import { AnnotationAnchor, setAnnotationPresentation } from './AnnotationAnchor'
+import { GlossaryMentionHighlight, setGlossaryMentionHighlight } from './GlossaryMentionHighlight'
+import type { GlossaryHighlightSnapshot } from './GlossaryMentionHighlight'
 import type { AnnotationDraft, DocumentAnnotation } from './Annotations'
 import {
   contentHash,
@@ -214,6 +216,7 @@ type DocumentEditorProps = {
   onExport: () => void
   onConnectionStateChange: (state: EditorConnectionState) => void
   onDocumentSaved?: () => void
+  onGlossaryHighlightCleared?: () => void
   onSaveConflict: (content: JSONContent) => void
   onAnnotationsChanged: () => void
   onCollaborationEpochStale: (content: JSONContent, hasUnsyncedChanges: boolean) => void
@@ -228,6 +231,8 @@ export type DocumentEditorHandle = {
   deleteAnnotation: (annotationId: string) => Promise<boolean>
   applyAnnotation: (annotationId: string) => boolean
   prepareVersionAction: () => Promise<number | null>
+  prepareGlossaryHighlight: () => Promise<GlossaryHighlightSnapshot | null>
+  clearGlossaryHighlight: () => void
   prepareConflictResolution: () => Promise<void>
 }
 
@@ -259,6 +264,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   onExport,
   onConnectionStateChange,
   onDocumentSaved,
+  onGlossaryHighlightCleared,
   onSaveConflict,
   onAnnotationsChanged,
   onCollaborationEpochStale,
@@ -457,6 +463,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       ...(registeredEditor ? [ReadOnlyIllustrations] : []),
       ImageUploadPlaceholder,
       AnnotationAnchor,
+      ...(registeredEditor ? [] : [GlossaryMentionHighlight]),
       Focus.configure({ className: 'typewriterActive', mode: 'deepest' }),
       SmartTyping.configure({ preferences: editorInitialPreferences }),
       // The factory stores these callbacks for later ProseMirror events; it does not invoke them during render.
@@ -930,7 +937,10 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       }
       if (typewriterModeRef.current) centerTypewriterSelection(currentEditor)
     },
-    onTransaction: ({ transaction }) => {
+    onTransaction: ({ transaction, appendedTransactions }) => {
+      if (transaction.docChanged || appendedTransactions.some((candidate) => candidate.docChanged)) {
+        onGlossaryHighlightCleared?.()
+      }
       if (!transaction.docChanged) return
       if (annotationSelectionRef.current) {
         annotationSelectionRef.current = {
@@ -1201,7 +1211,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     editor.setEditable(!textMutationDisabled, false)
   }, [editor, registeredEditor, textMutationDisabled])
 
-  async function flushBeforeView() {
+  async function flushBeforeView(checkContent?: (content: JSONContent) => boolean) {
     if (collaborative) {
       if (!liveCollaboration.provider || connectionState !== 'online') return false
       try {
@@ -1211,7 +1221,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
           { method: 'POST', invalidateQueryCache: false },
         )
         generationRef.current = payload.document.saveGeneration
-        return true
+        return checkContent?.(payload.document.content) ?? true
       } catch (error) {
         onError(error instanceof Error ? error.message : 'collaboration_unavailable')
         return false
@@ -1398,6 +1408,20 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     }
   }
 
+  useEffect(() => () => onGlossaryHighlightCleared?.(), [editor, onGlossaryHighlightCleared])
+
+  async function prepareGlossaryHighlight(): Promise<GlossaryHighlightSnapshot | null> {
+    if (!editor || editor.isDestroyed || registeredEditor || onlineActionsDisabled || syncBlocked) return null
+    const snapshot = editor.state.doc
+    const saved = await flushBeforeView((content) => snapshot.eq(editor.schema.nodeFromJSON(content)))
+    if (!saved || editor.isDestroyed || editor.state.doc !== snapshot) return null
+    return {
+      generation: generationRef.current,
+      show: (ranges) => !editor.isDestroyed && editor.state.doc === snapshot
+        && setGlossaryMentionHighlight(editor, ranges),
+    }
+  }
+
   useImperativeHandle(ref, () => ({
     startAnnotation,
     focusAnnotation,
@@ -1405,6 +1429,10 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     deleteAnnotation,
     applyAnnotation,
     prepareConflictResolution,
+    prepareGlossaryHighlight,
+    clearGlossaryHighlight: () => {
+      if (editor && !editor.isDestroyed) setGlossaryMentionHighlight(editor, [])
+    },
     prepareVersionAction: async () => (
       await flushBeforeView() ? generationRef.current : null
     ),

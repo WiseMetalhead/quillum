@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { useTranslation } from 'react-i18next'
-import { API_BASE, apiRequest } from '../../api/client'
+import { API_BASE, ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryArticleDocument } from './GlossaryArticleDocument'
 import { GlossaryCardActions } from './GlossaryCardActions'
 import { GlossaryOverview } from './GlossaryOverview'
+import type { GlossaryActiveHighlight, GlossaryHighlightSnapshot, GlossaryMentionRange } from './GlossaryMentionHighlight'
 import { GlossaryScanPanel } from './GlossaryScanPanel'
 import type { GlossaryScanFilter } from './GlossaryScanPanel'
 import type { GlossaryArticle, GlossaryArticleSummary, GlossaryCategory, GlossaryScope } from './GlossaryTypes'
@@ -26,6 +27,10 @@ type Props = {
   selectedItemId: string | null
   saveSignal: number
   prepareAnalysis: () => Promise<number | null>
+  prepareHighlight: () => Promise<GlossaryHighlightSnapshot | null>
+  activeHighlight: GlossaryActiveHighlight | null
+  onHighlightShown: (highlight: GlossaryActiveHighlight) => void
+  clearHighlight: () => void
   onError: (error: string) => void
 }
 
@@ -35,6 +40,10 @@ export function GlossaryInspectorPanel({
   selectedItemId,
   saveSignal,
   prepareAnalysis,
+  prepareHighlight,
+  activeHighlight,
+  onHighlightShown,
+  clearHighlight,
   onError,
 }: Props) {
   const { t, i18n } = useTranslation()
@@ -47,6 +56,16 @@ export function GlossaryInspectorPanel({
   const [categoryFilter, setCategoryFilter] = useState('')
   const [activeArticle, setActiveArticle] = useState<GlossaryArticle | null>(null)
   const [loading, setLoading] = useState(true)
+  const [highlightBusy, setHighlightBusy] = useState(false)
+  const highlightRequest = useRef<AbortController | null>(null)
+
+  useEffect(() => () => highlightRequest.current?.abort(), [])
+
+  useEffect(() => {
+    if (!loading && activeHighlight?.source === 'linked' && !linkedIds.has(activeHighlight.articleId)) {
+      clearHighlight()
+    }
+  }, [activeHighlight, clearHighlight, linkedIds, loading])
 
   useEffect(() => {
     let active = true
@@ -123,6 +142,48 @@ export function GlossaryInspectorPanel({
       setActiveArticle(payload.article)
     } catch (error) {
       onError(error instanceof Error ? error.message : t('glossary.openFailed'))
+    }
+  }
+
+  async function toggleHighlight(articleId: string, source: GlossaryActiveHighlight['source']) {
+    if (highlightRequest.current) return
+    if (activeHighlight?.articleId === articleId) {
+      clearHighlight()
+      return
+    }
+    const request = new AbortController()
+    highlightRequest.current = request
+    setHighlightBusy(true)
+    try {
+      const snapshot = await prepareHighlight()
+      if (request.signal.aborted) return
+      if (!snapshot) {
+        onError(t('glossaryScan.highlightChanged'))
+        return
+      }
+      const query = new URLSearchParams({ articleId, source, expectedGeneration: String(snapshot.generation) })
+      if (selectedItemId) query.set('documentItemId', selectedItemId)
+      const result = await apiRequest<{ ranges: GlossaryMentionRange[] }>(
+        `/api/manuscripts/${manuscript.id}/glossary/document-scan/?${query}`,
+        { signal: request.signal },
+      )
+      if (request.signal.aborted) return
+      if (!result.ranges.length) {
+        onError(t('glossaryScan.highlightNoMentions'))
+      } else if (snapshot.show(result.ranges)) {
+        onHighlightShown({ articleId, source })
+      } else {
+        onError(t('glossaryScan.highlightChanged'))
+      }
+    } catch (error) {
+      if (!request.signal.aborted) {
+        onError(error instanceof ApiError
+          ? t(`errors.${error.code}`, { defaultValue: t('glossaryScan.highlightFailed') })
+          : t('glossaryScan.highlightFailed'))
+      }
+    } finally {
+      highlightRequest.current = null
+      if (!request.signal.aborted) setHighlightBusy(false)
     }
   }
 
@@ -259,6 +320,10 @@ export function GlossaryInspectorPanel({
           search={search}
           categoryLabel={(categoryId) => categoryLabel(categoryById.get(categoryId))}
           prepareAnalysis={prepareAnalysis}
+          activeHighlight={activeHighlight}
+          highlightBusy={highlightBusy}
+          toggleHighlight={(articleId) => void toggleHighlight(articleId, 'found')}
+          clearHighlight={clearHighlight}
           openArticle={(articleId) => void openArticle(articleId)}
           setLinked={setLinked}
         />
@@ -275,12 +340,26 @@ export function GlossaryInspectorPanel({
               <div className="glossaryInspectorCards">
                 {categoryArticles.map((article) => {
                   const linked = linkedIds.has(article.id)
+                  const highlighted = activeHighlight?.articleId === article.id
                   return (
-                    <article key={article.id}>
+                    <article key={article.id} className={segment === 'linked' ? 'glossaryInspectorLinkedCard' : undefined}>
                       <button type="button" className="glossaryInspectorOpen spaceButton" onClick={() => void openArticle(article.id)}>
                         {article.thumbnailUrl ? <PrivateImage src={`${API_BASE}${article.thumbnailUrl}`} alt="" loading="lazy" decoding="async" /> : <span className="glossaryInspectorThumbnailPlaceholder"><Icon name="notebook-light" /></span>}
                         <span><strong>{article.title}</strong><small>{categoryLabel(categoryById.get(article.categoryId))}</small></span>
                       </button>
+                      {segment === 'linked' && (
+                        <button
+                          type="button"
+                          className="glossaryInspectorHighlightButton spaceButton"
+                          aria-label={t('glossaryScan.highlightFor', { title: article.title })}
+                          aria-pressed={highlighted}
+                          title={t(highlighted ? 'glossaryScan.clearHighlight' : 'glossaryScan.showHighlight')}
+                          disabled={highlightBusy}
+                          onClick={() => void toggleHighlight(article.id, 'linked')}
+                        >
+                          <Icon name="eye-scan-light" />
+                        </button>
+                      )}
                       <GlossaryCardActions title={article.title}
                         link={{ linked, toggle: () => void setLinked(article, !linked) }} />
                     </article>

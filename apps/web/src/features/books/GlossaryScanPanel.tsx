@@ -6,6 +6,7 @@ import type { GlossaryScanPayload } from '../../types'
 import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryCardActions } from './GlossaryCardActions'
+import type { GlossaryActiveHighlight } from './GlossaryMentionHighlight'
 import type { GlossaryArticleSummary } from './GlossaryTypes'
 
 export type GlossaryScanFilter = 'unlinked' | 'linked' | 'hidden'
@@ -26,6 +27,10 @@ type Props = {
   search: string
   categoryLabel: (categoryId: string) => string
   prepareAnalysis: () => Promise<number | null>
+  activeHighlight: GlossaryActiveHighlight | null
+  highlightBusy: boolean
+  toggleHighlight: (articleId: string) => void
+  clearHighlight: () => void
   openArticle: (articleId: string) => void
   setLinked: (article: GlossaryArticleSummary, linked: boolean) => Promise<void>
 }
@@ -41,6 +46,10 @@ export function GlossaryScanPanel({
   search,
   categoryLabel,
   prepareAnalysis,
+  activeHighlight,
+  highlightBusy,
+  toggleHighlight,
+  clearHighlight,
   openArticle,
   setLinked,
 }: Props) {
@@ -87,6 +96,13 @@ export function GlossaryScanPanel({
       window.removeEventListener('focus', refresh)
     }
   }, [pending, refresh])
+
+  useEffect(() => {
+    if (activeHighlight?.source === 'found' && data
+      && (data.stale || !data.matches.some((match) => match.articleId === activeHighlight.articleId))) {
+      clearHighlight()
+    }
+  }, [activeHighlight, clearHighlight, data])
 
   async function update(method: 'POST' | 'PATCH', fields?: { articleId: string; hidden: boolean }) {
     if (writing.current) return
@@ -151,7 +167,7 @@ export function GlossaryScanPanel({
   return (
     <div className="glossaryScan">
       <div className="glossaryScanActions">
-        <button type="button" className="spaceButton" disabled={busy || pending} onClick={() => void update('POST')}>
+        <button type="button" className="spaceButton" disabled={busy || highlightBusy || pending} onClick={() => void update('POST')}>
           <Icon name="restart-light" />
           <span>{data?.finishedAt ? t('glossaryScan.refresh') : t('glossaryScan.run')}</span>
         </button>
@@ -176,7 +192,7 @@ export function GlossaryScanPanel({
                 <button type="button" className="glossaryInspectorOpen spaceButton" onClick={() => openArticle(article.id)}>
                   <span><strong>{article.title}</strong><small>{categoryLabel(article.categoryId)}</small></span>
                 </button>
-                <GlossaryCardActions title={article.title} disabled={busy}
+                <GlossaryCardActions title={article.title} disabled={busy || highlightBusy}
                   visibility={{ hidden: true, toggle: () => void update('PATCH', { articleId: article.id, hidden: false }) }} />
               </article>
             ))}
@@ -199,7 +215,11 @@ export function GlossaryScanPanel({
                           <small>{categoryLabel(article.categoryId)} · {t('glossaryScan.mentions', { count: match.count, formatted: formatter.format(match.count) })}</small>
                         </span>
                       </button>
-                      <GlossaryCardActions title={article.title} disabled={busy}
+                      <GlossaryCardActions title={article.title} disabled={busy || highlightBusy}
+                        highlight={{
+                          active: activeHighlight?.articleId === article.id,
+                          toggle: () => toggleHighlight(article.id),
+                        }}
                         link={{ linked, toggle: () => void setLinked(article, !linked) }}
                         visibility={{ hidden: false, toggle: () => void update('PATCH', { articleId: article.id, hidden: true }) }} />
                       {match.examples.length > 0 && (

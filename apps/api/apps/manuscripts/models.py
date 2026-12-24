@@ -1161,6 +1161,7 @@ class DocumentGlossaryMention(models.Model):
     requires_review = models.BooleanField()
     count = models.PositiveIntegerField()
     examples = models.JSONField(default=list)
+    ranges = models.JSONField(null=True)
 
     class Meta:
         constraints = [

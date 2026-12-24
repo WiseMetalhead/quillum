@@ -14,6 +14,7 @@ CYRILLIC = re.compile(r"[\u0400-\u052f]")
 PUNCTUATION = str.maketrans({"’": "'", "ʼ": "'", "‐": "-", "‑": "-"})
 MAX_SUGGESTIONS = 250
 MAX_EXAMPLES = 3
+MAX_HIGHLIGHT_RANGES = 50_000
 CONTEXT_LENGTH = 72
 
 
@@ -93,6 +94,7 @@ class Mention:
     rank: int = 0
     count: int = 0
     examples: list[dict] = field(default_factory=list)
+    ranges: list[tuple[int, int, int]] = field(default_factory=list)
 
     def add(self, rank, excerpt):
         if rank > self.rank:
@@ -103,18 +105,25 @@ class Mention:
             self.examples.append(excerpt)
 
 
+def _utf16_length(text):
+    return len(text.encode("utf-16-le")) // 2
+
+
 def text_segments(content):
-    for block in content.get("content", []):
+    for block_index, block in enumerate(content.get("content", [])):
         if block.get("type") not in ("paragraph", "heading"):
             continue
+        offset = 0
         parts = []
         for node in block.get("content", []):
             if node.get("type") == "hardBreak":
-                yield "".join(parts)
+                segment = "".join(parts)
+                yield block_index, offset, segment
+                offset += _utf16_length(segment) + 1
                 parts.clear()
             elif node.get("type") == "text":
                 parts.append(node.get("text", ""))
-        yield "".join(parts)
+        yield block_index, offset, "".join(parts)
 
 
 def _tokenize(text):
@@ -164,7 +173,9 @@ def find_mentions(content, names, language):
     if not width:
         return []
     found = defaultdict(Mention)
-    for text in text_segments(content):
+    range_budget = MAX_HIGHLIGHT_RANGES
+    for block_index, offset, text in text_segments(content):
+        previous_end = 0
         tokens = (
             (normalized(match[0]), match.start(), match.end()) for match in TOKEN.finditer(text)
         )
@@ -185,8 +196,17 @@ def find_mentions(content, names, language):
                 cautious = len(matches) > 1 or (single_word and (
                     len(surface) <= 3 or not surface[0].isupper()
                 ))
+                if range_budget:
+                    start_offset = offset + _utf16_length(text[previous_end:start])
+                    offset = start_offset + _utf16_length(surface)
+                    previous_end = end
+                    location = (block_index, start_offset, offset)
                 for article_id, rank in matches.items():
-                    found[article_id].add(1 if cautious else rank, excerpt)
+                    mention = found[article_id]
+                    mention.add(1 if cautious else rank, excerpt)
+                    if range_budget:
+                        mention.ranges.append(location)
+                        range_budget -= 1
             for _ in range(take):
                 window.popleft()
             window.extend(islice(tokens, take))
@@ -197,6 +217,7 @@ def find_mentions(content, names, language):
             "requiresReview": mention.rank < 2,
             "count": mention.count,
             "examples": mention.examples,
+            "ranges": mention.ranges,
         }
         for article_id, mention in ordered[:MAX_SUGGESTIONS]
     ]

@@ -686,6 +686,12 @@ button.saveStatusButton.error {
   cursor: pointer;
 }
 
+.tiptapEditor .glossaryMentionHighlight {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-success) 25%, transparent);
+  box-shadow: inset 0 2px var(--color-success);
+}
+
 .tiptapEditor .collaboration-carets__caret {
   position: relative;
   margin-right: -1px;

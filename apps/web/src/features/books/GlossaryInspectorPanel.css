@@ -63,6 +63,14 @@
   padding: 12px;
 }
 
+.glossaryInspectorFilters.divided,
+.glossaryScanActions {
+  margin: 0 12px 12px;
+  padding-inline: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
 .glossaryInspectorSearch {
   height: 34px;
   display: grid;
@@ -136,6 +144,7 @@
 .glossaryInspectorGroup > h3 {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   margin: 0 0 7px;
   padding: 0 2px;
@@ -143,6 +152,7 @@
   font-size: var(--text-size-label);
   line-height: var(--text-line-title);
   font-weight: var(--text-weight-bold);
+  text-align: center;
 }
 
 .glossaryInspectorGroup > h3 span {
@@ -233,7 +243,7 @@
   line-height: var(--text-line-meta);
 }
 
-.glossaryInspectorCards article > button:not(.glossaryInspectorOpen) {
+.glossaryInspectorCards .glossaryCardActionsTrigger {
   width: 30px;
   height: 30px;
   display: grid;
@@ -246,15 +256,54 @@
   cursor: pointer;
 }
 
-.glossaryInspectorCards article > button:not(.glossaryInspectorOpen):hover,
-.glossaryInspectorCards article > button.linked {
+.glossaryInspectorCards .glossaryCardActionsTrigger:hover:not(:disabled),
+.glossaryInspectorCards .glossaryCardActionsTrigger[aria-expanded="true"] {
   color: var(--color-action-primary);
   background: var(--color-action-surface);
 }
 
-.glossaryInspectorCards article > button:not(.glossaryInspectorOpen) svg {
+.glossaryCardActionsTrigger svg {
   width: 16px;
   height: 16px;
+}
+
+.glossaryCardActionsMenu {
+  position: fixed;
+  z-index: 70;
+  display: grid;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 9px 24px rgb(var(--color-shadow-rgb) / 14%);
+}
+
+.glossaryCardActionsMenu button {
+  min-width: 0;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  text-align: left;
+  cursor: pointer;
+}
+
+.glossaryCardActionsMenu button:is(:hover, :focus-visible) {
+  background: var(--color-surface-subtle);
+}
+
+.glossaryCardActionsMenu button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
 }
 
 .glossaryInspectorReader {
@@ -451,16 +500,26 @@
   white-space: nowrap;
 }
 
+.glossaryScan {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
 .glossaryScanActions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content max-content;
+  justify-content: center;
   gap: 6px;
-  margin-bottom: 8px;
 }
 
 .glossaryScanActions button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
   gap: 6px;
   padding: 6px 8px;
   border: 1px solid var(--color-border);
@@ -468,6 +527,24 @@
   color: var(--color-text-secondary-strong);
   background: var(--color-surface);
   font-size: var(--text-size-action-small);
+  line-height: var(--text-line-control);
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: center;
+}
+
+.glossaryScanActions button:not(:first-child) {
+  white-space: nowrap;
+}
+
+.glossaryScanActions button svg {
+  flex: none;
+}
+
+.glossaryScanActions button[aria-pressed="true"] {
+  border-color: var(--color-action-border-subtle);
+  color: var(--color-action-primary);
+  background: var(--color-action-surface);
 }
 
 .glossaryScanActions button:disabled {
@@ -481,22 +558,8 @@
   font-size: var(--text-size-meta);
 }
 
-.glossaryInspectorCards article.glossaryScanCard {
-  grid-template-columns: minmax(0, 1fr) repeat(2, 30px);
-}
-
-.glossaryInspectorCards article.glossaryScanHiddenCard {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .glossaryScanHiddenCard .glossaryInspectorOpen {
   display: block;
-}
-
-.glossaryInspectorCards .glossaryScanHiddenCard > button:not(.glossaryInspectorOpen) {
-  width: auto;
-  padding-inline: 8px;
-  font-size: var(--text-size-action-small);
 }
 
 .glossaryScanExamples {

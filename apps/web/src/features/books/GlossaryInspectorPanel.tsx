@@ -6,11 +6,19 @@ import { Icon } from '../../icons/Icon'
 import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryArticleDocument } from './GlossaryArticleDocument'
+import { GlossaryCardActions } from './GlossaryCardActions'
 import { GlossaryOverview } from './GlossaryOverview'
 import { GlossaryScanPanel } from './GlossaryScanPanel'
+import type { GlossaryScanFilter } from './GlossaryScanPanel'
 import type { GlossaryArticle, GlossaryArticleSummary, GlossaryCategory, GlossaryScope } from './GlossaryTypes'
 import type { Manuscript } from './ManuscriptTypes'
 import './GlossaryInspectorPanel.css'
+
+const segments = [
+  { id: 'linked', label: 'glossaryInspector.linked' },
+  { id: 'all', label: 'glossaryInspector.all' },
+  { id: 'found', label: 'glossaryScan.found' },
+] as const
 
 type Props = {
   userId: number
@@ -33,7 +41,8 @@ export function GlossaryInspectorPanel({
   const [scope, setScope] = useState<GlossaryScope | null>(null)
   const [articles, setArticles] = useState<GlossaryArticleSummary[]>([])
   const [linkedIds, setLinkedIds] = useState<Set<string>>(() => new Set())
-  const [segment, setSegment] = useState<'found' | 'linked' | 'all'>('found')
+  const [segment, setSegment] = useState<(typeof segments)[number]['id']>(segments[0].id)
+  const [scanFilter, setScanFilter] = useState<GlossaryScanFilter>('unlinked')
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [activeArticle, setActiveArticle] = useState<GlossaryArticle | null>(null)
@@ -220,14 +229,16 @@ export function GlossaryInspectorPanel({
   return (
     <div className="glossaryInspector">
       <div className="glossaryInspectorSegments" role="group" aria-label={t('glossaryInspector.scope')}>
-        <button type="button" className={`spaceButton ${segment === 'found' ? 'active' : ''}`} onClick={() => setSegment('found')}>{t('glossaryScan.found')}</button>
-        <button type="button" className={`spaceButton ${segment === 'linked' ? 'active' : ''}`} onClick={() => setSegment('linked')}>{t('glossaryInspector.linked')}</button>
-        <button type="button" className={`spaceButton ${segment === 'all' ? 'active' : ''}`} onClick={() => setSegment('all')}>{t('glossaryInspector.all')}</button>
+        {segments.map(({ id, label }) => (
+          <button key={id} type="button" className={`spaceButton ${segment === id ? 'active' : ''}`}
+            aria-pressed={segment === id} onClick={() => setSegment(id)}>{t(label)}</button>
+        ))}
       </div>
-      <div className="glossaryInspectorFilters">
+      <div className={`glossaryInspectorFilters${segment === 'found' ? '' : ' divided'}`}>
         <label className="glossaryInspectorSearch">
           <Icon name="magnifer-outline" />
-          <input value={search} placeholder={t('glossaryInspector.search')} onChange={(event) => setSearch(event.target.value)} />
+          <input value={search} aria-label={t('glossaryInspector.search')}
+            placeholder={t('glossaryInspector.search')} onChange={(event) => setSearch(event.target.value)} />
         </label>
         {segment === 'all' && (
           <CustomSelect value={categoryFilter} aria-label={t('glossaryInspector.categoryFilter')} onChange={(event) => setCategoryFilter(event.target.value)}>
@@ -243,6 +254,8 @@ export function GlossaryInspectorPanel({
           saveSignal={saveSignal}
           articles={articles}
           linkedIds={linkedIds}
+          filter={scanFilter}
+          onFilterChange={setScanFilter}
           search={search}
           categoryLabel={(categoryId) => categoryLabel(categoryById.get(categoryId))}
           prepareAnalysis={prepareAnalysis}
@@ -268,9 +281,8 @@ export function GlossaryInspectorPanel({
                         {article.thumbnailUrl ? <PrivateImage src={`${API_BASE}${article.thumbnailUrl}`} alt="" loading="lazy" decoding="async" /> : <span className="glossaryInspectorThumbnailPlaceholder"><Icon name="notebook-light" /></span>}
                         <span><strong>{article.title}</strong><small>{categoryLabel(categoryById.get(article.categoryId))}</small></span>
                       </button>
-                      <button type="button" className={`spaceButton ${linked ? 'linked' : ''}`} aria-label={t(linked ? 'glossaryInspector.unlink' : 'glossaryInspector.link')} onClick={() => void setLinked(article, !linked)}>
-                        <Icon name={linked ? 'check-circle-1-light' : 'link-minimalistic-light'} />
-                      </button>
+                      <GlossaryCardActions title={article.title}
+                        link={{ linked, toggle: () => void setLinked(article, !linked) }} />
                     </article>
                   )
                 })}

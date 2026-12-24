@@ -80,8 +80,8 @@ def _linked_highlight_payload(document, glossary, article_id, generation):
 def highlight_payload(document, glossary, params):
     try:
         article_id = _uuid(params.get("articleId"), "glossary_article_id_invalid")
-    except ValueError as exc:
-        return JsonResponse({"error": str(exc)}, status=400)
+    except ValueError:
+        return JsonResponse({"error": "glossary_article_id_invalid"}, status=400)
     try:
         generation = int(params.get("expectedGeneration", ""))
     except ValueError:
@@ -140,8 +140,8 @@ def glossary_document_scan(request, manuscript_id):
         return JsonResponse(scan_payload(document, glossary), status=202)
     try:
         article_id = _uuid(payload.get("articleId"), "glossary_article_id_invalid")
-    except ValueError as exc:
-        return JsonResponse({"error": str(exc)}, status=400)
+    except ValueError:
+        return JsonResponse({"error": "glossary_article_id_invalid"}, status=400)
     article = GlossaryArticle.objects.filter(glossary=glossary, public_id=article_id).first()
     if article is None:
         return JsonResponse({"error": "glossary_article_not_found"}, status=404)

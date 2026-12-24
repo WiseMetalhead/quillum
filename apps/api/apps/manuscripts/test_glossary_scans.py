@@ -79,6 +79,14 @@ def test_scan_is_owner_scoped_and_preserves_dismissals(client, django_user_model
     ).json()["article"]
     path = f"/api/manuscripts/{manuscript_id}/glossary/document-scan/"
 
+    invalid_article = {"articleId": "invalid"}
+    for response in (
+        client.get(path, {**invalid_article, "expectedGeneration": 0}),
+        client.patch(path, {**invalid_article, "hidden": True}, content_type="application/json"),
+    ):
+        assert response.status_code == 400
+        assert response.json()["error"] == "glossary_article_id_invalid"
+
     conflict = client.post(path, {"expectedGeneration": 999}, content_type="application/json")
     assert conflict.status_code == 409
     for _ in range(2):

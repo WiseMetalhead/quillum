@@ -47,6 +47,7 @@ from apps.accounts.views import require_recent_auth
 from apps.accounts.views import user_payload as account_user_payload
 from apps.audit.models import AuditEvent
 from apps.audit.service import write_audit_event
+from apps.manuscripts.glossary_scans import backfill_status, start_backfill
 from apps.manuscripts.transcription import transcription_model_status_payload
 from apps.notifications.service import create_notification, service_notification_for_tier_change
 from apps.notifications.views import notification_payload
@@ -359,11 +360,16 @@ def maintenance(request):
         return permission_error
     if not regional_features_enabled(fresh=True):
         return JsonResponse(
-            {"regionalFeaturesEnabled": False, "actions": {"news": None, "contests": None}}
+            {
+                "regionalFeaturesEnabled": False,
+                "actions": {"news": None, "contests": None},
+                "glossaryBackfill": backfill_status(),
+            }
         )
     return JsonResponse(
         {
             "regionalFeaturesEnabled": True,
+            "glossaryBackfill": backfill_status(),
             "actions": {
                 "news": maintenance_run_payload(
                     latest_maintenance_run(
@@ -380,6 +386,17 @@ def maintenance(request):
             }
         }
     )
+
+
+@require_POST
+def start_glossary_backfill(request):
+    permission_error = require_superuser(request)
+    if permission_error is not None:
+        return permission_error
+    if not start_backfill():
+        return JsonResponse({"error": "maintenance_already_running"}, status=409)
+    write_audit_event(request, "admin.maintenance_glossary_backfill_requested", actor=request.user)
+    return JsonResponse({"glossaryBackfill": backfill_status()}, status=202)
 
 
 @require_POST

@@ -30,6 +30,14 @@
 [`PROVENANCE.md`](apps/web/src/features/books/spellcheck/vendor/PROVENANCE.md). Полные тексты
 лицензий находятся рядом со словарями в каталоге `vendor`.
 
+## Русский словарь словоформ для Глоссария
+
+Глоссарий использует [pymorphy3-dicts-ru 2.4.417150.4580142](https://pypi.org/project/pymorphy3-dicts-ru/2.4.417150.4580142/)
+для сопоставления русских словоформ. Данные словаря подготовлены из морфологического словаря
+OpenCorpora и распространяются по [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Python-код пакета распространяется по [лицензии MIT](https://github.com/no-plagiarism/pymorphy3-dicts/blob/master/LICENSE).
+Quillum использует словарь из пакета без изменений.
+
 ## faster-whisper и Whisper Small
 
 Quillum использует faster-whisper для опционального локального распознавания речи. faster-whisper,

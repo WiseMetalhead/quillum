@@ -51,6 +51,7 @@ from .glossary import (
     spellcheck_custom_words,
     spellcheck_lexicon,
 )
+from .glossary_scan_views import glossary_document_scan
 from .glossary_urls import glossary_urlpatterns
 from .planner import (
     manuscript_planner,
@@ -228,6 +229,11 @@ urlpatterns = [
         "<manuscript:manuscript_id>/spellcheck-lexicon/words/<uuid:word_id>/",
         spellcheck_custom_word_detail,
         name="spellcheck-custom-word-detail",
+    ),
+    path(
+        "<manuscript:manuscript_id>/glossary/document-scan/",
+        glossary_document_scan,
+        name="glossary-document-scan",
     ),
     path(
         "<manuscript:manuscript_id>/glossary/associations/",

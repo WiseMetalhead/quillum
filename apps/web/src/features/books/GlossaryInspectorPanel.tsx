@@ -1,20 +1,36 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { useTranslation } from 'react-i18next'
-import { API_BASE, apiRequest } from '../../api/client'
+import { API_BASE, ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryArticleDocument } from './GlossaryArticleDocument'
+import { GlossaryCardActions } from './GlossaryCardActions'
 import { GlossaryOverview } from './GlossaryOverview'
+import type { GlossaryActiveHighlight, GlossaryHighlightSnapshot, GlossaryMentionRange } from './GlossaryMentionHighlight'
+import { GlossaryScanPanel } from './GlossaryScanPanel'
+import type { GlossaryScanFilter } from './GlossaryScanPanel'
 import type { GlossaryArticle, GlossaryArticleSummary, GlossaryCategory, GlossaryScope } from './GlossaryTypes'
 import type { Manuscript } from './ManuscriptTypes'
 import './GlossaryInspectorPanel.css'
+
+const segments = [
+  { id: 'linked', label: 'glossaryInspector.linked' },
+  { id: 'all', label: 'glossaryInspector.all' },
+  { id: 'found', label: 'glossaryScan.found' },
+] as const
 
 type Props = {
   userId: number
   manuscript: Manuscript
   selectedItemId: string | null
+  saveSignal: number
+  prepareAnalysis: () => Promise<number | null>
+  prepareHighlight: () => Promise<GlossaryHighlightSnapshot | null>
+  activeHighlight: GlossaryActiveHighlight | null
+  onHighlightShown: (highlight: GlossaryActiveHighlight) => void
+  clearHighlight: () => void
   onError: (error: string) => void
 }
 
@@ -22,17 +38,34 @@ export function GlossaryInspectorPanel({
   userId,
   manuscript,
   selectedItemId,
+  saveSignal,
+  prepareAnalysis,
+  prepareHighlight,
+  activeHighlight,
+  onHighlightShown,
+  clearHighlight,
   onError,
 }: Props) {
   const { t, i18n } = useTranslation()
   const [scope, setScope] = useState<GlossaryScope | null>(null)
   const [articles, setArticles] = useState<GlossaryArticleSummary[]>([])
   const [linkedIds, setLinkedIds] = useState<Set<string>>(() => new Set())
-  const [segment, setSegment] = useState<'linked' | 'all'>('linked')
+  const [segment, setSegment] = useState<(typeof segments)[number]['id']>(segments[0].id)
+  const [scanFilter, setScanFilter] = useState<GlossaryScanFilter>('unlinked')
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [activeArticle, setActiveArticle] = useState<GlossaryArticle | null>(null)
   const [loading, setLoading] = useState(true)
+  const [highlightBusy, setHighlightBusy] = useState(false)
+  const highlightRequest = useRef<AbortController | null>(null)
+
+  useEffect(() => () => highlightRequest.current?.abort(), [])
+
+  useEffect(() => {
+    if (!loading && activeHighlight?.source === 'linked' && !linkedIds.has(activeHighlight.articleId)) {
+      clearHighlight()
+    }
+  }, [activeHighlight, clearHighlight, linkedIds, loading])
 
   useEffect(() => {
     let active = true
@@ -112,6 +145,48 @@ export function GlossaryInspectorPanel({
     }
   }
 
+  async function toggleHighlight(articleId: string, source: GlossaryActiveHighlight['source']) {
+    if (highlightRequest.current) return
+    if (activeHighlight?.articleId === articleId) {
+      clearHighlight()
+      return
+    }
+    const request = new AbortController()
+    highlightRequest.current = request
+    setHighlightBusy(true)
+    try {
+      const snapshot = await prepareHighlight()
+      if (request.signal.aborted) return
+      if (!snapshot) {
+        onError(t('glossaryScan.highlightChanged'))
+        return
+      }
+      const query = new URLSearchParams({ articleId, source, expectedGeneration: String(snapshot.generation) })
+      if (selectedItemId) query.set('documentItemId', selectedItemId)
+      const result = await apiRequest<{ ranges: GlossaryMentionRange[] }>(
+        `/api/manuscripts/${manuscript.id}/glossary/document-scan/?${query}`,
+        { signal: request.signal },
+      )
+      if (request.signal.aborted) return
+      if (!result.ranges.length) {
+        onError(t('glossaryScan.highlightNoMentions'))
+      } else if (snapshot.show(result.ranges)) {
+        onHighlightShown({ articleId, source })
+      } else {
+        onError(t('glossaryScan.highlightChanged'))
+      }
+    } catch (error) {
+      if (!request.signal.aborted) {
+        onError(error instanceof ApiError
+          ? t(`errors.${error.code}`, { defaultValue: t('glossaryScan.highlightFailed') })
+          : t('glossaryScan.highlightFailed'))
+      }
+    } finally {
+      highlightRequest.current = null
+      if (!request.signal.aborted) setHighlightBusy(false)
+    }
+  }
+
   async function setLinked(article: GlossaryArticleSummary, linked: boolean) {
     try {
       const body = JSON.stringify({
@@ -177,7 +252,7 @@ export function GlossaryInspectorPanel({
           </nav>
         )}
         <GlossaryOverview
-          key={activeArticle.id}
+          key={`overview:${activeArticle.id}`}
           articleId={activeArticle.id}
           apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
           categoryId={activeArticle.categoryId}
@@ -186,7 +261,7 @@ export function GlossaryInspectorPanel({
           onOpenArticle={(id) => void openArticle(id)}
         />
         <GlossaryArticleDocument
-          key={activeArticle.id}
+          key={`document:${activeArticle.id}`}
           userId={userId}
           apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
           draftScopeId={manuscript.id}
@@ -215,13 +290,16 @@ export function GlossaryInspectorPanel({
   return (
     <div className="glossaryInspector">
       <div className="glossaryInspectorSegments" role="group" aria-label={t('glossaryInspector.scope')}>
-        <button type="button" className={`spaceButton ${segment === 'linked' ? 'active' : ''}`} onClick={() => setSegment('linked')}>{t('glossaryInspector.linked')}</button>
-        <button type="button" className={`spaceButton ${segment === 'all' ? 'active' : ''}`} onClick={() => setSegment('all')}>{t('glossaryInspector.all')}</button>
+        {segments.map(({ id, label }) => (
+          <button key={id} type="button" className={`spaceButton ${segment === id ? 'active' : ''}`}
+            aria-pressed={segment === id} onClick={() => setSegment(id)}>{t(label)}</button>
+        ))}
       </div>
-      <div className="glossaryInspectorFilters">
+      <div className={`glossaryInspectorFilters${segment === 'found' ? '' : ' divided'}`}>
         <label className="glossaryInspectorSearch">
           <Icon name="magnifer-outline" />
-          <input value={search} placeholder={t('glossaryInspector.search')} onChange={(event) => setSearch(event.target.value)} />
+          <input value={search} aria-label={t('glossaryInspector.search')}
+            placeholder={t('glossaryInspector.search')} onChange={(event) => setSearch(event.target.value)} />
         </label>
         {segment === 'all' && (
           <CustomSelect value={categoryFilter} aria-label={t('glossaryInspector.categoryFilter')} onChange={(event) => setCategoryFilter(event.target.value)}>
@@ -230,7 +308,26 @@ export function GlossaryInspectorPanel({
           </CustomSelect>
         )}
       </div>
-      {visible.length === 0 ? (
+      {segment === 'found' ? (
+        <GlossaryScanPanel
+          apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
+          documentItemId={selectedItemId}
+          saveSignal={saveSignal}
+          articles={articles}
+          linkedIds={linkedIds}
+          filter={scanFilter}
+          onFilterChange={setScanFilter}
+          search={search}
+          categoryLabel={(categoryId) => categoryLabel(categoryById.get(categoryId))}
+          prepareAnalysis={prepareAnalysis}
+          activeHighlight={activeHighlight}
+          highlightBusy={highlightBusy}
+          toggleHighlight={(articleId) => void toggleHighlight(articleId, 'found')}
+          clearHighlight={clearHighlight}
+          openArticle={(articleId) => void openArticle(articleId)}
+          setLinked={setLinked}
+        />
+      ) : visible.length === 0 ? (
         <div className="inspectorEmptyState">
           <span>{t(segment === 'linked' ? 'glossaryInspector.noLinked' : 'glossaryInspector.noArticles')}</span>
           <p>{t(segment === 'linked' ? 'glossaryInspector.noLinkedLead' : 'glossaryInspector.noArticlesLead')}</p>
@@ -243,15 +340,28 @@ export function GlossaryInspectorPanel({
               <div className="glossaryInspectorCards">
                 {categoryArticles.map((article) => {
                   const linked = linkedIds.has(article.id)
+                  const highlighted = activeHighlight?.articleId === article.id
                   return (
-                    <article key={article.id}>
+                    <article key={article.id} className={segment === 'linked' ? 'glossaryInspectorLinkedCard' : undefined}>
                       <button type="button" className="glossaryInspectorOpen spaceButton" onClick={() => void openArticle(article.id)}>
                         {article.thumbnailUrl ? <PrivateImage src={`${API_BASE}${article.thumbnailUrl}`} alt="" loading="lazy" decoding="async" /> : <span className="glossaryInspectorThumbnailPlaceholder"><Icon name="notebook-light" /></span>}
                         <span><strong>{article.title}</strong><small>{categoryLabel(categoryById.get(article.categoryId))}</small></span>
                       </button>
-                      <button type="button" className={`spaceButton ${linked ? 'linked' : ''}`} aria-label={t(linked ? 'glossaryInspector.unlink' : 'glossaryInspector.link')} onClick={() => void setLinked(article, !linked)}>
-                        <Icon name={linked ? 'check-circle-1-light' : 'link-minimalistic-light'} />
-                      </button>
+                      {segment === 'linked' && (
+                        <button
+                          type="button"
+                          className="glossaryInspectorHighlightButton spaceButton"
+                          aria-label={t('glossaryScan.highlightFor', { title: article.title })}
+                          aria-pressed={highlighted}
+                          title={t(highlighted ? 'glossaryScan.clearHighlight' : 'glossaryScan.showHighlight')}
+                          disabled={highlightBusy}
+                          onClick={() => void toggleHighlight(article.id, 'linked')}
+                        >
+                          <Icon name="eye-scan-light" />
+                        </button>
+                      )}
+                      <GlossaryCardActions title={article.title}
+                        link={{ linked, toggle: () => void setLinked(article, !linked) }} />
                     </article>
                   )
                 })}

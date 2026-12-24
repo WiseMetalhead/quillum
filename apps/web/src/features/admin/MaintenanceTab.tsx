@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import TadpoleIcon from '~icons/svg-spinners/tadpole'
 import { ApiError, apiRequest } from '../../api/client'
 import { Icon, type IconName } from '../../icons/Icon'
-import type { AdminMaintenancePayload, AdminMaintenanceRun } from '../../types'
+import type { AdminGlossaryBackfill, AdminMaintenancePayload, AdminMaintenanceRun } from '../../types'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 
 type MaintenanceAction = 'news' | 'contests'
@@ -35,9 +35,10 @@ function storedWatchedTaskIds() {
 }
 
 export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [payload, setPayload] = useState<AdminMaintenancePayload | null>(null)
   const [loading, setLoading] = useState(true)
+  const [startingBackfill, setStartingBackfill] = useState(false)
   const watchedTaskIds = useRef(storedWatchedTaskIds())
 
   const persistWatchedTaskIds = useCallback(() => {
@@ -102,7 +103,7 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
   }, [applyPayload, onError, t])
 
   const hasActiveAction = useMemo(
-    () => payload !== null && ACTIONS.some((action) => isActive(payload.actions[action.id])),
+    () => payload !== null && (payload.glossaryBackfill?.running || ACTIONS.some((action) => isActive(payload.actions[action.id]))),
     [payload],
   )
 
@@ -123,16 +124,10 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
       )
       watchedTaskIds.current.add(response.run.taskId)
       persistWatchedTaskIds()
-      applyPayload(
-        {
-          regionalFeaturesEnabled: payload.regionalFeaturesEnabled,
-          actions: {
-            ...payload.actions,
-            [action]: response.run,
-          },
-        },
-        true,
-      )
+      setPayload((current) => current && {
+        ...current,
+        actions: { ...current.actions, [action]: response.run },
+      })
     } catch (error) {
       if (error instanceof ApiError && error.code === 'maintenance_already_running') {
         onError(t('adminMaintenance.alreadyRunning'))
@@ -147,14 +142,31 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
     }
   }
 
+  async function runGlossaryBackfill() {
+    setStartingBackfill(true)
+    try {
+      const result = await apiRequest<{ glossaryBackfill: AdminGlossaryBackfill }>(
+        '/api/admin/maintenance/glossary/scan/',
+        { method: 'POST' },
+      )
+      setPayload((current) => current && { ...current, glossaryBackfill: result.glossaryBackfill })
+    } catch (error) {
+      onError(t(error instanceof ApiError && error.status === 409
+        ? 'adminMaintenance.alreadyRunning' : 'adminMaintenance.queueFailed'))
+      void loadStatus(false, false)
+    } finally {
+      setStartingBackfill(false)
+    }
+  }
+
   if (loading && payload === null) {
     return <TadpoleLoadingState className="adminSettingsLoading" label={t('adminMaintenance.loading')} />
   }
 
   if (!payload) return null
-  if (!payload.regionalFeaturesEnabled) {
-    return <p className="adminMaintenanceEmpty">{t('adminMaintenance.empty')}</p>
-  }
+  const backfill = payload.glossaryBackfill
+  const backfillBusy = startingBackfill || backfill?.running
+  const formatCount = new Intl.NumberFormat(i18n.resolvedLanguage)
 
   return (
     <section className="panel adminMaintenancePanel">
@@ -165,7 +177,7 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
       <p className="adminSettingsSectionLead">{t('adminMaintenance.description')}</p>
 
       <div className="adminMaintenanceList" role="list">
-        {ACTIONS.map((action) => {
+        {payload.regionalFeaturesEnabled && ACTIONS.map((action) => {
           const running = isActive(payload?.actions[action.id] ?? null)
           return (
             <div className="adminMaintenanceRow" role="listitem" key={action.id}>
@@ -204,6 +216,37 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
             </div>
           )
         })}
+        <div className="adminMaintenanceRow" role="listitem">
+          <span className="adminMaintenanceRowIcon" aria-hidden="true">
+            <Icon name="notebook-light" />
+          </span>
+          <span className="adminMaintenanceRowCopy">
+            <strong>{t('adminMaintenance.glossaryBackfill.title')}</strong>
+            <small>{t('adminMaintenance.glossaryBackfill.description')}</small>
+            {backfill && (
+              <small role="status">
+                {t(backfill.running ? 'adminMaintenance.glossaryBackfill.running' : 'adminMaintenance.glossaryBackfill.finished', {
+                  processed: formatCount.format(backfill.processed),
+                  skipped: formatCount.format(backfill.skipped),
+                  failed: formatCount.format(backfill.failed),
+                })}
+              </small>
+            )}
+          </span>
+          {(!backfill || backfillBusy || backfill.failed > 0) && (
+            <button type="button" className="adminMaintenanceAction adminCompactAction adminCompactActionPrimary spaceButton"
+              disabled={backfillBusy} aria-busy={backfillBusy} aria-label={t('adminMaintenance.glossaryBackfill.title')}
+              onClick={() => void runGlossaryBackfill()}>
+              {backfillBusy ? <TadpoleIcon /> : (
+                <>
+                  <Icon name="restart-light" className="adminMaintenanceDesktopActionIcon" />
+                  <Icon name="play-light" className="adminMaintenanceMobileActionIcon" />
+                </>
+              )}
+              <span>{t(backfillBusy ? 'adminMaintenance.glossaryBackfill.inProgress' : 'adminMaintenance.glossaryBackfill.start')}</span>
+            </button>
+          )}
+        </div>
       </div>
     </section>
   )

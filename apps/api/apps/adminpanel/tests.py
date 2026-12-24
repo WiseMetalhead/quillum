@@ -1230,6 +1230,7 @@ def test_disabled_regional_features_block_maintenance(client, django_user_model,
     assert response.json() == {
         "regionalFeaturesEnabled": False,
         "actions": {"news": None, "contests": None},
+        "glossaryBackfill": None,
     }
 
     with patch("apps.adminpanel.views.enqueue_maintenance_task") as enqueue:

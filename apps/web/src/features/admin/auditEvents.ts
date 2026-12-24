@@ -4,6 +4,7 @@ export const AUDIT_EVENT_CODES = [
   'admin.email_test_failed',
   'admin.email_test_succeeded',
   'admin.maintenance_contests_refresh_requested',
+  'admin.maintenance_glossary_backfill_requested',
   'admin.maintenance_news_refresh_requested',
   'admin.notification_campaign_canceled',
   'admin.notification_campaign_created',

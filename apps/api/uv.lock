@@ -433,6 +433,15 @@ wheels = [
 ]
 
 [[package]]
+name = "dawg2-python"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/03/85171ce1e59088237aebf21943d1136463f6422820f096ac8cf9322aa851/dawg2_python-0.9.0.tar.gz", hash = "sha256:adea0312acd1a958659e8448ce6899046c0858d0b6c8949a51eebdeb5a113e4a", size = 10278, upload-time = "2025-02-17T13:22:24.261Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/84/3b/7fb4c1a8df59cb80f5f7ecb9646280e000f9ba2ccff8710205dc9aa4604f/dawg2_python-0.9.0-py3-none-any.whl", hash = "sha256:4fab6fc097bd176cd783cd8421b757348ea5a460789e53b0f6bb64831380bab5", size = 9331, upload-time = "2025-02-17T13:22:22.858Z" },
+]
+
+[[package]]
 name = "django"
 version = "5.2.20"
 source = { registry = "https://pypi.org/simple" }
@@ -722,6 +731,23 @@ wheels = [
 ]
 
 [[package]]
+name = "marisa-trie"
+version = "1.4.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8f/93/103a159d5482b6717ba41a457d167e553d3371f19cf63f21ed4db03ef846/marisa_trie-1.4.2.tar.gz", hash = "sha256:036bea00b28251e9842d91c3cd1a065038b3cd2c499a65c4201c454388d2eb5f", size = 283447, upload-time = "2026-12-01T10:38:35.49Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/07/ca30f5b3307fe50975faf8f4d05da2f1fa8a31673c76e79c5bfd168eb4cd/marisa_trie-1.4.2-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:881a862a0b4a49b907dc4aae9416cdf06146b686a42bc6eb2d0d28274e1634c0", size = 225515, upload-time = "2026-12-01T10:37:31.35Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/4e/ff98064b5e4f21c61e476684edbd9293e789f7b3e0c6f0b1c6fcb6ed949e/marisa_trie-1.4.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:6733cb7ae32940ce1219c9909bb7624165ee9a5742e8ec2b761c0b8b49554a88", size = 209203, upload-time = "2026-12-01T10:37:32.327Z" },
+    { url = "https://files.pythonhosted.org/packages/af/f7/123dae31acba2272d1cba34d1ba384d44464cd030fb1aad3770792654312/marisa_trie-1.4.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:8fb28392eb6fc94643cea6caf111cff71dff91f844638d016913ab975e9728d4", size = 1582728, upload-time = "2026-12-01T10:37:33.378Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/f8/c2f86c467d791aa3ba58ee4d1f239e794d8f0da91826fd07ec8a4f99b83b/marisa_trie-1.4.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1d82967d436e44e12d57c1bb3742372b2999cbb866451e355e6b2c6424d8780a", size = 1607625, upload-time = "2026-12-01T10:37:34.664Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/80/0fbec5b3018bab210dacabe2559e85e5826cc942bd5a1bdb63e629a53c7d/marisa_trie-1.4.2-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:1e4da5cc4803f2f6c0d0239e9d9ebf3adfcdb05f4c24d510211ae5939f4099b3", size = 2496305, upload-time = "2026-12-01T10:37:35.971Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/69/b0760d9d1634af1be3dacccc91df18aa3b2ef8f605d0419b48aeab6d0148/marisa_trie-1.4.2-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:f266288f23622fc48714e561dd76c433b599b5aace49472aeaef6c561e4f9946", size = 2598257, upload-time = "2026-12-01T10:37:37.736Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/90/bfef77361d59cf6ca9493b5b6af8418aeb624ec6acc40c1b2c7899ec49d2/marisa_trie-1.4.2-cp312-cp312-win32.whl", hash = "sha256:fc5017b7ebec4f5153902827a8e154d3b2816b0cbd1b0d414a7276fa8abe80a6", size = 335729, upload-time = "2026-12-01T10:37:39.054Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/db/d068d93fe6cdb0170c9d55c6349baf5adfbe9a9da2ac26dd0a899bd6bfd9/marisa_trie-1.4.2-cp312-cp312-win_amd64.whl", hash = "sha256:dca58c00a7f9cc2a083696bb2b12bf533d7c489dbdf8266bb5515abba97021f9", size = 356241, upload-time = "2026-12-01T10:37:40.021Z" },
+    { url = "https://files.pythonhosted.org/packages/10/3e/2a18ab6e617e10a42b6efdaf9071b42adb94a1bf69152aada36c24b222b6/marisa_trie-1.4.2-cp312-cp312-win_arm64.whl", hash = "sha256:50fe6f79170f988288d05a3e3ae4417c28aa647cbc2204dea697cbfccf66ab4f", size = 511394, upload-time = "2026-12-01T10:37:40.958Z" },
+]
+
+[[package]]
 name = "msgpack"
 version = "1.2.4"
 source = { registry = "https://pypi.org/simple" }
@@ -932,6 +958,29 @@ wheels = [
 ]
 
 [[package]]
+name = "pymorphy3"
+version = "2.0.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dawg2-python" },
+    { name = "pymorphy3-dicts-ru" },
+    { name = "setuptools" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/17/63/3a1eabd3a7e6e060b69a87fe9c28fe89f75f4d49e55f0caf2e29c943c003/pymorphy3-2.0.6.tar.gz", hash = "sha256:1603df3bc9e116967c990607f5b97d42fb1c572d6839b851af3501e51d7f5493", size = 97681, upload-time = "2025-10-09T16:06:18.718Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/18/4b/59bac03278033e293d1405ed42fb6c6252c25f40c50f509c615caeaa3b71/pymorphy3-2.0.6-py3-none-any.whl", hash = "sha256:0254317c02ce3ea17e080b7fc9d675e44662b3a5296bae68605b7a41d25b36c3", size = 53900, upload-time = "2025-10-09T16:06:17.721Z" },
+]
+
+[[package]]
+name = "pymorphy3-dicts-ru"
+version = "2.4.417150.4580142"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ba/13/02ffe6893a777add5c8a43f212f31a3f6a03e7d44a484cf7b5ac5381fddb/pymorphy3-dicts-ru-2.4.417150.4580142.tar.gz", hash = "sha256:39ab379d4ca905bafed50f5afc3a3de6f9643605776fbcabc4d3088d4ed382b0", size = 8381569, upload-time = "2022-01-08T22:17:37.581Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b0/67/469e9e52d046863f5959928794d3067d455a77f580bf4a662630a43eb426/pymorphy3_dicts_ru-2.4.417150.4580142-py2.py3-none-any.whl", hash = "sha256:718bac64c73c10c16073a199402657283d9b64c04188b694f6d3e9b0d85440f4", size = 8442043, upload-time = "2022-01-08T22:17:34.282Z" },
+]
+
+[[package]]
 name = "pyopenssl"
 version = "26.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1053,10 +1102,12 @@ dependencies = [
     { name = "faster-whisper" },
     { name = "gunicorn" },
     { name = "lxml" },
+    { name = "marisa-trie" },
     { name = "numpy" },
     { name = "odfdo" },
     { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "pymorphy3" },
     { name = "pyotp" },
     { name = "python-docx" },
     { name = "python-dotenv" },
@@ -1091,10 +1142,12 @@ requires-dist = [
     { name = "faster-whisper", specifier = ">=1.2,<2.0" },
     { name = "gunicorn", specifier = ">=23.0,<24.0" },
     { name = "lxml", specifier = ">=5.4,<7.0" },
+    { name = "marisa-trie", specifier = ">=1.2,<2" },
     { name = "numpy", specifier = ">=2,<3" },
     { name = "odfdo", specifier = ">=3.22,<4.0" },
     { name = "pillow", specifier = ">=13.0,<14.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4.0" },
+    { name = "pymorphy3", specifier = ">=2,<3" },
     { name = "pyotp", specifier = ">=2.9,<3.0" },
     { name = "python-docx", specifier = ">=1.2,<2.0" },
     { name = "python-dotenv", specifier = ">=1.1,<2.0" },
@@ -1171,6 +1224,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/61/87/ad52e2c582c0f0e7f0a1b86950494c38d67422dc0f5ed9044a5fb9569a49/service_identity-26.1.0.tar.gz", hash = "sha256:6358c52882c96e66ac4a55eb3a72c7dd4a70763f8cc6fa4e70abde2656f4bf3b", size = 42898, upload-time = "2026-05-30T12:04:55.184Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/93/eb/2433e1af4ff903499144de4846569fb3300b816179ae99a03c2f011b666a/service_identity-26.1.0-py3-none-any.whl", hash = "sha256:68c32dadbb69135fb951077677e07cd7f6031020f3a8c8f47a28cda8a0742118", size = 11370, upload-time = "2026-05-30T12:04:53.911Z" },
+]
+
+[[package]]
+name = "setuptools"
+version = "84.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]

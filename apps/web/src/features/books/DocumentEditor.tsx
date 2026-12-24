@@ -213,6 +213,7 @@ type DocumentEditorProps = {
   onVersions: () => void
   onExport: () => void
   onConnectionStateChange: (state: EditorConnectionState) => void
+  onDocumentSaved?: () => void
   onSaveConflict: (content: JSONContent) => void
   onAnnotationsChanged: () => void
   onCollaborationEpochStale: (content: JSONContent, hasUnsyncedChanges: boolean) => void
@@ -257,6 +258,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   onVersions,
   onExport,
   onConnectionStateChange,
+  onDocumentSaved,
   onSaveConflict,
   onAnnotationsChanged,
   onCollaborationEpochStale,
@@ -269,6 +271,10 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       ? 'saving'
       : initialOfflineDocument ? 'dirty' : 'saved',
   )
+  useEffect(() => {
+    if (saveStatus === 'saved') onDocumentSaved?.()
+  }, [onDocumentSaved, saveStatus])
+
   const registeredEditor = accessMode === 'editor'
   const collaborative = initialDocument.syncMode === 'collaborative'
   const [connectionState, setConnectionState] = useState<EditorConnectionState>(

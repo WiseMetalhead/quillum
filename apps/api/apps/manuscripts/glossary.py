@@ -2025,7 +2025,7 @@ def _document_for_context(
 ) -> Document | None:
     query = Document.objects.filter(manuscript_id=manuscript_id).select_related(
         "manuscript__workspace"
-    )
+    ).defer("content")
     if document_item_id:
         try:
             item_id = uuid.UUID(str(document_item_id))

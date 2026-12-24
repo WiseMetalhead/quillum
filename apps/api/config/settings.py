@@ -329,6 +329,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.manuscripts.tasks.materialize_due_drafts",
         "schedule": 30.0,
     },
+    "process-glossary-scans": {
+        "task": "apps.manuscripts.tasks.process_glossary_scans",
+        "schedule": 60.0,
+    },
     "recover-audio-transcription-queue": {
         "task": "apps.manuscripts.tasks.recover_audio_transcription_queue",
         "schedule": 60.0,

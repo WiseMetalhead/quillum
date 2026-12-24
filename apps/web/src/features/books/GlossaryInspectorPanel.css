@@ -25,7 +25,7 @@
 
 .glossaryInspectorSegments {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   margin: 12px 12px 0;
   padding: 3px;
@@ -34,8 +34,9 @@
 }
 
 .glossaryInspectorSegments button {
-  height: 32px;
-  padding: 0 8px;
+  min-height: 32px;
+  padding: 4px;
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: 6px;
   color: var(--color-text-muted);
@@ -232,7 +233,7 @@
   line-height: var(--text-line-meta);
 }
 
-.glossaryInspectorCards article > button:last-child {
+.glossaryInspectorCards article > button:not(.glossaryInspectorOpen) {
   width: 30px;
   height: 30px;
   display: grid;
@@ -245,13 +246,13 @@
   cursor: pointer;
 }
 
-.glossaryInspectorCards article > button:last-child:hover,
+.glossaryInspectorCards article > button:not(.glossaryInspectorOpen):hover,
 .glossaryInspectorCards article > button.linked {
   color: var(--color-action-primary);
   background: var(--color-action-surface);
 }
 
-.glossaryInspectorCards article > button:last-child svg {
+.glossaryInspectorCards article > button:not(.glossaryInspectorOpen) svg {
   width: 16px;
   height: 16px;
 }
@@ -448,4 +449,70 @@
   line-height: var(--text-line-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.glossaryScanActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.glossaryScanActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-secondary-strong);
+  background: var(--color-surface);
+  font-size: var(--text-size-action-small);
+}
+
+.glossaryScanActions button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.glossaryScanStatus {
+  margin: 0 0 10px;
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+}
+
+.glossaryInspectorCards article.glossaryScanCard {
+  grid-template-columns: minmax(0, 1fr) repeat(2, 30px);
+}
+
+.glossaryInspectorCards article.glossaryScanHiddenCard {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.glossaryScanHiddenCard .glossaryInspectorOpen {
+  display: block;
+}
+
+.glossaryInspectorCards .glossaryScanHiddenCard > button:not(.glossaryInspectorOpen) {
+  width: auto;
+  padding-inline: 8px;
+  font-size: var(--text-size-action-small);
+}
+
+.glossaryScanExamples {
+  grid-column: 1 / -1;
+  padding: 0 5px;
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+  overflow-wrap: anywhere;
+}
+
+.glossaryScanExamples p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+
+.glossaryScanExamples strong {
+  color: var(--color-text-secondary-strong);
 }

@@ -23,6 +23,7 @@ from .views import (
     refresh_contests,
     refresh_news,
     service_settings,
+    start_glossary_backfill,
     status,
     test_email_settings,
     test_service_notification,
@@ -36,6 +37,11 @@ from .views import (
 
 urlpatterns = [
     path("maintenance/", maintenance, name="adminpanel-maintenance"),
+    path(
+        "maintenance/glossary/scan/",
+        start_glossary_backfill,
+        name="adminpanel-maintenance-glossary-scan",
+    ),
     path(
         "maintenance/news/refresh/",
         refresh_news,

@@ -1125,6 +1125,73 @@ class DocumentGlossaryAssociation(models.Model):
         indexes = [models.Index(fields=["document", "created_at"])]
 
 
+class DocumentGlossaryScan(models.Model):
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        RUNNING = "running", "Running"
+        READY = "ready", "Ready"
+        STALE = "stale", "Stale"
+        FAILED = "failed", "Failed"
+
+    document = models.ForeignKey(Document, on_delete=models.CASCADE)
+    glossary = models.ForeignKey(Glossary, on_delete=models.CASCADE)
+    status = models.CharField(max_length=8, choices=Status.choices)
+    requested_at = models.DateTimeField(null=True, db_index=True)
+    requested_generation = models.PositiveBigIntegerField(default=0)
+    requested_revision = models.PositiveBigIntegerField(default=0)
+    requested_language = models.CharField(max_length=16, default="", blank=True)
+    result_generation = models.PositiveBigIntegerField(null=True)
+    result_revision = models.PositiveBigIntegerField(null=True)
+    result_language = models.CharField(max_length=16, default="", blank=True)
+    finished_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["document", "glossary"], name="unique_document_glossary_scan",
+            ),
+        ]
+
+
+class DocumentGlossaryMention(models.Model):
+    scan = models.ForeignKey(
+        DocumentGlossaryScan, on_delete=models.CASCADE, related_name="mentions",
+    )
+    article = models.ForeignKey(GlossaryArticle, on_delete=models.CASCADE)
+    requires_review = models.BooleanField()
+    count = models.PositiveIntegerField()
+    examples = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["scan", "article"], name="unique_glossary_scan_article",
+            ),
+        ]
+
+
+class DocumentGlossaryDismissal(models.Model):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE)
+    article = models.ForeignKey(GlossaryArticle, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["document", "article"], name="unique_document_glossary_dismissal",
+            ),
+        ]
+
+
+class GlossaryMentionBackfill(models.Model):
+    requested_at = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True)
+    last_document_id = models.PositiveBigIntegerField(default=0)
+    through_document_id = models.PositiveBigIntegerField()
+    processed = models.PositiveIntegerField(default=0)
+    skipped = models.PositiveIntegerField(default=0)
+    failed = models.PositiveIntegerField(default=0)
+
+
 class DocumentAnnotation(models.Model):
     STATUS_OPEN = "open"
     STATUS_RESOLVED = "resolved"

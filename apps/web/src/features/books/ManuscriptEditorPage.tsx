@@ -214,6 +214,8 @@ export function ManuscriptEditorPage({
     server: EditorDocument
   } | null>(null)
   const [editorInstance, setEditorInstance] = useState(0)
+  const [glossarySaveSignal, setGlossarySaveSignal] = useState(0)
+  const handleDocumentSaved = useCallback(() => setGlossarySaveSignal((signal) => signal + 1), [])
   const [resolvingConflict, setResolvingConflict] = useState(false)
   const [pendingConflictChoice, setPendingConflictChoice] = useState<'local' | 'server' | null>(null)
   const [shareDialogOpen, setShareDialogOpen] = useState(initialDialog === 'share')
@@ -1125,6 +1127,7 @@ export function ManuscriptEditorPage({
           onVersions={() => setMobileVersionsOpen(true)}
           onExport={() => void openExportDialog()}
           onConnectionStateChange={handleEditorConnectionStateChange}
+          onDocumentSaved={handleDocumentSaved}
           onSaveConflict={(content) => void handleSaveConflict(content)}
           onAnnotationsChanged={() => void refreshAnnotations()}
           onCollaborationEpochStale={(content, hasUnsyncedChanges) => {
@@ -1312,9 +1315,12 @@ export function ManuscriptEditorPage({
                   />
                 ) : activeInspectorTool === 'Glossary' ? (
                   <GlossaryInspectorPanel
+                    key={selectedItemId ?? manuscript.id}
                     userId={userId}
                     manuscript={manuscript}
                     selectedItemId={selectedItemId}
+                    saveSignal={glossarySaveSignal}
+                    prepareAnalysis={async () => await editorRef.current?.prepareVersionAction() ?? null}
                     onError={onError}
                   />
                 ) : (

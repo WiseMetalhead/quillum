@@ -188,8 +188,29 @@ export type AdminMaintenanceRun = {
   errorType: string | null
 }
 
+export type AdminGlossaryBackfill = {
+  running: boolean
+  processed: number
+  skipped: number
+  failed: number
+}
+
+export type GlossaryScanPayload = {
+  status: 'idle' | 'queued' | 'running' | 'ready' | 'stale' | 'failed'
+  stale: boolean
+  finishedAt: string | null
+  matches: {
+    articleId: string
+    count: number
+    requiresReview: boolean
+    examples: { before: string; mention: string; after: string }[]
+  }[]
+  hiddenArticleIds: string[]
+}
+
 export type AdminMaintenancePayload = {
   regionalFeaturesEnabled: boolean
+  glossaryBackfill: AdminGlossaryBackfill | null
   actions: {
     news: AdminMaintenanceRun | null
     contests: AdminMaintenanceRun | null

@@ -7,6 +7,7 @@ import { PrivateImage } from '../shared/PrivateImage'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { GlossaryArticleDocument } from './GlossaryArticleDocument'
 import { GlossaryOverview } from './GlossaryOverview'
+import { GlossaryScanPanel } from './GlossaryScanPanel'
 import type { GlossaryArticle, GlossaryArticleSummary, GlossaryCategory, GlossaryScope } from './GlossaryTypes'
 import type { Manuscript } from './ManuscriptTypes'
 import './GlossaryInspectorPanel.css'
@@ -15,6 +16,8 @@ type Props = {
   userId: number
   manuscript: Manuscript
   selectedItemId: string | null
+  saveSignal: number
+  prepareAnalysis: () => Promise<number | null>
   onError: (error: string) => void
 }
 
@@ -22,13 +25,15 @@ export function GlossaryInspectorPanel({
   userId,
   manuscript,
   selectedItemId,
+  saveSignal,
+  prepareAnalysis,
   onError,
 }: Props) {
   const { t, i18n } = useTranslation()
   const [scope, setScope] = useState<GlossaryScope | null>(null)
   const [articles, setArticles] = useState<GlossaryArticleSummary[]>([])
   const [linkedIds, setLinkedIds] = useState<Set<string>>(() => new Set())
-  const [segment, setSegment] = useState<'linked' | 'all'>('linked')
+  const [segment, setSegment] = useState<'found' | 'linked' | 'all'>('found')
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [activeArticle, setActiveArticle] = useState<GlossaryArticle | null>(null)
@@ -177,7 +182,7 @@ export function GlossaryInspectorPanel({
           </nav>
         )}
         <GlossaryOverview
-          key={activeArticle.id}
+          key={`overview:${activeArticle.id}`}
           articleId={activeArticle.id}
           apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
           categoryId={activeArticle.categoryId}
@@ -186,7 +191,7 @@ export function GlossaryInspectorPanel({
           onOpenArticle={(id) => void openArticle(id)}
         />
         <GlossaryArticleDocument
-          key={activeArticle.id}
+          key={`document:${activeArticle.id}`}
           userId={userId}
           apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
           draftScopeId={manuscript.id}
@@ -215,6 +220,7 @@ export function GlossaryInspectorPanel({
   return (
     <div className="glossaryInspector">
       <div className="glossaryInspectorSegments" role="group" aria-label={t('glossaryInspector.scope')}>
+        <button type="button" className={`spaceButton ${segment === 'found' ? 'active' : ''}`} onClick={() => setSegment('found')}>{t('glossaryScan.found')}</button>
         <button type="button" className={`spaceButton ${segment === 'linked' ? 'active' : ''}`} onClick={() => setSegment('linked')}>{t('glossaryInspector.linked')}</button>
         <button type="button" className={`spaceButton ${segment === 'all' ? 'active' : ''}`} onClick={() => setSegment('all')}>{t('glossaryInspector.all')}</button>
       </div>
@@ -230,7 +236,20 @@ export function GlossaryInspectorPanel({
           </CustomSelect>
         )}
       </div>
-      {visible.length === 0 ? (
+      {segment === 'found' ? (
+        <GlossaryScanPanel
+          apiPath={`/api/manuscripts/${manuscript.id}/glossary`}
+          documentItemId={selectedItemId}
+          saveSignal={saveSignal}
+          articles={articles}
+          linkedIds={linkedIds}
+          search={search}
+          categoryLabel={(categoryId) => categoryLabel(categoryById.get(categoryId))}
+          prepareAnalysis={prepareAnalysis}
+          openArticle={(articleId) => void openArticle(articleId)}
+          setLinked={setLinked}
+        />
+      ) : visible.length === 0 ? (
         <div className="inspectorEmptyState">
           <span>{t(segment === 'linked' ? 'glossaryInspector.noLinked' : 'glossaryInspector.noArticles')}</span>
           <p>{t(segment === 'linked' ? 'glossaryInspector.noLinkedLead' : 'glossaryInspector.noArticlesLead')}</p>

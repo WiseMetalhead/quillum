@@ -60,3 +60,14 @@ def recover_audio_transcription_queue() -> bool:
         return False
     process_audio_transcription_queue.delay()
     return True
+
+
+@shared_task(bind=True, acks_late=True, reject_on_worker_lost=True)
+def process_glossary_scans(self) -> bool:
+    from .glossary_scans import process_next
+
+    processed = process_next()
+    if processed and not self.request.is_eager:
+        # Give other default-queue tasks and user requests a turn between documents.
+        self.apply_async(countdown=1)
+    return processed

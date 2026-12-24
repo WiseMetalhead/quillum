@@ -34,6 +34,8 @@ jobs:
         with:
           fail-on-severity: high
           license-check: true
+          # GitHub matches this exception by package name. The reviewed version is pinned in apps/api/pyproject.toml.
+          allow-dependencies-licenses: "pkg:pypi/pymorphy3-dicts-ru@2.4.417150.4580142"
           allow-licenses: >-
             0BSD, AGPL-3.0-only, AGPL-3.0-or-later, Apache-2.0,
             BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, CC-BY-3.0, CC-BY-4.0, CC0-1.0,

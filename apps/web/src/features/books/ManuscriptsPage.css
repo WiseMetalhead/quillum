@@ -514,7 +514,7 @@ button.manuscriptDrawerButton:hover {
 
 .manuscriptList.hasItems {
   min-height: 420px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(380px * var(--ui-scale))), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(420px * var(--ui-scale))), 1fr));
   align-content: start;
   align-items: stretch;
   gap: calc(14px * var(--ui-scale));
@@ -629,7 +629,8 @@ button.emptyCreateButton.secondary:hover {
 .oneShotCard {
   position: relative;
   width: 100%;
-  height: calc(190px * var(--ui-scale));
+  min-height: calc(190px * var(--ui-scale));
+  display: grid;
   overflow: visible;
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -644,7 +645,7 @@ button.emptyCreateButton.secondary:hover {
 
 .oneShotCardOpen {
   width: 100%;
-  height: 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: calc(112px * var(--ui-scale)) minmax(0, 1fr);
   gap: calc(16px * var(--ui-scale));
@@ -659,7 +660,8 @@ button.emptyCreateButton.secondary:hover {
 button.oneShotCardOpen { cursor: pointer; }
 
 .oneShotCover {
-  height: 100%;
+  position: relative;
+  min-height: calc(164px * var(--ui-scale));
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -669,6 +671,8 @@ button.oneShotCardOpen { cursor: pointer; }
 }
 
 .oneShotCover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -683,12 +687,14 @@ button.oneShotCardOpen { cursor: pointer; }
 }
 
 .manuscriptCardBadges {
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: calc(6px * var(--ui-scale));
   margin-bottom: calc(10px * var(--ui-scale));
+  padding-inline-end: 36px;
 }
 
 .oneShotKind {
@@ -705,6 +711,7 @@ button.oneShotCardOpen { cursor: pointer; }
 .manuscriptCardBadges .oneShotKind,
 .seriesBookMeta .oneShotKind {
   margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .oneShotCard h2 {
@@ -715,6 +722,7 @@ button.oneShotCardOpen { cursor: pointer; }
   color: var(--color-text-primary);
   font-size: var(--text-size-section);
   line-height: var(--text-line-heading);
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -917,29 +925,14 @@ button.editorAccessRevoke:hover:not(:disabled) {
   color: var(--color-text-muted);
   font-size: var(--text-size-body-small);
   line-height: var(--text-line-body);
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
 @media (min-width: 521px) {
-  .oneShotCard.series .oneShotCardBody {
-    overflow: hidden;
-  }
-
-  .oneShotCard.series .manuscriptCardBadges,
-  .oneShotCard.series h2,
-  .oneShotCard.series .seriesBookCount,
-  .oneShotCard.series time {
-    flex-shrink: 0;
-  }
-
   .oneShotCard.series p {
-    height: calc(38px * var(--ui-scale));
-    min-height: calc(38px * var(--ui-scale));
-    max-height: calc(38px * var(--ui-scale));
-    flex: 0 0 calc(38px * var(--ui-scale));
     margin-bottom: calc(6px * var(--ui-scale));
-    line-height: calc(19px * var(--ui-scale));
     -webkit-line-clamp: 2;
   }
 
@@ -2568,7 +2561,6 @@ button.seriesBookCardOpen {
   }
 
   .oneShotCard {
-    height: auto;
     min-height: 164px;
     border: 0;
     border-bottom: 1px solid var(--color-border);
@@ -2588,7 +2580,7 @@ button.seriesBookCardOpen {
 
   .oneShotCardOpen {
     min-height: 162px;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: clamp(80px, 28vw, 112px) minmax(0, 1fr);
     gap: 12px;
     padding: 10px;
     border-radius: 0;
@@ -2636,7 +2628,7 @@ button.seriesBookCardOpen {
 
   .manuscriptCardBadges,
   .seriesBookMeta {
-    padding-right: 30px;
+    padding-inline-end: 30px;
   }
 
   .hasEditorBadge .manuscriptCardBadges,
@@ -2758,7 +2750,7 @@ button.seriesBookCardOpen {
 
   button.seriesBookCardOpen {
     min-height: 162px;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: clamp(80px, 28vw, 112px) minmax(0, 1fr);
     gap: 12px;
     padding: 10px;
     border-radius: 0;

@@ -3286,6 +3286,14 @@
     -webkit-line-clamp: 2;
   }
 
+  .adminGlossaryMaintenance > .adminMaintenanceRowCopy small {
+    display: block;
+  }
+
+  .adminGlossaryControls:not(.adminGlossarySchedule) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .adminMaintenanceAction {
     min-width: 44px;
     width: 44px;

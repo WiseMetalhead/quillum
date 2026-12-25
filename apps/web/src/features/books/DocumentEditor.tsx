@@ -18,6 +18,7 @@ import CollaborationCaret from '@tiptap/extension-collaboration-caret'
 import { TextAlign } from '@tiptap/extension-text-align'
 import { Focus } from '@tiptap/extensions'
 import { EditorContent, useEditor } from '@tiptap/react'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +31,7 @@ import {
   collaborationTicketEndpoint,
   documentEndpoint,
   editorAssetUrl,
+  glossaryHighlightEndpoint,
   type ManuscriptAccessMode,
 } from './ManuscriptEndpoints'
 import type { EditorPreferences } from './EditorPreferences'
@@ -49,8 +51,12 @@ import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import type { StorageItem } from '../../types'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
 import { AnnotationAnchor, setAnnotationPresentation } from './AnnotationAnchor'
-import { GlossaryMentionHighlight, setGlossaryMentionHighlight } from './GlossaryMentionHighlight'
-import type { GlossaryHighlightSnapshot } from './GlossaryMentionHighlight'
+import {
+  GlossaryMentionHighlight, savedGlossaryHighlightSnapshot, setGlossaryMentionHighlight,
+} from './GlossaryMentionHighlight'
+import type {
+  GlossaryActiveHighlight, GlossaryHighlightSnapshot, GlossaryMentionRange,
+} from './GlossaryMentionHighlight'
 import type { AnnotationDraft, DocumentAnnotation } from './Annotations'
 import {
   contentHash,
@@ -216,7 +222,8 @@ type DocumentEditorProps = {
   onExport: () => void
   onConnectionStateChange: (state: EditorConnectionState) => void
   onDocumentSaved?: () => void
-  onGlossaryHighlightCleared?: () => void
+  linkedGlossaryHighlightId?: string | null
+  onGlossaryHighlightCleared?: (reason: 'edit' | 'reset') => void
   onSaveConflict: (content: JSONContent) => void
   onAnnotationsChanged: () => void
   onCollaborationEpochStale: (content: JSONContent, hasUnsyncedChanges: boolean) => void
@@ -231,7 +238,7 @@ export type DocumentEditorHandle = {
   deleteAnnotation: (annotationId: string) => Promise<boolean>
   applyAnnotation: (annotationId: string) => boolean
   prepareVersionAction: () => Promise<number | null>
-  prepareGlossaryHighlight: () => Promise<GlossaryHighlightSnapshot | null>
+  prepareGlossaryHighlight: (highlight: GlossaryActiveHighlight) => Promise<GlossaryHighlightSnapshot | null>
   clearGlossaryHighlight: () => void
   prepareConflictResolution: () => Promise<void>
 }
@@ -264,6 +271,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   onExport,
   onConnectionStateChange,
   onDocumentSaved,
+  linkedGlossaryHighlightId,
   onGlossaryHighlightCleared,
   onSaveConflict,
   onAnnotationsChanged,
@@ -318,6 +326,9 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const [spellcheckSuggestionsLoading, setSpellcheckSuggestionsLoading] = useState(false)
   const [spellcheckDictionaryOpen, setSpellcheckDictionaryOpen] = useState(false)
   const [editorRevision, renderToolbar] = useState(0)
+  const [glossaryTextRevision, setGlossaryTextRevision] = useState(0)
+  const glossaryHighlightRefresh = useRef<AbortController | null>(null)
+  const paintedGlossaryHighlight = useRef<{ articleId: string; doc: ProseMirrorNode } | null>(null)
   const generationRef = useRef(initialDocument.saveGeneration)
   const latestContentRef = useRef(initialDocument.content)
   const localRevisionRef = useRef(initialOfflineDocument?.localRevision ?? 0)
@@ -939,7 +950,10 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     },
     onTransaction: ({ transaction, appendedTransactions }) => {
       if (transaction.docChanged || appendedTransactions.some((candidate) => candidate.docChanged)) {
-        onGlossaryHighlightCleared?.()
+        glossaryHighlightRefresh.current?.abort()
+        paintedGlossaryHighlight.current = null
+        if (linkedGlossaryHighlightId) setGlossaryTextRevision((revision) => revision + 1)
+        onGlossaryHighlightCleared?.('edit')
       }
       if (!transaction.docChanged) return
       if (annotationSelectionRef.current) {
@@ -1408,17 +1422,77 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     }
   }
 
-  useEffect(() => () => onGlossaryHighlightCleared?.(), [editor, onGlossaryHighlightCleared])
+  useEffect(() => () => onGlossaryHighlightCleared?.('reset'), [editor, onGlossaryHighlightCleared])
 
-  async function prepareGlossaryHighlight(): Promise<GlossaryHighlightSnapshot | null> {
+  const collaborativeProvider = liveCollaboration.provider
+  useEffect(() => {
+    if (!linkedGlossaryHighlightId || !editor || editor.isDestroyed || registeredEditor
+      || onlineActionsDisabled || saveStatus !== 'saved') return
+    const articleId = linkedGlossaryHighlightId
+    const doc = editor.state.doc
+    if (paintedGlossaryHighlight.current?.articleId === articleId
+      && paintedGlossaryHighlight.current.doc === doc) return
+
+    const request = new AbortController()
+    glossaryHighlightRefresh.current = request
+    const isCurrent = () => !request.signal.aborted && !editor.isDestroyed && editor.state.doc === doc
+    const timerId = window.setTimeout(async () => {
+      if (!isCurrent()) return
+      try {
+        let generation = generationRef.current
+        if (collaborative) {
+          if (!collaborativeProvider || collaborativeProvider.hasUnsyncedChanges) return
+          const payload = await apiRequest<{ document: EditorDocument }>(
+            collaborationFlushEndpoint({ id: manuscript.id, kind: manuscript.kind }, documentItemId),
+            { method: 'POST', invalidateQueryCache: false, signal: request.signal },
+          )
+          if (!isCurrent() || !doc.eq(editor.schema.nodeFromJSON(payload.document.content))) return
+          generation = payload.document.saveGeneration
+        } else if (pendingSaveRef.current || savingRef.current) {
+          return
+        }
+        const snapshot = savedGlossaryHighlightSnapshot(editor, doc, generation, request.signal)
+        const endpoint = glossaryHighlightEndpoint(
+          manuscript.id, documentItemId, { articleId, source: 'linked' }, generation,
+        )
+        const result = await apiRequest<{ ranges: GlossaryMentionRange[] }>(endpoint, {
+          signal: request.signal,
+        })
+        if (snapshot.show(result.ranges)) {
+          paintedGlossaryHighlight.current = { articleId, doc }
+        }
+      } catch (error) {
+        if (isCurrent() && error instanceof ApiError && error.code === 'glossary_highlight_not_linked') {
+          onGlossaryHighlightCleared?.('reset')
+        }
+      }
+    }, 500)
+    return () => {
+      window.clearTimeout(timerId)
+      request.abort()
+    }
+  }, [
+    collaborative, collaborativeProvider, documentItemId, editor, glossaryTextRevision,
+    linkedGlossaryHighlightId, manuscript.id, manuscript.kind, onlineActionsDisabled,
+    onGlossaryHighlightCleared, registeredEditor, saveStatus,
+  ])
+
+  async function prepareGlossaryHighlight(highlight: GlossaryActiveHighlight): Promise<GlossaryHighlightSnapshot | null> {
     if (!editor || editor.isDestroyed || registeredEditor || onlineActionsDisabled || syncBlocked) return null
-    const snapshot = editor.state.doc
-    const saved = await flushBeforeView((content) => snapshot.eq(editor.schema.nodeFromJSON(content)))
-    if (!saved || editor.isDestroyed || editor.state.doc !== snapshot) return null
+    const doc = editor.state.doc
+    const saved = await flushBeforeView((content) => doc.eq(editor.schema.nodeFromJSON(content)))
+    if (!saved || editor.isDestroyed || editor.state.doc !== doc) return null
+    const snapshot = savedGlossaryHighlightSnapshot(editor, doc, generationRef.current)
     return {
-      generation: generationRef.current,
-      show: (ranges) => !editor.isDestroyed && editor.state.doc === snapshot
-        && setGlossaryMentionHighlight(editor, ranges),
+      generation: snapshot.generation,
+      show: (ranges) => {
+        if (!snapshot.show(ranges)) return false
+        glossaryHighlightRefresh.current?.abort()
+        paintedGlossaryHighlight.current = highlight.source === 'linked'
+          ? { articleId: highlight.articleId, doc }
+          : null
+        return true
+      },
     }
   }
 
@@ -1431,6 +1505,8 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     prepareConflictResolution,
     prepareGlossaryHighlight,
     clearGlossaryHighlight: () => {
+      glossaryHighlightRefresh.current?.abort()
+      paintedGlossaryHighlight.current = null
       if (editor && !editor.isDestroyed) setGlossaryMentionHighlight(editor, [])
     },
     prepareVersionAction: async () => (

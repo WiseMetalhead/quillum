@@ -218,7 +218,9 @@ export function ManuscriptEditorPage({
   const [glossarySaveSignal, setGlossarySaveSignal] = useState(0)
   const [activeGlossaryHighlight, setActiveGlossaryHighlight] = useState<GlossaryActiveHighlight | null>(null)
   const handleDocumentSaved = useCallback(() => setGlossarySaveSignal((signal) => signal + 1), [])
-  const handleGlossaryHighlightCleared = useCallback(() => setActiveGlossaryHighlight(null), [])
+  const handleGlossaryHighlightCleared = useCallback((reason: 'edit' | 'reset') => {
+    setActiveGlossaryHighlight((current) => reason === 'edit' && current?.source === 'linked' ? current : null)
+  }, [])
   const [resolvingConflict, setResolvingConflict] = useState(false)
   const [pendingConflictChoice, setPendingConflictChoice] = useState<'local' | 'server' | null>(null)
   const [shareDialogOpen, setShareDialogOpen] = useState(initialDialog === 'share')
@@ -1135,6 +1137,7 @@ export function ManuscriptEditorPage({
           onExport={() => void openExportDialog()}
           onConnectionStateChange={handleEditorConnectionStateChange}
           onDocumentSaved={handleDocumentSaved}
+          linkedGlossaryHighlightId={activeGlossaryHighlight?.source === 'linked' ? activeGlossaryHighlight.articleId : null}
           onGlossaryHighlightCleared={handleGlossaryHighlightCleared}
           onSaveConflict={(content) => void handleSaveConflict(content)}
           onAnnotationsChanged={() => void refreshAnnotations()}
@@ -1329,7 +1332,7 @@ export function ManuscriptEditorPage({
                     selectedItemId={selectedItemId}
                     saveSignal={glossarySaveSignal}
                     prepareAnalysis={async () => await editorRef.current?.prepareVersionAction() ?? null}
-                    prepareHighlight={async () => await editorRef.current?.prepareGlossaryHighlight() ?? null}
+                    prepareHighlight={async (highlight) => await editorRef.current?.prepareGlossaryHighlight(highlight) ?? null}
                     activeHighlight={activeGlossaryHighlight}
                     onHighlightShown={setActiveGlossaryHighlight}
                     clearHighlight={clearGlossaryHighlight}

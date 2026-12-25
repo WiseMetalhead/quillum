@@ -1,5 +1,6 @@
 import { API_BASE } from '../../api/client'
 import type { ManuscriptAccessMode } from '../../types'
+import type { GlossaryActiveHighlight } from './GlossaryMentionHighlight'
 import type { Manuscript } from './ManuscriptTypes'
 
 export type { ManuscriptAccessMode } from '../../types'
@@ -47,6 +48,20 @@ export function collaborationReplaceEndpoint(
   itemId: string | null,
 ) {
   return `${documentEndpoint(manuscript, itemId, 'owner')}collaboration-replace/`
+}
+
+export function glossaryHighlightEndpoint(
+  manuscriptId: string,
+  documentItemId: string | null,
+  highlight: GlossaryActiveHighlight,
+  generation: number,
+) {
+  const query = new URLSearchParams({
+    ...highlight,
+    expectedGeneration: String(generation),
+  })
+  if (documentItemId) query.set('documentItemId', documentItemId)
+  return `/api/manuscripts/${manuscriptId}/glossary/document-scan/?${query}`
 }
 
 export function versionsEndpoint(manuscript: Manuscript, itemId: string | null) {

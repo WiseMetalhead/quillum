@@ -12,6 +12,7 @@ import type { GlossaryActiveHighlight, GlossaryHighlightSnapshot, GlossaryMentio
 import { GlossaryScanPanel } from './GlossaryScanPanel'
 import type { GlossaryScanFilter } from './GlossaryScanPanel'
 import type { GlossaryArticle, GlossaryArticleSummary, GlossaryCategory, GlossaryScope } from './GlossaryTypes'
+import { glossaryHighlightEndpoint } from './ManuscriptEndpoints'
 import type { Manuscript } from './ManuscriptTypes'
 import './GlossaryInspectorPanel.css'
 
@@ -27,7 +28,7 @@ type Props = {
   selectedItemId: string | null
   saveSignal: number
   prepareAnalysis: () => Promise<number | null>
-  prepareHighlight: () => Promise<GlossaryHighlightSnapshot | null>
+  prepareHighlight: (highlight: GlossaryActiveHighlight) => Promise<GlossaryHighlightSnapshot | null>
   activeHighlight: GlossaryActiveHighlight | null
   onHighlightShown: (highlight: GlossaryActiveHighlight) => void
   clearHighlight: () => void
@@ -155,23 +156,22 @@ export function GlossaryInspectorPanel({
     highlightRequest.current = request
     setHighlightBusy(true)
     try {
-      const snapshot = await prepareHighlight()
+      const highlight = { articleId, source }
+      const snapshot = await prepareHighlight(highlight)
       if (request.signal.aborted) return
       if (!snapshot) {
         onError(t('glossaryScan.highlightChanged'))
         return
       }
-      const query = new URLSearchParams({ articleId, source, expectedGeneration: String(snapshot.generation) })
-      if (selectedItemId) query.set('documentItemId', selectedItemId)
       const result = await apiRequest<{ ranges: GlossaryMentionRange[] }>(
-        `/api/manuscripts/${manuscript.id}/glossary/document-scan/?${query}`,
+        glossaryHighlightEndpoint(manuscript.id, selectedItemId, highlight, snapshot.generation),
         { signal: request.signal },
       )
       if (request.signal.aborted) return
       if (!result.ranges.length) {
         onError(t('glossaryScan.highlightNoMentions'))
       } else if (snapshot.show(result.ranges)) {
-        onHighlightShown({ articleId, source })
+        onHighlightShown(highlight)
       } else {
         onError(t('glossaryScan.highlightChanged'))
       }

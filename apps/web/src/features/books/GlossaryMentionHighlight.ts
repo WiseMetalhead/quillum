@@ -17,6 +17,19 @@ export type GlossaryHighlightSnapshot = {
   show: (ranges: GlossaryMentionRange[]) => boolean
 }
 
+export function savedGlossaryHighlightSnapshot(
+  editor: Editor,
+  doc: ProseMirrorNode,
+  generation: number,
+  signal?: AbortSignal,
+): GlossaryHighlightSnapshot {
+  return {
+    generation,
+    show: (ranges) => !signal?.aborted && !editor.isDestroyed && editor.state.doc === doc
+      && setGlossaryMentionHighlight(editor, ranges),
+  }
+}
+
 const highlightKey = new PluginKey<DecorationSet>('glossaryMentionHighlight')
 
 export const GlossaryMentionHighlight = Extension.create({

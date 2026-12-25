@@ -63,6 +63,8 @@ from apps.sources.tasks import (
 
 from .models import BackgroundTaskRun
 from .runtime_settings import (
+    GLOSSARY_AUTO_SCAN_ENABLED,
+    GLOSSARY_AUTO_SCAN_INTERVAL,
     REGIONAL_FEATURES_KEY,
     delete_runtime_override,
     environment_value,
@@ -70,6 +72,7 @@ from .runtime_settings import (
     runtime_setting,
     set_runtime_override,
     setting_definition,
+    setting_payload,
     settings_payload,
 )
 from .status import (
@@ -358,18 +361,25 @@ def maintenance(request):
     permission_error = require_superuser(request)
     if permission_error is not None:
         return permission_error
+    glossary = {
+        "glossaryBackfill": backfill_status(),
+        "glossarySchedule": {
+            "enabled": setting_payload(setting_definition(GLOSSARY_AUTO_SCAN_ENABLED)),
+            "intervalMinutes": setting_payload(setting_definition(GLOSSARY_AUTO_SCAN_INTERVAL)),
+        },
+    }
     if not regional_features_enabled(fresh=True):
         return JsonResponse(
             {
                 "regionalFeaturesEnabled": False,
                 "actions": {"news": None, "contests": None},
-                "glossaryBackfill": backfill_status(),
+                **glossary,
             }
         )
     return JsonResponse(
         {
             "regionalFeaturesEnabled": True,
-            "glossaryBackfill": backfill_status(),
+            **glossary,
             "actions": {
                 "news": maintenance_run_payload(
                     latest_maintenance_run(
@@ -393,10 +403,36 @@ def start_glossary_backfill(request):
     permission_error = require_superuser(request)
     if permission_error is not None:
         return permission_error
-    if not start_backfill():
-        return JsonResponse({"error": "maintenance_already_running"}, status=409)
-    write_audit_event(request, "admin.maintenance_glossary_backfill_requested", actor=request.user)
-    return JsonResponse({"glossaryBackfill": backfill_status()}, status=202)
+    payload = read_json(request)
+    if not isinstance(payload, dict):
+        return JsonResponse({"error": "invalid_json"}, status=400)
+    user_id = payload.get("userId")
+    if user_id is not None and (type(user_id) is not int or user_id < 1):
+        return JsonResponse({"error": "glossary_backfill_user_invalid"}, status=400)
+    with transaction.atomic():
+        if user_id is not None and not User.objects.select_for_update().filter(pk=user_id).exists():
+            return JsonResponse({"error": "glossary_backfill_user_invalid"}, status=400)
+        if not start_backfill(user_id):
+            return JsonResponse({"error": "maintenance_already_running"}, status=409)
+        write_audit_event(
+            request, "admin.maintenance_glossary_backfill_requested", actor=request.user,
+            payload={"userId": user_id},
+        )
+        return JsonResponse({"glossaryBackfill": backfill_status()}, status=202)
+
+
+@require_GET
+def glossary_backfill_users(request):
+    permission_error = require_superuser(request)
+    if permission_error is not None:
+        return permission_error
+    search = request.GET.get("search", "").strip()[:150]
+    users = list(
+        User.objects.filter(username__icontains=search)
+        .order_by("username")
+        .values("id", "username")[:26]
+    )
+    return JsonResponse({"items": users[:25], "hasMore": len(users) > 25})
 
 
 @require_POST

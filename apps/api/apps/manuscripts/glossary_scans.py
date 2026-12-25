@@ -1,13 +1,20 @@
 """Owner-scoped glossary analysis, with a resumable operator backfill."""
 
 import logging
+from datetime import timedelta
 
 from django.core.cache import cache
 from django.db import connection, transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Case, Exists, F, OuterRef, Q, When
 from django.utils import timezone
 
-from .glossary_matching import find_mentions, text_segments
+from apps.adminpanel.runtime_settings import (
+    GLOSSARY_AUTO_SCAN_ENABLED,
+    GLOSSARY_AUTO_SCAN_INTERVAL,
+    runtime_setting,
+)
+
+from .glossary_matching import find_mentions
 from .models import (
     Document,
     DocumentGlossaryMention,
@@ -27,22 +34,31 @@ ELIGIBLE_DOCUMENTS = Q(
 ) | Q(item__isnull=False, item__trashed_at__isnull=True)
 
 
+def _with_active_glossary(documents):
+    in_series = Q(manuscript__series_membership__isnull=False)
+    return documents.annotate(
+        active_glossary_id=Case(
+            When(in_series, then=F("manuscript__series_membership__series__glossary__id")),
+            default=F("manuscript__glossary__id"),
+        ),
+        active_glossary_revision=Case(
+            When(
+                in_series,
+                then=F("manuscript__series_membership__series__glossary__spellcheck_revision"),
+            ),
+            default=F("manuscript__glossary__spellcheck_revision"),
+        ),
+    )
+
+
 def document_inputs(document_id, *, content=False):
     fields = [
-        "save_generation", "manuscript__language", "manuscript__series_membership__series_id",
-        "manuscript__glossary__id", "manuscript__glossary__spellcheck_revision",
-        "manuscript__series_membership__series__glossary__id",
-        "manuscript__series_membership__series__glossary__spellcheck_revision",
+        "active_glossary_id", "save_generation", "active_glossary_revision", "manuscript__language",
     ]
     if content:
         fields.append("content")
     document = Document.objects.filter(ELIGIBLE_DOCUMENTS, pk=document_id)
-    values = document.values_list(*fields).first()
-    if values is None:
-        return None
-    generation, language, series, book_id, book_revision, shared_id, shared_revision, *text = values
-    glossary_id, revision = (shared_id, shared_revision) if series else (book_id, book_revision)
-    return (glossary_id, generation, revision, language, *text)
+    return _with_active_glossary(document).values_list(*fields).first()
 
 
 def result_is_current(scan, generation, revision, language):
@@ -168,32 +184,66 @@ def _scan_document(scan, snapshot=None):
     return _finish_scan(scan, inputs, mentions)
 
 
-def start_backfill():
+def _launch_backfill(run, now, source, target_user_id=None):
+    run.requested_at = now
+    run.finished_at = None
+    run.source = source
+    run.all_users = target_user_id is None
+    run.target_user_id = target_user_id
+    run.last_document_id = 0
+    run.through_document_id = Document.objects.order_by("-pk").values_list(
+        "pk", flat=True,
+    ).first() or 0
+    run.processed = run.skipped = run.failed = 0
+    if source == GlossaryMentionBackfill.Source.SCHEDULED:
+        run.schedule_anchor_at = now
+    run.save()
+    transaction.on_commit(wake_worker)
+
+
+def _backfill_is_running(run):
+    return run.requested_at is not None and run.finished_at is None
+
+
+def start_backfill(target_user_id=None):
     with transaction.atomic():
-        last_id = Document.objects.order_by("-pk").values_list("pk", flat=True).first() or 0
-        run, created = GlossaryMentionBackfill.objects.select_for_update().get_or_create(
-            pk=BACKFILL_ID,
-            defaults={"requested_at": timezone.now(), "through_document_id": last_id},
-        )
-        if not created:
-            if not run.finished_at or not run.failed:
-                return False
-            run.requested_at = timezone.now()
-            run.finished_at = None
-            run.last_document_id = 0
-            run.through_document_id = last_id
-            run.processed = run.skipped = run.failed = 0
-            run.save()
-        transaction.on_commit(wake_worker)
+        run, _ = GlossaryMentionBackfill.objects.select_for_update().get_or_create(pk=BACKFILL_ID)
+        if _backfill_is_running(run):
+            return False
+        _launch_backfill(run, timezone.now(), GlossaryMentionBackfill.Source.MANUAL, target_user_id)
+    return True
+
+
+def schedule_backfill():
+    if not runtime_setting(GLOSSARY_AUTO_SCAN_ENABLED, fresh=True):
+        return False
+    interval = timedelta(minutes=runtime_setting(GLOSSARY_AUTO_SCAN_INTERVAL, fresh=True))
+    with transaction.atomic():
+        run, _ = GlossaryMentionBackfill.objects.select_for_update().get_or_create(pk=BACKFILL_ID)
+        now = timezone.now()
+        if _backfill_is_running(run) or now < run.schedule_anchor_at + interval:
+            return False
+        _launch_backfill(run, now, GlossaryMentionBackfill.Source.SCHEDULED)
     return True
 
 
 def backfill_status():
-    run = GlossaryMentionBackfill.objects.filter(pk=BACKFILL_ID).first()
+    run = GlossaryMentionBackfill.objects.select_related("target_user").filter(
+        pk=BACKFILL_ID, requested_at__isnull=False,
+    ).first()
     if run is None:
         return None
+    target_user = (
+        {"id": run.target_user_id, "username": run.target_user.username}
+        if run.target_user_id is not None else None
+    )
     return {
-        "running": run.finished_at is None,
+        "running": _backfill_is_running(run),
+        "requestedAt": run.requested_at,
+        "finishedAt": run.finished_at,
+        "source": run.source,
+        "allUsers": run.all_users,
+        "targetUser": target_user,
         "processed": run.processed,
         "skipped": run.skipped,
         "failed": run.failed,
@@ -201,25 +251,37 @@ def backfill_status():
 
 
 def _next_backfill_document(run):
-    articles = GlossaryArticle.objects.filter(
-        Q(glossary__series_id=OuterRef("manuscript__series_membership__series_id"))
-        | Q(
-            glossary__manuscript_id=OuterRef("manuscript_id"),
-            glossary__manuscript__series_membership__isnull=True,
-        )
-    )
-    return Document.objects.filter(
+    documents = Document.objects.filter(
         ELIGIBLE_DOCUMENTS,
         pk__gt=run.last_document_id,
         pk__lte=run.through_document_id,
-    ).filter(Exists(articles)).order_by("pk").values_list("pk", flat=True).first()
+    )
+    if not run.all_users:
+        if run.target_user_id is None:
+            return None
+        documents = documents.filter(manuscript__workspace__owner_id=run.target_user_id)
+    documents = _with_active_glossary(documents)
+    articles = GlossaryArticle.objects.filter(glossary_id=OuterRef("active_glossary_id"))
+    current_scans = DocumentGlossaryScan.objects.filter(
+        document_id=OuterRef("pk"),
+        glossary_id=OuterRef("active_glossary_id"),
+        result_generation=OuterRef("save_generation"),
+        result_revision=OuterRef("active_glossary_revision"),
+        result_language=OuterRef("manuscript__language"),
+    ).filter(~Exists(DocumentGlossaryMention.objects.filter(
+        scan_id=OuterRef("pk"), ranges__isnull=True,
+    )))
+    return (
+        documents.filter(Exists(articles), ~Exists(current_scans))
+        .order_by("pk")
+        .values_list("pk", flat=True)
+        .first()
+    )
 
 
 def _backfill_document(document_id):
     snapshot = document_inputs(document_id, content=True)
-    if not snapshot or snapshot[0] is None or not any(
-        segment.strip() for _, _, segment in text_segments(snapshot[4])
-    ):
+    if not snapshot or snapshot[0] is None:
         return "skipped"
     glossary_id, generation, revision, language, _ = snapshot
     with transaction.atomic():
@@ -228,7 +290,10 @@ def _backfill_document(document_id):
         scan, _ = DocumentGlossaryScan.objects.select_for_update().get_or_create(
             document_id=document_id, glossary_id=glossary_id, defaults={"status": Status.RUNNING},
         )
-        if scan.requested_at or result_is_current(scan, generation, revision, language):
+        if scan.requested_at or (
+            result_is_current(scan, generation, revision, language)
+            and not scan.mentions.filter(ranges__isnull=True).exists()
+        ):
             return "skipped"
         scan.status = Status.RUNNING
         scan.save(update_fields=["status"])
@@ -246,7 +311,9 @@ def _process_next():
         if changed:
             _scan_document(scan)
         return True
-    run = GlossaryMentionBackfill.objects.filter(pk=BACKFILL_ID, finished_at__isnull=True).first()
+    run = GlossaryMentionBackfill.objects.filter(
+        pk=BACKFILL_ID, requested_at__isnull=False, finished_at__isnull=True,
+    ).first()
     if run is None:
         return False
     document_id = _next_backfill_document(run)

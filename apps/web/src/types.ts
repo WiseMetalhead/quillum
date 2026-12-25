@@ -190,9 +190,24 @@ export type AdminMaintenanceRun = {
 
 export type AdminGlossaryBackfill = {
   running: boolean
+  requestedAt: string
+  finishedAt: string | null
+  source: 'manual' | 'scheduled'
+  allUsers: boolean
+  targetUser: Pick<AdminUserRow, 'id' | 'username'> | null
   processed: number
   skipped: number
   failed: number
+}
+
+export type AdminGlossarySchedule = {
+  enabled: AdminSetting
+  intervalMinutes: AdminSetting
+}
+
+export type AdminGlossaryUsers = {
+  items: Pick<AdminUserRow, 'id' | 'username'>[]
+  hasMore: boolean
 }
 
 export type GlossaryScanPayload = {
@@ -211,6 +226,7 @@ export type GlossaryScanPayload = {
 export type AdminMaintenancePayload = {
   regionalFeaturesEnabled: boolean
   glossaryBackfill: AdminGlossaryBackfill | null
+  glossarySchedule: AdminGlossarySchedule
   actions: {
     news: AdminMaintenanceRun | null
     contests: AdminMaintenanceRun | null
@@ -701,7 +717,7 @@ export type AdminSettingType =
 export type AdminSetting = {
   key: string
   label: string
-  section: 'primary' | 'advanced'
+  section: 'primary' | 'advanced' | 'maintenance'
   type: AdminSettingType
   value: boolean | number | string | null
   configured: boolean | null

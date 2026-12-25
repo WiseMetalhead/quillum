@@ -333,6 +333,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.manuscripts.tasks.process_glossary_scans",
         "schedule": 60.0,
     },
+    "schedule-glossary-backfill": {
+        "task": "apps.manuscripts.tasks.schedule_glossary_backfill",
+        "schedule": 60.0,
+    },
     "recover-audio-transcription-queue": {
         "task": "apps.manuscripts.tasks.recover_audio_transcription_queue",
         "schedule": 60.0,

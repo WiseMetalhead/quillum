@@ -6,6 +6,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from .defaults import (
     dashboard_settings_default,
@@ -1184,10 +1185,23 @@ class DocumentGlossaryDismissal(models.Model):
 
 
 class GlossaryMentionBackfill(models.Model):
-    requested_at = models.DateTimeField()
+    class Source(models.TextChoices):
+        MANUAL = "manual", "Manual"
+        SCHEDULED = "scheduled", "Scheduled"
+
+    requested_at = models.DateTimeField(null=True)
     finished_at = models.DateTimeField(null=True)
+    schedule_anchor_at = models.DateTimeField(default=timezone.now)
+    source = models.CharField(max_length=9, choices=Source.choices, default=Source.MANUAL)
+    all_users = models.BooleanField(default=True)
+    target_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
     last_document_id = models.PositiveBigIntegerField(default=0)
-    through_document_id = models.PositiveBigIntegerField()
+    through_document_id = models.PositiveBigIntegerField(default=0)
     processed = models.PositiveIntegerField(default=0)
     skipped = models.PositiveIntegerField(default=0)
     failed = models.PositiveIntegerField(default=0)

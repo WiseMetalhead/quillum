@@ -19,6 +19,7 @@ from .views import (
     audit_events,
     block_user,
     delete_user,
+    glossary_backfill_users,
     maintenance,
     refresh_contests,
     refresh_news,
@@ -41,6 +42,11 @@ urlpatterns = [
         "maintenance/glossary/scan/",
         start_glossary_backfill,
         name="adminpanel-maintenance-glossary-scan",
+    ),
+    path(
+        "maintenance/glossary/users/",
+        glossary_backfill_users,
+        name="adminpanel-maintenance-glossary-users",
     ),
     path(
         "maintenance/news/refresh/",

@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import TadpoleIcon from '~icons/svg-spinners/tadpole'
 import { ApiError, apiRequest } from '../../api/client'
 import { Icon, type IconName } from '../../icons/Icon'
-import type { AdminGlossaryBackfill, AdminMaintenancePayload, AdminMaintenanceRun } from '../../types'
+import type { AdminMaintenancePayload, AdminMaintenanceRun } from '../../types'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
+import { GlossaryMaintenance } from './GlossaryMaintenance'
 
 type MaintenanceAction = 'news' | 'contests'
 
@@ -14,6 +15,7 @@ type MaintenanceTabProps = {
 }
 
 const POLL_INTERVAL_MS = 1_500
+const IDLE_POLL_INTERVAL_MS = 30_000
 const WATCHED_TASKS_STORAGE_KEY = 'quillum.adminMaintenance.watchedTasks'
 const ACTIVE_STATUSES = new Set(['running', 'retrying'])
 const ACTIONS: Array<{ id: MaintenanceAction; icon: IconName }> = [
@@ -35,11 +37,15 @@ function storedWatchedTaskIds() {
 }
 
 export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [payload, setPayload] = useState<AdminMaintenancePayload | null>(null)
   const [loading, setLoading] = useState(true)
-  const [startingBackfill, setStartingBackfill] = useState(false)
+  const requestId = useRef(0)
+  const appliedRequestId = useRef(0)
   const watchedTaskIds = useRef(storedWatchedTaskIds())
+  const invalidatePendingStatus = useCallback(() => {
+    appliedRequestId.current = ++requestId.current
+  }, [])
 
   const persistWatchedTaskIds = useCallback(() => {
     try {
@@ -73,34 +79,29 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
   }, [onError, onMessage, persistWatchedTaskIds, t])
 
   const loadStatus = useCallback(async (announce = true, reportError = false) => {
+    const id = ++requestId.current
     try {
       const nextPayload = await apiRequest<AdminMaintenancePayload>('/api/admin/maintenance/')
-      applyPayload(nextPayload, announce)
+      if (id > appliedRequestId.current) {
+        appliedRequestId.current = id
+        applyPayload(nextPayload, announce)
+      }
     } catch {
-      if (reportError) {
+      if (id > appliedRequestId.current && reportError) {
         onError(t('adminMaintenance.loadFailed'))
       }
     } finally {
-      setLoading(false)
+      if (id >= appliedRequestId.current) setLoading(false)
     }
   }, [applyPayload, onError, t])
 
   useEffect(() => {
-    let active = true
-    void apiRequest<AdminMaintenancePayload>('/api/admin/maintenance/')
-      .then((nextPayload) => {
-        if (active) applyPayload(nextPayload, true)
-      })
-      .catch(() => {
-        if (active) onError(t('adminMaintenance.loadFailed'))
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+    const timerId = window.setTimeout(() => void loadStatus(true, true), 0)
     return () => {
-      active = false
+      window.clearTimeout(timerId)
+      invalidatePendingStatus()
     }
-  }, [applyPayload, onError, t])
+  }, [invalidatePendingStatus, loadStatus])
 
   const hasActiveAction = useMemo(
     () => payload !== null && (payload.glossaryBackfill?.running || ACTIONS.some((action) => isActive(payload.actions[action.id]))),
@@ -108,12 +109,12 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
   )
 
   useEffect(() => {
-    if (!hasActiveAction) return undefined
+    if (loading) return undefined
     const intervalId = window.setInterval(() => {
-      void loadStatus(true, false)
-    }, POLL_INTERVAL_MS)
+      if (!document.hidden) void loadStatus(true, false)
+    }, hasActiveAction ? POLL_INTERVAL_MS : IDLE_POLL_INTERVAL_MS)
     return () => window.clearInterval(intervalId)
-  }, [hasActiveAction, loadStatus])
+  }, [hasActiveAction, loadStatus, loading])
 
   async function runAction(action: MaintenanceAction) {
     if (!payload?.regionalFeaturesEnabled || isActive(payload.actions[action])) return
@@ -124,6 +125,7 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
       )
       watchedTaskIds.current.add(response.run.taskId)
       persistWatchedTaskIds()
+      invalidatePendingStatus()
       setPayload((current) => current && {
         ...current,
         actions: { ...current.actions, [action]: response.run },
@@ -142,31 +144,11 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
     }
   }
 
-  async function runGlossaryBackfill() {
-    setStartingBackfill(true)
-    try {
-      const result = await apiRequest<{ glossaryBackfill: AdminGlossaryBackfill }>(
-        '/api/admin/maintenance/glossary/scan/',
-        { method: 'POST' },
-      )
-      setPayload((current) => current && { ...current, glossaryBackfill: result.glossaryBackfill })
-    } catch (error) {
-      onError(t(error instanceof ApiError && error.status === 409
-        ? 'adminMaintenance.alreadyRunning' : 'adminMaintenance.queueFailed'))
-      void loadStatus(false, false)
-    } finally {
-      setStartingBackfill(false)
-    }
-  }
-
   if (loading && payload === null) {
     return <TadpoleLoadingState className="adminSettingsLoading" label={t('adminMaintenance.loading')} />
   }
 
   if (!payload) return null
-  const backfill = payload.glossaryBackfill
-  const backfillBusy = startingBackfill || backfill?.running
-  const formatCount = new Intl.NumberFormat(i18n.resolvedLanguage)
 
   return (
     <section className="panel adminMaintenancePanel">
@@ -216,37 +198,17 @@ export function MaintenanceTab({ onMessage, onError }: MaintenanceTabProps) {
             </div>
           )
         })}
-        <div className="adminMaintenanceRow" role="listitem">
-          <span className="adminMaintenanceRowIcon" aria-hidden="true">
-            <Icon name="notebook-light" />
-          </span>
-          <span className="adminMaintenanceRowCopy">
-            <strong>{t('adminMaintenance.glossaryBackfill.title')}</strong>
-            <small>{t('adminMaintenance.glossaryBackfill.description')}</small>
-            {backfill && (
-              <small role="status">
-                {t(backfill.running ? 'adminMaintenance.glossaryBackfill.running' : 'adminMaintenance.glossaryBackfill.finished', {
-                  processed: formatCount.format(backfill.processed),
-                  skipped: formatCount.format(backfill.skipped),
-                  failed: formatCount.format(backfill.failed),
-                })}
-              </small>
-            )}
-          </span>
-          {(!backfill || backfillBusy || backfill.failed > 0) && (
-            <button type="button" className="adminMaintenanceAction adminCompactAction adminCompactActionPrimary spaceButton"
-              disabled={backfillBusy} aria-busy={backfillBusy} aria-label={t('adminMaintenance.glossaryBackfill.title')}
-              onClick={() => void runGlossaryBackfill()}>
-              {backfillBusy ? <TadpoleIcon /> : (
-                <>
-                  <Icon name="restart-light" className="adminMaintenanceDesktopActionIcon" />
-                  <Icon name="play-light" className="adminMaintenanceMobileActionIcon" />
-                </>
-              )}
-              <span>{t(backfillBusy ? 'adminMaintenance.glossaryBackfill.inProgress' : 'adminMaintenance.glossaryBackfill.start')}</span>
-            </button>
-          )}
-        </div>
+        <GlossaryMaintenance
+          glossaryBackfill={payload.glossaryBackfill}
+          glossarySchedule={payload.glossarySchedule}
+          onUpdate={(patch) => {
+            invalidatePendingStatus()
+            setPayload((current) => current && { ...current, ...patch })
+          }}
+          onReload={() => void loadStatus(false, false)}
+          onMessage={onMessage}
+          onError={onError}
+        />
       </div>
     </section>
   )

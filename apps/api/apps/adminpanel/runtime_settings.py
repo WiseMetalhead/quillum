@@ -16,7 +16,7 @@ from django.db import transaction
 from .models import ServiceSetting
 
 SettingKind = Literal["boolean", "choice", "email", "integer", "rate", "secret", "string"]
-SettingSection = Literal["primary", "advanced"]
+SettingSection = Literal["primary", "advanced", "maintenance"]
 TRUE_VALUES = {"1", "true", "yes", "on"}
 FALSE_VALUES = {"0", "false", "no", "off"}
 RATE_PATTERN = re.compile(
@@ -26,6 +26,8 @@ RATE_PATTERN = re.compile(
 CACHE_TTL_SECONDS = 300
 CACHE_PREFIX = "quillum:service-setting:v1"
 REGIONAL_FEATURES_KEY = "regional_features_enabled"
+GLOSSARY_AUTO_SCAN_ENABLED = "glossary_auto_scan_enabled"
+GLOSSARY_AUTO_SCAN_INTERVAL = "glossary_auto_scan_interval_minutes"
 
 
 @dataclass(frozen=True)
@@ -449,6 +451,24 @@ DEFINITIONS = (
         60 * 60 * 24 * 14,
         minimum=300,
         maximum=60 * 60 * 24 * 365,
+    ),
+    SettingDefinition(
+        GLOSSARY_AUTO_SCAN_ENABLED,
+        "Scheduled glossary analysis",
+        "maintenance",
+        "boolean",
+        "QUILLUM_GLOSSARY_AUTO_SCAN_ENABLED",
+        True,
+    ),
+    SettingDefinition(
+        GLOSSARY_AUTO_SCAN_INTERVAL,
+        "Glossary analysis interval in minutes",
+        "maintenance",
+        "integer",
+        "QUILLUM_GLOSSARY_AUTO_SCAN_INTERVAL_MINUTES",
+        60,
+        minimum=5,
+        maximum=10080,
     ),
 )
 DEFINITIONS_BY_KEY = {definition.key: definition for definition in DEFINITIONS}

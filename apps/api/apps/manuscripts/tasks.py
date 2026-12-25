@@ -71,3 +71,10 @@ def process_glossary_scans(self) -> bool:
         # Give other default-queue tasks and user requests a turn between documents.
         self.apply_async(countdown=1)
     return processed
+
+
+@shared_task
+def schedule_glossary_backfill() -> bool:
+    from .glossary_scans import schedule_backfill
+
+    return schedule_backfill()

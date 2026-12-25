@@ -1,13 +1,19 @@
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from django.utils import timezone
+
+from apps.adminpanel.runtime_settings import GLOSSARY_AUTO_SCAN_ENABLED, GLOSSARY_AUTO_SCAN_INTERVAL
 
 from .glossary_matching import find_mentions
-from .glossary_scans import process_next
+from .glossary_scans import backfill_status, process_next, schedule_backfill
 from .models import (
     Document,
     DocumentGlossaryAssociation,
+    DocumentGlossaryDismissal,
     DocumentGlossaryScan,
+    GlossaryMentionBackfill,
     Series,
     SeriesMembership,
 )
@@ -180,7 +186,7 @@ def test_linked_highlight_uses_current_text_without_a_scan(client, django_user_m
 
 
 @pytest.mark.django_db
-def test_backfill_runs_only_after_operator_request_and_is_resumable(
+def test_backfill_can_be_restarted_after_success_and_skips_current_documents(
     client, django_user_model, monkeypatch,
 ):
     monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
@@ -198,15 +204,128 @@ def test_backfill_runs_only_after_operator_request_and_is_resumable(
     assert client.post(path).status_code == 403
     client.force_login(operator)
     with patch("apps.manuscripts.glossary_scans.wake_worker"):
-        assert client.post(path).status_code == 202
-        assert client.post(path).status_code == 409
+        assert client.post(path, {}, content_type="application/json").status_code == 202
+        assert client.post(path, {}, content_type="application/json").status_code == 409
     assert process_next()
     assert not process_next()
-    result = client.get("/api/admin/maintenance/").json()
-    assert result["glossaryBackfill"] == {
-        "running": False, "processed": 1, "skipped": 0, "failed": 0,
+    result = client.get("/api/admin/maintenance/").json()["glossaryBackfill"]
+    assert result["running"] is False and result["processed"] == 1
+    assert result["skipped"] == result["failed"] == 0
+    assert result["source"] == "manual" and result["allUsers"]
+    assert result["requestedAt"] and result["finishedAt"]
+    with patch("apps.manuscripts.glossary_scans.wake_worker"):
+        assert client.post(path, {}, content_type="application/json").status_code == 202
+    assert not process_next()
+    assert backfill_status()["processed"] == 0
+
+
+@pytest.mark.django_db
+def test_backfill_scopes_by_owner_and_preserves_associations_and_dismissals(
+    client, django_user_model,
+):
+    authors = [
+        django_user_model.objects.create_user(username=f"glossary-backfill-author-{index}")
+        for index in range(2)
+    ]
+    documents = []
+    for author in authors:
+        client.force_login(author)
+        manuscript_id = create_oneshot(client)["id"]
+        document = Document.objects.get(manuscript__public_id=manuscript_id)
+        documents.append(document)
+        Document.objects.filter(pk=document.pk).update(content=prose(("Северная башня.",)))
+        category = glossary_context(client, manuscript_id)["categories"][0]
+        article = create_article(client, manuscript_id, category["id"], "Северная башня")
+        article_id = article.json()["article"]["id"]
+        base = f"/api/manuscripts/{manuscript_id}/glossary/"
+        assert client.post(
+            base + "associations/", {"articleId": article_id}, content_type="application/json",
+        ).status_code == 201
+        assert client.patch(
+            base + "document-scan/", {"articleId": article_id, "hidden": True},
+            content_type="application/json",
+        ).status_code == 200
+
+    operator = django_user_model.objects.create_superuser(username="glossary-scope-operator")
+    client.force_login(operator)
+    path = "/api/admin/maintenance/glossary/scan/"
+    users = client.get(
+        "/api/admin/maintenance/glossary/users/", {"search": "author-1"},
+    ).json()
+    assert users == {
+        "items": [{"id": authors[1].pk, "username": authors[1].username}],
+        "hasMore": False,
     }
-    assert client.post(path).status_code == 409
+    for bad_id in (True, "1", 0, operator.pk + 100):
+        response = client.post(path, {"userId": bad_id}, content_type="application/json")
+        assert response.status_code == 400
+        assert response.json()["error"] == "glossary_backfill_user_invalid"
+    with patch("apps.manuscripts.glossary_scans.wake_worker"):
+        response = client.post(path, {"userId": authors[0].pk}, content_type="application/json")
+        assert response.status_code == 202
+        run = response.json()["glossaryBackfill"]
+        assert not run["allUsers"] and run["targetUser"]["username"] == authors[0].username
+        assert process_next()
+        assert not process_next()
+        assert list(DocumentGlossaryScan.objects.values_list("document_id", flat=True)) == [
+            documents[0].pk,
+        ]
+
+        Document.objects.filter(pk=documents[0].pk).update(content=prose(()), save_generation=1)
+        assert client.post(path, {}, content_type="application/json").status_code == 202
+        assert process_next()
+        assert process_next()
+        assert not process_next()
+
+    scan = DocumentGlossaryScan.objects.get(document=documents[0])
+    assert scan.result_generation == 1
+    assert not scan.mentions.exists()
+    assert DocumentGlossaryAssociation.objects.count() == 2
+    assert DocumentGlossaryDismissal.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_scheduled_backfill_respects_interval_settings_and_active_run(
+    client, django_user_model, monkeypatch,
+):
+    monkeypatch.delenv("QUILLUM_GLOSSARY_AUTO_SCAN_ENABLED", raising=False)
+    monkeypatch.delenv("QUILLUM_GLOSSARY_AUTO_SCAN_INTERVAL_MINUTES", raising=False)
+    operator = django_user_model.objects.create_superuser(username="glossary-schedule-operator")
+    client.force_login(operator)
+    now = timezone.now()
+    run = GlossaryMentionBackfill.objects.get(pk=1)
+    run.schedule_anchor_at = now - timedelta(minutes=59)
+    run.save(update_fields=["schedule_anchor_at"])
+    settings_path = "/api/admin/settings/"
+    with patch("apps.manuscripts.glossary_scans.timezone.now", return_value=now), patch(
+        "apps.manuscripts.glossary_scans.wake_worker",
+    ):
+        assert not schedule_backfill()
+        response = client.patch(
+            settings_path, {"values": {GLOSSARY_AUTO_SCAN_INTERVAL: 30}},
+            content_type="application/json",
+        )
+        assert response.status_code == 200
+        assert schedule_backfill()
+        assert not schedule_backfill()
+        response = client.post(
+            "/api/admin/maintenance/glossary/scan/", {}, content_type="application/json",
+        )
+        assert response.status_code == 409
+        status = backfill_status()
+        assert status["allUsers"] and status["source"] == "scheduled"
+        assert status["requestedAt"] == now
+        assert not process_next()
+        assert not schedule_backfill()
+        response = client.patch(
+            settings_path, {"values": {GLOSSARY_AUTO_SCAN_ENABLED: False}},
+            content_type="application/json",
+        )
+        assert response.status_code == 200
+    with patch(
+        "apps.manuscripts.glossary_scans.timezone.now", return_value=now + timedelta(hours=2),
+    ):
+        assert not schedule_backfill()
 
 
 @pytest.mark.django_db
@@ -232,7 +351,10 @@ def test_backfill_only_uses_the_active_series_glossary(client, django_user_model
     ).json()["article"]
     client.force_login(operator)
     with patch("apps.manuscripts.glossary_scans.wake_worker"):
-        assert client.post("/api/admin/maintenance/glossary/scan/").status_code == 202
+        response = client.post(
+            "/api/admin/maintenance/glossary/scan/", {}, content_type="application/json",
+        )
+        assert response.status_code == 202
     for _ in range(10):
         if not process_next():
             break

@@ -9,6 +9,7 @@ import { createHeadlessEditorExtensions } from '@quillum/editor-schema'
 import {
   glossaryMentionDecorations,
   GlossaryMentionHighlight,
+  savedGlossaryHighlightSnapshot,
   setGlossaryMentionHighlight,
 } from '../src/features/books/GlossaryMentionHighlight.ts'
 
@@ -60,4 +61,35 @@ test('highlighting leaves the saved document and undo history intact and clears 
   state = state.apply(state.tr.insertText('Луна ', 1))
   assert.equal(plugin.getState(state).find().length, 0)
   assert.equal(undoDepth(state), 1)
+})
+
+test('a saved glossary snapshot replaces ranges only for the current text and request', () => {
+  const factory = GlossaryMentionHighlight.config.addProseMirrorPlugins
+  assert.ok(factory)
+  const [plugin]: Plugin[] = Reflect.apply(factory, {}, [])
+  let state = EditorState.create({ doc, plugins: [plugin] })
+  const editor = {
+    get state() { return state },
+    view: { dispatch: (transaction: Transaction) => { state = state.apply(transaction) } },
+  } as Editor
+
+  const initial = savedGlossaryHighlightSnapshot(editor, state.doc, 4)
+  assert.ok(initial.show([[0, 8, 10], [2, 0, 2]]))
+  state = state.apply(state.tr.insertText('Лу и Лу', 17, 19))
+  assert.equal(plugin.getState(state).find().length, 0)
+  assert.equal(initial.show([[0, 8, 10], [2, 0, 2]]), false)
+
+  const inFlight = new AbortController()
+  const cancelled = savedGlossaryHighlightSnapshot(editor, state.doc, 5, inFlight.signal)
+  inFlight.abort()
+  assert.equal(cancelled.show([[2, 0, 2], [2, 5, 7]]), false)
+  assert.equal(plugin.getState(state).find().length, 0)
+
+  const refreshed = savedGlossaryHighlightSnapshot(editor, state.doc, 5)
+  assert.ok(refreshed.show([[2, 0, 2], [2, 5, 7]]))
+  assert.deepEqual(plugin.getState(state).find().map(({ from, to }) => (
+    state.doc.textBetween(from, to)
+  )), ['Лу', 'Лу'])
+  assert.ok(refreshed.show([]))
+  assert.equal(plugin.getState(state).find().length, 0)
 })

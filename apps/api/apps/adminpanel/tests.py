@@ -1206,6 +1206,7 @@ def test_superuser_sends_email_configuration_test(
 def test_maintenance_requires_superuser(client, django_user_model):
     assert client.get("/api/admin/maintenance/").status_code == 401
     assert client.post("/api/admin/maintenance/news/refresh/").status_code == 401
+    assert client.get("/api/admin/maintenance/glossary/users/").status_code == 401
 
     user = django_user_model.objects.create_user(
         username="maintenance-user",
@@ -1215,11 +1216,14 @@ def test_maintenance_requires_superuser(client, django_user_model):
 
     assert client.get("/api/admin/maintenance/").status_code == 403
     assert client.post("/api/admin/maintenance/news/refresh/").status_code == 403
+    assert client.get("/api/admin/maintenance/glossary/users/").status_code == 403
 
 
 @pytest.mark.django_db
 def test_disabled_regional_features_block_maintenance(client, django_user_model, monkeypatch):
     monkeypatch.setenv("QUILLUM_REGIONAL_FEATURES_ENABLED", "false")
+    monkeypatch.delenv("QUILLUM_GLOSSARY_AUTO_SCAN_ENABLED", raising=False)
+    monkeypatch.delenv("QUILLUM_GLOSSARY_AUTO_SCAN_INTERVAL_MINUTES", raising=False)
     admin = django_user_model.objects.create_superuser(
         username="regional-maintenance-admin", password="password"
     )
@@ -1227,11 +1231,12 @@ def test_disabled_regional_features_block_maintenance(client, django_user_model,
 
     response = client.get("/api/admin/maintenance/")
     assert response.status_code == 200
-    assert response.json() == {
-        "regionalFeaturesEnabled": False,
-        "actions": {"news": None, "contests": None},
-        "glossaryBackfill": None,
-    }
+    data = response.json()
+    assert data["regionalFeaturesEnabled"] is False
+    assert data["actions"] == {"news": None, "contests": None}
+    assert data["glossaryBackfill"] is None
+    assert data["glossarySchedule"]["enabled"]["value"] is True
+    assert data["glossarySchedule"]["intervalMinutes"]["value"] == 60
 
     with patch("apps.adminpanel.views.enqueue_maintenance_task") as enqueue:
         for channel in ("news", "contests"):

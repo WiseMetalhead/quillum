@@ -32,7 +32,10 @@ test('density applies to library and editor controls without scaling manuscript 
     source('features/books/ManuscriptExportDialog.css'),
   ])
   assert.match(library, /\.manuscriptToolbar \{[^}]*min-height: var\(--workspace-toolbar-height\);/)
-  assert.match(library, /\.manuscriptList\.hasItems \{[^}]*calc\(380px \* var\(--ui-scale\)\)/)
+  assert.match(library, /\.manuscriptList\.hasItems \{[^}]*calc\(420px \* var\(--ui-scale\)\)/)
+  const manuscriptCard = library.match(/\.oneShotCard \{([^}]*)\}/)?.[1] ?? ''
+  assert.match(manuscriptCard, /min-height: calc\(190px \* var\(--ui-scale\)\);/)
+  assert.doesNotMatch(manuscriptCard, /^\s*height:/m)
   assert.match(editor, /\.editorToolbar \{[^}]*min-height: calc\(52px \* var\(--ui-scale\)\);/)
   assert.match(editor, /\.tiptapEditor \{[^}]*font-size: var\(--editor-font-size, 16px\);/)
   for (const modalStyles of [dialog, picker, exporter]) {

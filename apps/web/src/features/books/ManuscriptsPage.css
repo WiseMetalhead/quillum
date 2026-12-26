@@ -694,7 +694,6 @@ button.oneShotCardOpen { cursor: pointer; }
   align-items: center;
   gap: calc(6px * var(--ui-scale));
   margin-bottom: calc(10px * var(--ui-scale));
-  padding-inline-end: 36px;
 }
 
 .oneShotKind {
@@ -991,125 +990,13 @@ button.manuscriptCardMenuButton:hover { color: var(--color-text-primary); backgr
   stroke-width: 1.5;
 }
 
-.hasEditorBadge .manuscriptCardBadges { padding-inline-end: 84px; }
-.hasEditorBadge .seriesBookMeta { padding-inline-end: 38px; }
-
-button.manuscriptCardMenuButton.manuscriptEditorBadge {
-  position: absolute;
-  z-index: 4;
-  top: 10px;
-  right: 47px;
-  width: 46px;
-  color: var(--color-action-primary-hover);
-  background: var(--color-action-surface);
-  font-size: var(--text-size-meta);
-  font-weight: var(--text-weight-bold);
-}
-
-button.manuscriptCardMenuButton.manuscriptEditorBadge[aria-expanded="true"] {
-  border-color: var(--color-action-border-subtle);
-  background: var(--color-action-surface-strong);
-}
-
-.manuscriptEditorBadgeContent {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.manuscriptEditorBadge svg {
-  width: 13px;
-  height: 13px;
-}
-
-.manuscriptEditorBadgePopover {
-  position: fixed;
-  z-index: 45;
-  width: max-content;
-  min-width: 174px;
-  max-width: min(250px, calc(100vw - 16px));
-  max-height: min(250px, calc(100dvh - 16px));
-  padding: 9px 11px;
-  overflow: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-text-primary);
-  background: var(--color-surface);
-  box-shadow: 0 8px 20px rgb(var(--color-shadow-rgb) / 0.16);
-  font-size: var(--text-size-meta);
-}
-
-.manuscriptEditorBadgePopover strong {
-  display: block;
-  margin-bottom: 5px;
-}
-
-.manuscriptEditorBadgePopover ul {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.manuscriptEditorBadgePopover li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  overflow-wrap: anywhere;
-}
-
-.manuscriptEditorBadgePopover p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.manuscriptEditorBadgeLoading { min-height: 36px; }
-
-.manuscriptCardMenuPopover {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 5px);
-  right: 0;
-  width: 184px;
-  padding: 5px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-surface);
-  box-shadow: 0 14px 32px rgb(var(--color-shadow-rgb) / 0.16);
-}
-
-.manuscriptCardMenuPopover button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 9px;
-  border: 0;
-  border-radius: 6px;
-  color: var(--color-text-secondary-strong);
-  background: transparent;
-  font: inherit;
-  font-size: var(--text-size-action);
-  line-height: var(--text-line-control);
-  text-align: left;
-  cursor: pointer;
-}
-
-.manuscriptCardMenuPopover button svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
-.manuscriptCardMenuPopover button:hover { background: var(--color-surface-subtle); }
-.manuscriptCardMenuPopover button:disabled { opacity: 0.58; cursor: wait; }
-.manuscriptCardMenuPopover button.danger { color: var(--color-danger); }
-.manuscriptCardMenuPopover button.danger:hover { background: var(--color-danger-surface); }
-
 @media (min-width: 521px) {
-  .newManuscriptMenu,
-  .manuscriptCardMenuPopover {
+  .oneShotCard:has(> [data-context-actions='open']),
+  .seriesBookCard:has(> [data-context-actions='open']) {
+    border-color: var(--color-action-border);
+  }
+
+  .newManuscriptMenu {
     transform-origin: top right;
     animation: manuscriptPopoverIn 150ms cubic-bezier(.2, .8, .2, 1) both;
   }
@@ -1152,7 +1039,6 @@ button.manuscriptCardMenuButton.manuscriptEditorBadge[aria-expanded="true"] {
 
 @media (prefers-reduced-motion: reduce) {
   .newManuscriptMenu,
-  .manuscriptCardMenuPopover,
   .mobileManuscriptCategoryMenu,
   .mobileNewManuscriptMenu,
   .mobileCreationStep,
@@ -2014,7 +1900,7 @@ button.seriesBookCardOpen {
   display: grid;
   grid-template-columns: calc(108px * var(--ui-scale)) minmax(0, 1fr);
   gap: calc(18px * var(--ui-scale));
-  padding: calc(12px * var(--ui-scale)) 58px calc(12px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  padding: calc(12px * var(--ui-scale));
   border: 0;
   border-radius: inherit;
   color: inherit;
@@ -2626,46 +2512,6 @@ button.seriesBookCardOpen {
     min-height: 142px;
   }
 
-  .manuscriptCardBadges,
-  .seriesBookMeta {
-    padding-inline-end: 30px;
-  }
-
-  .hasEditorBadge .manuscriptCardBadges,
-  .hasEditorBadge .seriesBookMeta {
-    padding-inline-end: 30px;
-  }
-
-  .hasEditorBadge time {
-    width: 100%;
-    box-sizing: border-box;
-    padding-inline-end: 44px;
-  }
-
-  button.manuscriptCardMenuButton.manuscriptEditorBadge,
-  button.manuscriptCardMenuButton.manuscriptEditorBadge[aria-expanded="true"] {
-    top: auto;
-    right: 4px;
-    bottom: 1px;
-    width: 44px;
-    height: 40px;
-    border-color: transparent;
-    background: transparent;
-  }
-
-  .manuscriptEditorBadgeContent {
-    justify-content: center;
-    min-width: 29px;
-    min-height: 21px;
-    padding-inline: 3px;
-    border-radius: 999px;
-    background: var(--color-action-surface);
-  }
-
-  .manuscriptEditorBadge[aria-expanded="true"] .manuscriptEditorBadgeContent {
-    background: var(--color-action-surface-strong);
-  }
-
   .oneShotCard h2,
   .seriesBookBody h2 {
     width: 100%;
@@ -2679,10 +2525,6 @@ button.seriesBookCardOpen {
   .manuscriptCardMenu {
     top: 8px;
     right: 8px;
-  }
-
-  .manuscriptCardMenuPopover {
-    display: none;
   }
 
   button.manuscriptCardMenuButton:hover {

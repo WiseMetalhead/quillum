@@ -12,6 +12,8 @@ export type LibraryAction = {
   danger?: boolean
   disabled?: boolean
   selected?: boolean
+  separatorBefore?: boolean
+  trailing?: ReactNode
 }
 
 type Props = {
@@ -20,13 +22,25 @@ type Props = {
   actions: LibraryAction[]
   onClose: () => void
   dismissOnSelect?: boolean
+  showOnWideViewport?: boolean
   topContent?: ReactNode
   onActionSelect?: (action: LibraryAction) => void
   backdropClassName?: string
 }
 
-export function MobileLibraryActionSheet({ open, title, actions, onClose, dismissOnSelect = false, topContent, onActionSelect, backdropClassName = '' }: Props) {
+export function MobileLibraryActionSheet({
+  open,
+  title,
+  actions,
+  onClose,
+  dismissOnSelect = false,
+  showOnWideViewport = false,
+  topContent,
+  onActionSelect,
+  backdropClassName = '',
+}: Props) {
   const isMobile = useMobileViewport()
+  const visible = open && (isMobile || showOnWideViewport)
   const titleId = useId()
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
@@ -57,7 +71,7 @@ export function MobileLibraryActionSheet({ open, title, actions, onClose, dismis
   }, [onClose])
 
   useEffect(() => {
-    if (!isMobile || !open) return
+    if (!visible) return
 
     const previousFocus = document.activeElement instanceof HTMLElement
       ? document.activeElement
@@ -103,9 +117,9 @@ export function MobileLibraryActionSheet({ open, title, actions, onClose, dismis
         closeTimerRef.current = null
       }
     }
-  }, [closeSheet, isMobile, open])
+  }, [closeSheet, visible])
 
-  if (!isMobile || !open) return null
+  if (!visible) return null
 
   const sheetStyle = { '--library-sheet-drag': `${dragOffset}px` } as CSSProperties
 
@@ -162,7 +176,7 @@ export function MobileLibraryActionSheet({ open, title, actions, onClose, dismis
           {actions.map((action) => (
             <button
               type="button"
-              className={`mobileLibraryAction booksButton ${action.danger ? 'danger' : ''} ${action.selected ? 'selected' : ''}`.trim()}
+              className={`mobileLibraryAction booksButton ${action.danger ? 'danger' : ''} ${action.selected ? 'selected' : ''} ${action.separatorBefore ? 'sectionStart' : ''}`.trim()}
               disabled={action.disabled}
               aria-pressed={action.selected}
               key={action.key}
@@ -177,6 +191,7 @@ export function MobileLibraryActionSheet({ open, title, actions, onClose, dismis
             >
               {action.icon}
               <span>{action.label}</span>
+              {action.trailing}
             </button>
           ))}
         </div>

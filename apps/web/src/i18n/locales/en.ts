@@ -3324,6 +3324,7 @@ export const en = {
     createCopy: 'Create and copy link',
     copy: 'Copy',
     existingLinks: 'Existing links',
+    manageLinks: 'Access links',
     loading: 'Loading links...',
     noActive: 'No active review links.',
     scopeOneshot: 'One-Shot',

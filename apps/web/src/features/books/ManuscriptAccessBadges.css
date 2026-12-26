@@ -1,0 +1,28 @@
+.manuscriptAccessBadges {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.manuscriptAccessBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 31px;
+  min-height: 23px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary-strong);
+  font-size: var(--text-size-badge);
+  font-weight: var(--text-weight-semibold);
+  white-space: nowrap;
+}
+
+button .manuscriptAccessBadge svg {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}

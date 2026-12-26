@@ -9,7 +9,7 @@ function subscribeToMobileViewport(callback: () => void) {
   return () => query.removeEventListener('change', callback)
 }
 
-function getMobileViewportSnapshot() {
+export function isMobileViewport() {
   return typeof window.matchMedia === 'function'
     ? window.matchMedia(MOBILE_VIEWPORT_QUERY).matches
     : false
@@ -22,7 +22,7 @@ function getServerMobileViewportSnapshot() {
 export function useMobileViewport() {
   return useSyncExternalStore(
     subscribeToMobileViewport,
-    getMobileViewportSnapshot,
+    isMobileViewport,
     getServerMobileViewportSnapshot,
   )
 }

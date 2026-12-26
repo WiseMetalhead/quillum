@@ -645,7 +645,16 @@
   flex: 0 0 auto;
 }
 
+.reviewShareManageDialog .reviewShareList {
+  padding-top: 0;
+  border-top: 0;
+}
+
 @media (min-width: 521px) {
+  .reviewShareDialog.reviewShareManageDialog {
+    width: min(100%, 520px);
+  }
+
   .reviewShareDialogBody {
     gap: var(--dialog-body-inset);
     padding: 0 var(--dialog-inset-inline) var(--dialog-body-inset);

@@ -8,6 +8,9 @@ import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { useMobileViewport } from '../shared/useMobileViewport'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
+import { isActiveReviewShare, loadReviewShares } from './reviewShares'
+import type { ReviewShare } from './reviewShares'
+import './ReviewShareDialog.css'
 
 export type ReviewShareScopeOption = {
   scopeType: 'oneshot' | 'document' | 'folder'
@@ -17,24 +20,9 @@ export type ReviewShareScopeOption = {
   recommended?: boolean
 }
 
-type ReviewShare = {
-  id: string
-  accessLevel: 'view' | 'comment'
-  scopeType: 'oneshot' | 'document' | 'folder'
-  authorDisplay: 'account' | 'pen_name'
-  itemId: string | null
-  itemTitle: string
-  hasPassword: boolean
-  expiresAt: string | null
-  revokedAt: string | null
-  createdAt: string
-  lastUsedAt: string | null
-  urlToken?: string
-}
-
 type Props = {
   manuscriptId: string
-  scopeOptions: ReviewShareScopeOption[]
+  scopeOptions?: ReviewShareScopeOption[]
   onClose: () => void
   onError: (error: string) => void
   onMessage: (message: string) => void
@@ -155,6 +143,7 @@ function MobileReviewShareRow({ share, locale, onActions }: {
       <strong>{t(share.accessLevel === 'comment' ? 'reviewShare.viewComments' : 'reviewShare.viewOnly')}</strong>
       <small>
         {t(`reviewShare.scope${share.scopeType[0].toUpperCase()}${share.scopeType.slice(1)}`)}
+        {share.itemTitle ? ` · ${share.itemTitle}` : ''}
         {share.hasPassword ? ` · ${t('reviewShare.passwordProtected')}` : ''}
         {share.expiresAt ? ` · ${t('reviewShare.expiresAt', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(share.expiresAt)) })}` : ''}
       </small>
@@ -164,15 +153,17 @@ function MobileReviewShareRow({ share, locale, onActions }: {
 
 export function ReviewShareDialog({
   manuscriptId,
-  scopeOptions,
+  scopeOptions = [],
   onClose,
   onError,
   onMessage,
 }: Props) {
   const { t, i18n } = useTranslation()
   const isMobile = useMobileViewport()
+  const canCreate = scopeOptions.length > 0
   const [shares, setShares] = useState<ReviewShare[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [creating, setCreating] = useState(false)
   const [accessLevel, setAccessLevel] = useState<'view' | 'comment'>('comment')
   const [authorDisplay, setAuthorDisplay] = useState<'account' | 'pen_name'>('account')
@@ -199,25 +190,26 @@ export function ReviewShareDialog({
   }, [closeDialog, creating, mobileActionShare, mobileCreateOpen, mobileFieldSheet])
 
   useEffect(() => {
-    let active = true
+    const request = new AbortController()
     async function loadShares() {
       setLoading(true)
+      setLoadFailed(false)
       try {
-        const payload = await apiRequest<{ items: ReviewShare[] }>(
-          `/api/manuscripts/${manuscriptId}/review-shares/`,
-        )
-        if (active) setShares(payload.items)
+        const items = await loadReviewShares(manuscriptId, request.signal)
+        if (request.signal.aborted) return
+        const now = Date.now()
+        setShares(canCreate ? items : items.filter((share) => isActiveReviewShare(share, now)))
       } catch (err) {
-        onError(err instanceof Error ? err.message : i18n.t('reviewShare.loadFailed'))
+        if (request.signal.aborted) return
+        setLoadFailed(true)
+        if (canCreate) onError(err instanceof Error ? err.message : i18n.t('reviewShare.loadFailed'))
       } finally {
-        if (active) setLoading(false)
+        if (!request.signal.aborted) setLoading(false)
       }
     }
     void loadShares()
-    return () => {
-      active = false
-    }
-  }, [i18n, manuscriptId, onError])
+    return () => request.abort()
+  }, [canCreate, i18n, manuscriptId, onError])
 
   const selectedScope = scopeOptions[Math.min(scopeIndex, scopeOptions.length - 1)]
   const activeShares = useMemo(
@@ -289,13 +281,13 @@ export function ReviewShareDialog({
         if (event.target === event.currentTarget && !creating) closeDialog()
       }}
     >
-      <div className="createOneShotDialog reviewShareDialog mobileFullView" role="dialog" aria-modal="true" aria-labelledby="review-share-title" ref={setDialogRef}>
+      <div className={`createOneShotDialog reviewShareDialog mobileFullView${canCreate ? '' : ' reviewShareManageDialog'}`} role="dialog" aria-modal="true" aria-labelledby="review-share-title" ref={setDialogRef}>
         <header>
           <button type="button" className="mobileDialogBack booksButton" aria-label={t('common.back')} onClick={closeDialog} disabled={creating || closing}>
             <Icon name="arrow-left-1" />
           </button>
           <div className="mobileDialogHeaderCopy">
-            <h2 id="review-share-title">{t('reviewShare.title')}</h2>
+            <h2 id="review-share-title">{t(canCreate ? 'reviewShare.title' : 'reviewShare.manageLinks')}</h2>
           </div>
           <button type="button" className="dialogClose booksButton" aria-label={t('reviewShare.close')} onClick={closeDialog} disabled={creating || closing}>
             <Icon name="close-square-light" />
@@ -305,14 +297,18 @@ export function ReviewShareDialog({
         <div className="reviewShareDialogBody">
           {isMobile ? (
             <>
-              <button type="button" className="reviewShareMobileCreateLink spaceButton" onClick={() => setMobileCreateOpen(true)}>
-                <span>{t('reviewShare.createLink')}</span>
-                <Icon name="arrow-right-2" />
-              </button>
+              {canCreate && (
+                <button type="button" className="reviewShareMobileCreateLink spaceButton" onClick={() => setMobileCreateOpen(true)}>
+                  <span>{t('reviewShare.createLink')}</span>
+                  <Icon name="arrow-right-2" />
+                </button>
+              )}
               <section className="reviewShareMobileList">
-                <h3>{t('reviewShare.existingLinks')}</h3>
+                {canCreate && <h3>{t('reviewShare.existingLinks')}</h3>}
                 {loading ? (
                   <TadpoleLoadingState className="reviewShareLoading" label={t('reviewShare.loading')} />
+                ) : loadFailed ? (
+                  <p role="alert">{t('reviewShare.loadFailed')}</p>
                 ) : activeShares.length === 0 ? (
                   <p>{t('reviewShare.noActive')}</p>
                 ) : (
@@ -331,7 +327,7 @@ export function ReviewShareDialog({
             </>
           ) : (
             <>
-          <section className="reviewShareCreate">
+          {canCreate && <section className="reviewShareCreate">
             <div className="reviewShareModes" role="group" aria-label={t('reviewShare.accessLevel')}>
               <button
                 type="button"
@@ -427,12 +423,14 @@ export function ReviewShareDialog({
               </button>
             </div>
           )}
-        </section>
+        </section>}
 
         <section className="reviewShareList">
-          <h3>{t('reviewShare.existingLinks')}</h3>
+          {canCreate && <h3>{t('reviewShare.existingLinks')}</h3>}
           {loading ? (
             <TadpoleLoadingState className="reviewShareLoading" label={t('reviewShare.loading')} />
+          ) : loadFailed ? (
+            <p role="alert">{t('reviewShare.loadFailed')}</p>
           ) : activeShares.length === 0 ? (
             <p>{t('reviewShare.noActive')}</p>
           ) : (
@@ -443,6 +441,7 @@ export function ReviewShareDialog({
                     <strong>{t(share.accessLevel === 'comment' ? 'reviewShare.viewComments' : 'reviewShare.viewOnly')}</strong>
                     <small>
                       {t(`reviewShare.scope${share.scopeType[0].toUpperCase()}${share.scopeType.slice(1)}`)}
+                      {share.itemTitle ? ` · ${share.itemTitle}` : ''}
                       {share.hasPassword ? ` · ${t('reviewShare.passwordProtected')}` : ''}
                       {share.expiresAt ? ` · ${t('reviewShare.expiresAt', { date: new Intl.DateTimeFormat(i18n.resolvedLanguage ?? 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(share.expiresAt)) })}` : ''}
                     </small>

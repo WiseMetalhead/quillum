@@ -3338,6 +3338,7 @@ export const ru = {
     createCopy: 'Создать и скопировать ссылку',
     copy: 'Копировать',
     existingLinks: 'Существующие ссылки',
+    manageLinks: 'Ссылки доступа',
     loading: 'Загрузка ссылок...',
     noActive: 'Активных ссылок для рецензирования нет.',
     scopeOneshot: 'Ваншот',

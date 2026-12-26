@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { useTranslation } from 'react-i18next'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
@@ -13,7 +13,7 @@ import type { Manuscript, Series, SeriesBook } from './ManuscriptTypes'
 import { ManuscriptExportDialog } from './ManuscriptExportDialog'
 import { ManuscriptDrawerDialog } from './ManuscriptDrawerDialog'
 import { ManuscriptEditorAccessDialog } from './ManuscriptEditorAccessDialog'
-import { ManuscriptEditorBadge } from './ManuscriptEditorBadge'
+import { EditorialAccessBadge, ReviewShareBadges } from './ManuscriptAccessBadges'
 import { ManuscriptLibrarySidebar } from './ManuscriptLibrarySidebar'
 import type {
   ManuscriptLibraryCounts,
@@ -22,12 +22,14 @@ import type {
 import { ManuscriptStatusChip } from './ManuscriptStatusChip'
 import { ContextualSearchFilterChip } from '../dashboard/ContextualSearchFilterChip'
 import { useContextualPageSearch } from '../dashboard/useContextualWorkspaceSearch'
-import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
+import { ContextActionMenuButton } from '../shared/ContextActionMenu'
 import type { LibraryAction } from '../shared/MobileLibraryActionSheet'
 import { MobileLibraryQueryControls } from './MobileLibraryQueryControls'
 import { usePersistentSidebarState } from '../shared/usePersistentSidebarState'
 import { RemoveFromSeriesDialog } from './RemoveFromSeriesDialog'
 import './ManuscriptsPage.css'
+
+const ReviewShareDialog = lazy(() => import('./ReviewShareDialog').then((module) => ({ default: module.ReviewShareDialog })))
 
 type Props = {
   seriesId: string
@@ -64,6 +66,7 @@ export function SeriesPage({
   const [removing, setRemoving] = useState<SeriesBook | null>(null)
   const [exporting, setExporting] = useState<SeriesBook | null>(null)
   const [editorAccess, setEditorAccess] = useState<SeriesBook | null>(null)
+  const [reviewLinksFor, setReviewLinksFor] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [libraryCounts, setLibraryCounts] = useState<ManuscriptLibraryCounts | null>(null)
   const [sidebarCollapsed, toggleSidebar, sidebarPreviewProps] = usePersistentSidebarState()
@@ -305,7 +308,7 @@ export function SeriesPage({
                   onEdit={setEditing}
                   onExport={setExporting}
                   onEditorialAccess={setEditorAccess}
-                  onEditorCountChange={updateEditorCount}
+                  onReviewLinks={setReviewLinksFor}
                   onRemove={setRemoving}
                   onDelete={setDeleting}
                 />
@@ -322,7 +325,7 @@ export function SeriesPage({
                         onEdit={setEditing}
                         onExport={setExporting}
                         onEditorialAccess={setEditorAccess}
-                        onEditorCountChange={updateEditorCount}
+                        onReviewLinks={setReviewLinksFor}
                         onRemove={setRemoving}
                         onDelete={setDeleting}
                       />
@@ -455,6 +458,16 @@ export function SeriesPage({
           onMessage={onMessage}
         />
       )}
+      {reviewLinksFor && (
+        <Suspense fallback={null}>
+          <ReviewShareDialog
+            manuscriptId={reviewLinksFor}
+            onClose={() => setReviewLinksFor(null)}
+            onError={onError}
+            onMessage={onMessage}
+          />
+        </Suspense>
+      )}
       {drawerOpen && (
         <ManuscriptDrawerDialog
           onClose={() => setDrawerOpen(false)}
@@ -485,7 +498,7 @@ function SeriesBookCard({
   onEdit,
   onExport,
   onEditorialAccess,
-  onEditorCountChange,
+  onReviewLinks,
   onRemove,
   onDelete,
 }: {
@@ -494,72 +507,66 @@ function SeriesBookCard({
   onEdit: (book: SeriesBook) => void
   onExport: (book: SeriesBook) => void
   onEditorialAccess: (book: SeriesBook) => void
-  onEditorCountChange: (manuscriptId: string, count: number) => void
+  onReviewLinks: (manuscriptId: string) => void
   onRemove: (book: SeriesBook) => void
   onDelete: (book: SeriesBook) => void
 }) {
   const { t, i18n } = useTranslation()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function closeMenu(event: MouseEvent) {
-      if (window.matchMedia('(max-width: 520px)').matches) return
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
-    }
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    document.addEventListener('mousedown', closeMenu)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('mousedown', closeMenu)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [menuOpen])
-
-  const editorCount = book.editorGrantCount ?? 0
   const actions: LibraryAction[] = [
     {
       key: 'edit',
       label: t('manuscripts.editDetails'),
       icon: <Icon name="edit-light" />,
-      onSelect: () => { setMenuOpen(false); onEdit(book) },
-    },
-    {
-      key: 'export',
-      label: t('manuscripts.export'),
-      icon: <Icon name="archive-light" />,
-      onSelect: () => { setMenuOpen(false); onExport(book) },
+      onSelect: () => onEdit(book),
     },
     {
       key: 'editorial-access',
       label: t('editorAccess.action'),
       icon: <Icon name="pen-light" />,
-      onSelect: () => { setMenuOpen(false); onEditorialAccess(book) },
+      trailing: <EditorialAccessBadge count={book.editorGrantCount ?? 0} />,
+      onSelect: () => onEditorialAccess(book),
+    },
+    {
+      key: 'review-links',
+      label: t('reviewShare.manageLinks'),
+      icon: <Icon name="link-minimalistic-light" />,
+      trailing: <ReviewShareBadges manuscriptId={book.id} />,
+      onSelect: () => onReviewLinks(book.id),
+    },
+    {
+      key: 'export',
+      label: t('manuscripts.export'),
+      icon: <Icon name="archive-light" />,
+      onSelect: () => onExport(book),
     },
     {
       key: 'remove-from-series',
       label: t('series.removeFromSeries'),
       icon: <Icon name="move-to-folder-light" />,
-      onSelect: () => { setMenuOpen(false); onRemove(book) },
+      separatorBefore: true,
+      onSelect: () => onRemove(book),
     },
     {
       key: 'delete',
       label: t('common.delete'),
       icon: <Icon name="trash-bin-trash-light" />,
       danger: true,
-      onSelect: () => { setMenuOpen(false); onDelete(book) },
+      separatorBefore: true,
+      onSelect: () => onDelete(book),
     },
   ]
 
   return (
-    <article className={`seriesBookCard ${editorCount > 0 ? 'hasEditorBadge' : ''}`.trim()}>
-      <button type="button" className="seriesBookCardOpen booksButton" onClick={() => onOpen(book.id)}>
+    <article className="seriesBookCard">
+      <ContextActionMenuButton
+        menuTitle={book.title}
+        actions={actions}
+        className="seriesBookCardOpen booksButton"
+        onClick={() => onOpen(book.id)}
+      >
         <div className="seriesBookCover">
           {book.coverThumbnailMediumUrl ? (
-            <PrivateImage src={`${API_BASE}${book.coverThumbnailMediumUrl}?v=${book.coverVersion}`} alt="" loading="lazy" decoding="async" />
+            <PrivateImage src={`${API_BASE}${book.coverThumbnailMediumUrl}?v=${book.coverVersion}`} alt="" loading="lazy" decoding="async" draggable={false} />
           ) : (
             <Icon name="books-light" />
           )}
@@ -581,33 +588,7 @@ function SeriesBookCard({
             })}
           </time>
         </div>
-      </button>
-      {editorCount > 0 && (
-        <ManuscriptEditorBadge manuscriptId={book.id} count={editorCount} onCountChange={onEditorCountChange} />
-      )}
-      <div className="manuscriptCardMenu" ref={menuRef}>
-        <button type="button" className={`manuscriptCardMenuButton booksButton ${menuOpen ? 'active' : ''}`} aria-label={t('manuscripts.actionsFor', { title: book.title })} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-          <Icon name="menu-dots-light" />
-        </button>
-        {menuOpen && (
-          <div className="manuscriptCardMenuPopover" role="menu">
-            {actions.map((action) => (
-              <button type="button" className={`${action.danger ? 'danger ' : ''}booksButton`} role="menuitem" disabled={action.disabled} key={action.key} onClick={action.onSelect}>
-                {action.icon}
-                {action.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {menuOpen && (
-        <MobileLibraryActionSheet
-          open
-          title={book.title}
-          actions={actions}
-          onClose={() => setMenuOpen(false)}
-        />
-      )}
+      </ContextActionMenuButton>
     </article>
   )
 }

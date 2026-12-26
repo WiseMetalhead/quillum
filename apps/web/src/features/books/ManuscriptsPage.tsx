@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -16,11 +16,11 @@ import { EditManuscriptDialog } from './EditManuscriptDialog'
 import { ManuscriptExportDialog } from './ManuscriptExportDialog'
 import { ManuscriptDrawerDialog } from './ManuscriptDrawerDialog'
 import { ManuscriptEditorAccessDialog } from './ManuscriptEditorAccessDialog'
-import { ManuscriptEditorBadge } from './ManuscriptEditorBadge'
+import { EditorialAccessBadge, ReviewShareBadges } from './ManuscriptAccessBadges'
 import { ManuscriptIdentityAvatar } from './ManuscriptIdentityAvatar'
 import type { AvailableManuscript, LibraryItem, Manuscript, Series } from './ManuscriptTypes'
 import { ManuscriptStatusChip } from './ManuscriptStatusChip'
-import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
+import { ContextActionMenuButton } from '../shared/ContextActionMenu'
 import type { LibraryAction } from '../shared/MobileLibraryActionSheet'
 import { ContextualSearchFilterChip } from '../dashboard/ContextualSearchFilterChip'
 import { useContextualPageSearch } from '../dashboard/useContextualWorkspaceSearch'
@@ -36,6 +36,8 @@ import {
 import type { ManuscriptLibrarySection } from './manuscriptLibraryNavigation'
 import { SeriesDialog } from './SeriesDialog'
 import './ManuscriptsPage.css'
+
+const ReviewShareDialog = lazy(() => import('./ReviewShareDialog').then((module) => ({ default: module.ReviewShareDialog })))
 
 type ManuscriptsPageProps = {
   canOwn: boolean
@@ -87,6 +89,7 @@ export function ManuscriptsPage({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [puttingInDrawerId, setPuttingInDrawerId] = useState<string | null>(null)
   const [editorAccess, setEditorAccess] = useState<Manuscript | null>(null)
+  const [reviewLinksFor, setReviewLinksFor] = useState<string | null>(null)
   const [sidebarCollapsed, toggleSidebar, sidebarPreviewProps] = usePersistentSidebarState()
   const {
     query: search,
@@ -465,7 +468,7 @@ export function ManuscriptsPage({
                 onPutInDrawer={putInDrawer}
                 drawerBusy={puttingInDrawerId === item.id}
                 onEditorialAccess={setEditorAccess}
-                onEditorCountChange={updateEditorCount}
+                onReviewLinks={setReviewLinksFor}
               />
             ))
           ) : items.length ? (
@@ -677,6 +680,16 @@ export function ManuscriptsPage({
           onMessage={onMessage}
         />
       )}
+      {reviewLinksFor && (
+        <Suspense fallback={null}>
+          <ReviewShareDialog
+            manuscriptId={reviewLinksFor}
+            onClose={() => setReviewLinksFor(null)}
+            onError={onError}
+            onMessage={onMessage}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }
@@ -770,7 +783,7 @@ function LibraryCard({
   onPutInDrawer,
   drawerBusy,
   onEditorialAccess,
-  onEditorCountChange,
+  onReviewLinks,
 }: {
   item: LibraryItem | AvailableManuscript
   onOpen: (manuscriptId: string, mode: ManuscriptAccessMode) => void
@@ -782,70 +795,59 @@ function LibraryCard({
   onPutInDrawer: (item: LibraryItem) => Promise<void>
   drawerBusy: boolean
   onEditorialAccess: (manuscript: Manuscript) => void
-  onEditorCountChange: (manuscriptId: string, count: number) => void
+  onReviewLinks: (manuscriptId: string) => void
 }) {
   const { t, i18n } = useTranslation()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function closeMenu(event: MouseEvent) {
-      if (window.matchMedia('(max-width: 520px)').matches) return
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
-    }
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    document.addEventListener('mousedown', closeMenu)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('mousedown', closeMenu)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [menuOpen])
-
   const author = 'author' in item ? item.author : null
   const readOnly = author !== null
-  const editorCount = 'editorGrantCount' in item && !readOnly ? item.editorGrantCount ?? 0 : 0
 
-  const actions: LibraryAction[] = readOnly ? [] : [
+  const actions: LibraryAction[] = 'author' in item ? [] : [
+    {
+      key: 'edit',
+      label: t('manuscripts.editDetails'),
+      icon: <Icon name="edit-light" />,
+      onSelect: () => onEdit(item),
+    },
+    ...(item.kind !== 'series' ? [{
+      key: 'editorial-access',
+      label: t('editorAccess.action'),
+      icon: <Icon name="pen-light" />,
+      trailing: <EditorialAccessBadge count={item.editorGrantCount ?? 0} />,
+      onSelect: () => onEditorialAccess(item),
+    }, {
+      key: 'review-links',
+      label: t('reviewShare.manageLinks'),
+      icon: <Icon name="link-minimalistic-light" />,
+      trailing: <ReviewShareBadges manuscriptId={item.id} />,
+      onSelect: () => onReviewLinks(item.id),
+    }, {
+      key: 'export',
+      label: t('manuscripts.export'),
+      icon: <Icon name="archive-light" />,
+      onSelect: () => onExport(item),
+    }] : []),
+    ...(item.kind === 'book' ? [{
+      key: 'add-to-series',
+      label: t('manuscripts.addToSeries'),
+      icon: <Icon name="library-light" />,
+      separatorBefore: true,
+      onSelect: () => onAddToSeries(item),
+    }] : []),
     {
       key: 'drawer',
       label: drawerBusy ? t('manuscripts.puttingInDrawer') : t('manuscripts.putInDrawer'),
       icon: <Icon name="bedside-table-3-light" />,
       disabled: drawerBusy,
-      onSelect: () => void onPutInDrawer(item as LibraryItem).then(() => setMenuOpen(false)),
-    },
-    ...(item.kind === 'book' ? [{
-      key: 'add-to-series',
-      label: t('manuscripts.addToSeries'),
-      icon: <Icon name="library-light" />,
-      onSelect: () => { setMenuOpen(false); onAddToSeries(item as Manuscript) },
-    }] : []),
-    ...(item.kind !== 'series' ? [{
-      key: 'export',
-      label: t('manuscripts.export'),
-      icon: <Icon name="archive-light" />,
-      onSelect: () => { setMenuOpen(false); onExport(item as Manuscript) },
-    }, {
-      key: 'editorial-access',
-      label: t('editorAccess.action'),
-      icon: <Icon name="pen-light" />,
-      onSelect: () => { setMenuOpen(false); onEditorialAccess(item as Manuscript) },
-    }] : []),
-    {
-      key: 'edit',
-      label: t('manuscripts.editDetails'),
-      icon: <Icon name="edit-light" />,
-      onSelect: () => { setMenuOpen(false); onEdit(item as LibraryItem) },
+      separatorBefore: item.kind !== 'book',
+      onSelect: () => void onPutInDrawer(item),
     },
     {
       key: 'delete',
       label: t('manuscripts.delete'),
       icon: <Icon name="trash-bin-trash-light" />,
       danger: true,
-      onSelect: () => { setMenuOpen(false); onDelete(item as LibraryItem) },
+      separatorBefore: true,
+      onSelect: () => onDelete(item),
     },
   ]
 
@@ -853,7 +855,7 @@ function LibraryCard({
     <>
       <div className="oneShotCover">
         {item.coverThumbnailMediumUrl ? (
-          <PrivateImage src={`${API_BASE}${item.coverThumbnailMediumUrl}?v=${item.coverVersion}`} alt="" loading="lazy" decoding="async" />
+          <PrivateImage src={`${API_BASE}${item.coverThumbnailMediumUrl}?v=${item.coverVersion}`} alt="" loading="lazy" decoding="async" draggable={readOnly ? undefined : false} />
         ) : (
           <Icon name={
             item.kind === 'book'
@@ -886,41 +888,16 @@ function LibraryCard({
   )
 
   return (
-    <article className={`oneShotCard ${item.kind === 'series' ? 'series' : ''} ${editorCount > 0 ? 'hasEditorBadge' : ''}`.trim()}>
-      <button
-        type="button"
+    <article className={item.kind === 'series' ? 'oneShotCard series' : 'oneShotCard'}>
+      <ContextActionMenuButton
+        menuTitle={item.title}
+        actions={actions}
         className="oneShotCardOpen booksButton"
         onClick={() => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id, readOnly ? 'editor' : 'owner')}
       >
         {cardContent}
-      </button>
+      </ContextActionMenuButton>
       {author && <SharedManuscriptAuthor author={author} />}
-      {editorCount > 0 && (
-        <ManuscriptEditorBadge manuscriptId={item.id} count={editorCount} onCountChange={onEditorCountChange} />
-      )}
-      {!readOnly && <div className="manuscriptCardMenu" ref={menuRef}>
-        <button type="button" className={`manuscriptCardMenuButton booksButton ${menuOpen ? 'active' : ''}`} aria-label={t('manuscripts.actionsFor', { title: item.title })} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-          <Icon name="menu-dots-light" />
-        </button>
-        {menuOpen && (
-          <div className="manuscriptCardMenuPopover" role="menu">
-            {actions.map((action) => (
-              <button type="button" className={`${action.danger ? 'danger ' : ''}booksButton`} role="menuitem" disabled={action.disabled} key={action.key} onClick={action.onSelect}>
-                {action.icon}
-                {action.label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>}
-      {!readOnly && menuOpen && (
-        <MobileLibraryActionSheet
-          open
-          title={item.title}
-          actions={actions}
-          onClose={() => setMenuOpen(false)}
-        />
-      )}
     </article>
   )
 }

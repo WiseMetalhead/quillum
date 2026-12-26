@@ -3525,6 +3525,7 @@ export const be = {
     createCopy: 'Стварыць і скапіяваць спасылку',
     copy: 'Капіяваць',
     existingLinks: 'Існуючыя спасылкі',
+    manageLinks: 'Спасылкі доступу',
     loading: 'Загрузка спасылак…',
     noActive: 'Актыўных спасылак для рэцэнзавання няма.',
     scopeOneshot: 'Ваншот',

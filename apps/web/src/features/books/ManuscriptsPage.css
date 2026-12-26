@@ -107,18 +107,24 @@ button.manuscriptLibraryDrawer {
 }
 
 @media (min-width: 861px) {
-  .manuscriptLibrarySidebar.collapsibleSectionSidebar {
-    overflow: hidden;
+  .manuscriptLibraryNavigation {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .manuscriptLibraryNavigation button,
-  button.manuscriptLibraryDrawer,
+  button.manuscriptLibraryDrawer {
+    display: flex;
+  }
+
   .manuscriptLibraryNavigation small {
+    max-width: 100%;
+    margin-inline-start: auto;
+    overflow: hidden;
+    white-space: nowrap;
     transition:
-      grid-template-columns 180ms ease,
-      gap 180ms ease,
+      min-width 180ms ease,
+      max-width 180ms ease,
       padding 180ms ease,
-      width 180ms ease,
       opacity 120ms ease;
   }
 
@@ -127,59 +133,15 @@ button.manuscriptLibraryDrawer {
     max-width: none;
   }
 
-  .manuscriptsPage.sidebarCollapsed .manuscriptLibraryNavigation button {
-    grid-template-columns: 18px 0 0;
-    justify-content: center;
-    gap: 0;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  .manuscriptsPage.sidebarCollapsed .manuscriptLibraryNavigation small {
+  .sidebarCollapsed > .manuscriptLibrarySidebar:not([data-sidebar-preview-expanded='true']) .manuscriptLibraryNavigation small {
     min-width: 0;
     max-width: 0;
-    overflow: hidden;
-    padding-right: 0;
-    padding-left: 0;
+    padding-inline: 0;
     opacity: 0;
-  }
-
-  .manuscriptsPage.sidebarCollapsed button.manuscriptLibraryDrawer {
-    grid-template-columns: 18px 0;
-    justify-content: center;
-    gap: 0;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
-  .manuscriptsPage.sidebarCollapsed > .manuscriptLibrarySidebar[data-sidebar-preview-expanded='true'] .manuscriptLibraryNavigation button {
-    grid-template-columns: 18px minmax(0, 1fr) auto;
-    justify-content: stretch;
-    gap: 12px;
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .manuscriptsPage.sidebarCollapsed > .manuscriptLibrarySidebar[data-sidebar-preview-expanded='true'] .manuscriptLibraryNavigation small {
-    min-width: 22px;
-    max-width: none;
-    padding-right: 6px;
-    padding-left: 6px;
-    opacity: 1;
-  }
-
-  .manuscriptsPage.sidebarCollapsed > .manuscriptLibrarySidebar[data-sidebar-preview-expanded='true'] button.manuscriptLibraryDrawer {
-    grid-template-columns: 18px minmax(0, 1fr);
-    justify-content: stretch;
-    gap: 12px;
-    padding-right: 12px;
-    padding-left: 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .manuscriptLibraryNavigation button,
-  button.manuscriptLibraryDrawer,
   .manuscriptLibraryNavigation small {
     transition: none;
   }

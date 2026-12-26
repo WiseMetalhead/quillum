@@ -165,12 +165,8 @@
 }
 
 @media (min-width: 861px) {
-  .glossaryPage.collapsibleSidebarPage {
-    transition: grid-template-columns 180ms ease;
-  }
-
   .glossaryPage.sidebarCollapsed {
-    grid-template-columns: calc(72px * var(--ui-scale)) minmax(0, 1fr);
+    grid-template-columns: var(--collapsible-sidebar-rail-width) minmax(0, 1fr);
   }
 
   .glossarySidebarBody {
@@ -180,35 +176,45 @@
     scrollbar-width: thin;
   }
 
-  .glossaryPage.sidebarCollapsed > .glossarySidebar {
-    padding-right: 10px;
-    padding-left: 10px;
+  .glossarySidebar .newCategory {
+    --sidebar-rail-icon-inset: 0px;
   }
 
-  .glossaryPage.sidebarCollapsed .glossaryCategoryList > div {
-    grid-template-columns: minmax(0, 1fr);
+  .glossaryCategoryList > div {
+    min-height: 40px;
+    transition: grid-template-columns 180ms ease, min-height 180ms ease;
   }
 
-  .glossaryPage.sidebarCollapsed .glossaryCategoryList .categoryAction,
-  .glossaryPage.sidebarCollapsed .glossarySidebar small {
-    display: none;
+  .glossaryCategoryList .categoryAction {
+    width: min(30px, 100%);
+    height: auto;
+    overflow: hidden;
+    transition: opacity 120ms ease, visibility 0s;
   }
 
-  .glossaryPage.sidebarCollapsed > .glossarySidebar[data-sidebar-preview-expanded='true'] {
-    padding-right: calc(18px * var(--ui-scale));
-    padding-left: calc(18px * var(--ui-scale));
+  .glossarySidebar small {
+    max-height: 1lh;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-height 180ms ease, margin 180ms ease, opacity 120ms ease, visibility 0s;
   }
 
-  .glossaryPage.sidebarCollapsed > .glossarySidebar[data-sidebar-preview-expanded='true'] .glossaryCategoryList > div {
-    grid-template-columns: minmax(0, 1fr) 32px;
+  .sidebarCollapsed > .glossarySidebar:not([data-sidebar-preview-expanded='true']) .glossaryCategoryList > div {
+    grid-template-columns: minmax(0, 1fr) 0px;
+    min-height: calc(40px * var(--ui-scale));
   }
 
-  .glossaryPage.sidebarCollapsed > .glossarySidebar[data-sidebar-preview-expanded='true'] .glossaryCategoryList .categoryAction {
-    display: grid;
+  .sidebarCollapsed > .glossarySidebar:not([data-sidebar-preview-expanded='true']) .categoryAction,
+  .sidebarCollapsed > .glossarySidebar:not([data-sidebar-preview-expanded='true']) small {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  .glossaryPage.sidebarCollapsed > .glossarySidebar[data-sidebar-preview-expanded='true'] small {
-    display: block;
+  .sidebarCollapsed > .glossarySidebar:not([data-sidebar-preview-expanded='true']) small {
+    max-height: 0;
+    margin-block: 0;
+    transition-delay: 0s, 0s, 0s, 120ms;
   }
 
   .glossaryPage button.sectionSidebarToggle {
@@ -219,7 +225,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glossaryPage.collapsibleSidebarPage {
+  .glossaryCategoryList > div,
+  .glossaryCategoryList .categoryAction,
+  .glossarySidebar small {
     transition: none;
   }
 }

@@ -86,26 +86,31 @@
 @media (min-width: 861px) {
   .collapsibleSidebarPage {
     --collapsible-sidebar-expanded-width: var(--workspace-sidebar-width);
-  }
-
-  .sidebarPage.collapsibleSidebarPage {
+    --collapsible-sidebar-rail-width: calc(72px * var(--ui-scale));
+    --collapsible-sidebar-rail-padding: 10px;
     transition: grid-template-columns 180ms ease;
   }
 
   .sidebarPage.collapsibleSidebarPage.sidebarCollapsed {
-    grid-template-columns: calc(72px * var(--ui-scale)) minmax(0, 1fr);
+    grid-template-columns: var(--collapsible-sidebar-rail-width) minmax(0, 1fr);
   }
 
   .collapsibleSectionSidebar {
-    width: 100%;
+    --sidebar-rail-content-center: calc((var(--collapsible-sidebar-rail-width) - 1px) / 2 - var(--collapsible-sidebar-rail-padding));
+    position: relative;
+    z-index: 1;
+    /* A pinned preview retains its width while the page grid catches up. */
+    width: var(--collapsible-sidebar-expanded-width);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     overflow: hidden;
-    transition: width 180ms ease, padding 180ms ease, box-shadow 180ms ease;
+    transition: width 180ms ease, padding 180ms ease, box-shadow 180ms ease, z-index 0s 180ms;
   }
 
   .collapsibleSectionSidebar > .sectionNavigation {
     min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -128,6 +133,7 @@
   }
 
   .sectionSidebarToggle {
+    --sidebar-rail-icon-inset: calc(var(--sidebar-rail-content-center) - 10px);
     width: 100%;
     min-height: calc(40px * var(--ui-scale));
     display: flex;
@@ -165,52 +171,34 @@
     flex: 0 0 auto;
   }
 
-  .sidebarPage.sidebarCollapsed > .collapsibleSectionSidebar {
-    padding-right: 10px;
-    padding-left: 10px;
+  .sidebarCollapsed > .collapsibleSectionSidebar:not([data-sidebar-preview-expanded='true']) {
+    width: var(--collapsible-sidebar-rail-width);
+    padding-inline: var(--collapsible-sidebar-rail-padding);
   }
 
   .sidebarCollapsed > .collapsibleSectionSidebar[data-sidebar-preview-expanded='true'] {
-    position: relative;
     z-index: 30;
-    width: var(--collapsible-sidebar-expanded-width);
-    padding-right: calc(18px * var(--ui-scale));
-    padding-left: calc(18px * var(--ui-scale));
     background: var(--color-surface-raised);
     box-shadow: 14px 0 32px rgb(var(--color-shadow-rgb) / 16%);
+    transition-delay: 0s;
   }
 
-  .sidebarCollapsed .sectionNavigationButton,
-  .sidebarCollapsed .sectionSidebarToggle {
-    justify-content: center;
+  .sidebarCollapsed > .collapsibleSectionSidebar:not([data-sidebar-preview-expanded='true'])
+  :is(.sectionNavigationButton, .sectionSidebarToggle) {
     gap: 0;
-    padding-right: 0;
-    padding-left: 0;
+    padding-inline-start: var(--sidebar-rail-icon-inset, calc(var(--sidebar-rail-content-center) - 9px * var(--ui-scale)));
+    padding-inline-end: 0;
   }
 
-  .sidebarCollapsed .sectionNavigationButton > span,
-  .sidebarCollapsed .sectionSidebarToggle > span {
+  .sidebarCollapsed > .collapsibleSectionSidebar:not([data-sidebar-preview-expanded='true'])
+  :is(.sectionNavigationButton, .sectionSidebarToggle) > span {
     max-width: 0;
     opacity: 0;
-  }
-
-  .sidebarCollapsed > .collapsibleSectionSidebar[data-sidebar-preview-expanded='true'] .sectionNavigationButton,
-  .sidebarCollapsed > .collapsibleSectionSidebar[data-sidebar-preview-expanded='true'] .sectionSidebarToggle {
-    justify-content: flex-start;
-    gap: 12px;
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .sidebarCollapsed > .collapsibleSectionSidebar[data-sidebar-preview-expanded='true'] .sectionNavigationButton > span,
-  .sidebarCollapsed > .collapsibleSectionSidebar[data-sidebar-preview-expanded='true'] .sectionSidebarToggle > span {
-    max-width: 220px;
-    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sidebarPage.collapsibleSidebarPage,
+  .collapsibleSidebarPage,
   .collapsibleSectionSidebar,
   .collapsibleSidebarPage .sectionNavigationButton,
   .collapsibleSidebarPage .sectionNavigationButton > span,

@@ -21,10 +21,6 @@
   background: var(--color-surface-subtle);
 }
 
-.commentFilters.inspectorTabSwitch {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .commentFilters button,
 .addCommentButton,
 .primaryCommentButton,
@@ -49,12 +45,9 @@
 
 .commentFilters button.active {
   color: var(--color-action-primary-hover);
-  font-weight: var(--text-weight-bold);
-}
-
-.commentFilters:where(:not(.inspectorTabSwitch)) button.active {
   background: var(--color-surface);
   box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 0.08);
+  font-weight: var(--text-weight-bold);
 }
 
 .addCommentButton,

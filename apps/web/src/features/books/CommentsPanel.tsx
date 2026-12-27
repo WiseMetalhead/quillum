@@ -501,7 +501,7 @@ export function CommentsPanel({
   return (
     <div className="commentsPanel">
       <header className="commentsPanelHeader">
-        <div className="commentFilters inspectorTabSwitch" role="group" aria-label={t('comments.status')}>
+        <div className="inspectorTabSwitch" role="group" aria-label={t('comments.status')}>
           <button
             type="button"
             className={`spaceButton ${filter === 'open' ? 'active' : ''}`}

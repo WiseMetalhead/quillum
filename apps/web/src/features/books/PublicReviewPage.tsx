@@ -28,6 +28,7 @@ import { Icon } from '../../icons/Icon'
 import { Brand } from '../shared/Brand'
 import type { AnnotationAuthor, DocumentAnnotation } from './Annotations'
 import { AnnotationAnchor, setAnnotationPresentation } from './AnnotationAnchor'
+import { GlossaryMentionCore } from '@quillum/editor-schema'
 import { ResizableIllustration } from './ResizableIllustration'
 import { SceneBreak } from './SceneBreak'
 import './PublicReviewPage.css'
@@ -1124,6 +1125,7 @@ const ReviewDocumentView = forwardRef<ReviewDocumentHandle, {
     SceneBreak,
     ResizableIllustration.configure({ assetUrl }),
     AnnotationAnchor,
+    GlossaryMentionCore,
   ], [assetUrl])
   const editor = useEditor({
     injectCSS: false,

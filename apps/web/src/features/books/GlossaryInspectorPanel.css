@@ -7,6 +7,26 @@
   background: var(--color-surface);
 }
 
+.glossaryInspectorLinkedOnly {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.editorMobileGlossary {
+  height: min(64dvh, 550px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.editorMobileGlossaryClose {
+  min-height: 44px;
+  margin: 8px 12px;
+}
+
+body:has(.editorMobileGlossaryBackdrop) .glossaryCardActionsMenu {
+  z-index: 1201;
+}
+
 .glossaryInspector button,
 .glossaryInspector input,
 .glossaryInspectorReader button {

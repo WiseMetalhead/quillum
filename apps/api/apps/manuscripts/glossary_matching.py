@@ -117,6 +117,38 @@ def _utf16_length(text):
     return len(text.encode("utf-16-le")) // 2
 
 
+def manual_mention_ranges(content, mention_id):
+    ranges = []
+    for block_index, block in enumerate(content.get("content", [])):
+        if block.get("type") not in ("paragraph", "heading"):
+            continue
+        offset = 0
+        for node in block.get("content", []):
+            if node.get("type") == "hardBreak":
+                offset += 1
+                continue
+            end = offset + _utf16_length(node.get("text", ""))
+            if offset < end and any(
+                mark.get("type") == "glossaryMention"
+                and mark["attrs"]["mentionId"] == mention_id
+                for mark in node.get("marks", [])
+            ):
+                ranges.append((block_index, offset, end))
+            offset = end
+    return ranges
+
+
+def merge_mention_ranges(ranges):
+    merged = []
+    for block, start, end in sorted(ranges):
+        if merged and merged[-1][0] == block and start <= merged[-1][2]:
+            _, previous_start, previous_end = merged[-1]
+            merged[-1] = (block, previous_start, max(previous_end, end))
+        else:
+            merged.append((block, start, end))
+    return merged
+
+
 def text_segments(content):
     for block_index, block in enumerate(content.get("content", [])):
         if block.get("type") not in ("paragraph", "heading"):

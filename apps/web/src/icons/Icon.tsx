@@ -21,6 +21,7 @@ import MynaHeading3Icon from '~icons/mynaui/heading-3'
 import MynaHeading4Icon from '~icons/mynaui/heading-4'
 import MynaHeading5Icon from '~icons/mynaui/heading-5'
 import MynaPenIcon from '~icons/mynaui/pen'
+import MynaBookPlusIcon from '~icons/mynaui/book-plus'
 import MynaTypeTextIcon from '~icons/mynaui/type-text'
 import AddCircleIcon from '~icons/solar/add-circle-linear'
 import AddFolderIcon from '~icons/solar/add-folder-linear'
@@ -273,6 +274,7 @@ export type IconName =
   | 'mynaui-heading-4'
   | 'mynaui-heading-5'
   | 'mynaui-pen'
+  | 'mynaui-book-plus'
   | 'mynaui-type-text'
   | 'move-to-folder-light'
   | 'moon-light'
@@ -448,6 +450,7 @@ const iconComponents: Record<IconName, IconComponent> = {
   'mynaui-heading-4': MynaHeading4Icon,
   'mynaui-heading-5': MynaHeading5Icon,
   'mynaui-pen': MynaPenIcon,
+  'mynaui-book-plus': MynaBookPlusIcon,
   'mynaui-type-text': MynaTypeTextIcon,
   'move-to-folder-light': MoveToFolderIcon,
   'moon-light': MoonIcon,

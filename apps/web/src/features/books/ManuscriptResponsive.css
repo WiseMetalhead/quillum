@@ -428,11 +428,17 @@
     animation: editorMobileIllustrationToolsIn 180ms ease-out both;
   }
 
-  button.editorMobileCommentButton {
+  .editorMobileSelectionActions {
     position: absolute;
     z-index: 24;
     right: max(14px, env(safe-area-inset-right, 0px));
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    gap: 8px;
+    animation: editorMobileCommentButtonIn 180ms ease-out both;
+  }
+
+  button.editorMobileSelectionButton {
     width: 46px;
     height: 46px;
     display: grid;
@@ -444,10 +450,9 @@
     background: var(--color-action-primary);
     box-shadow: 0 10px 26px rgb(var(--color-shadow-rgb) / 22%);
     cursor: pointer;
-    animation: editorMobileCommentButtonIn 180ms ease-out both;
   }
 
-  button.editorMobileCommentButton svg { width: 22px; height: 22px; }
+  button.editorMobileSelectionButton svg { width: 22px; height: 22px; }
 
   .illustrationControls label:first-child { grid-column: 1 / -1; }
   .illustrationControls input { width: 100%; }
@@ -1088,5 +1093,5 @@
   .bookItemCreateBackdrop,
   .bookItemCreateSheet,
   .illustrationControls,
-  button.editorMobileCommentButton { transition: none; animation: none; }
+  .editorMobileSelectionActions { transition: none; animation: none; }
 }

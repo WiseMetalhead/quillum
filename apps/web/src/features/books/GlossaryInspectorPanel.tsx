@@ -27,6 +27,8 @@ type Props = {
   manuscript: Manuscript
   selectedItemId: string | null
   saveSignal: number
+  associationSignal: number
+  linkedOnly?: boolean
   prepareAnalysis: () => Promise<number | null>
   prepareHighlight: (highlight: GlossaryActiveHighlight) => Promise<GlossaryHighlightSnapshot | null>
   activeHighlight: GlossaryActiveHighlight | null
@@ -40,6 +42,8 @@ export function GlossaryInspectorPanel({
   manuscript,
   selectedItemId,
   saveSignal,
+  associationSignal,
+  linkedOnly = false,
   prepareAnalysis,
   prepareHighlight,
   activeHighlight,
@@ -110,7 +114,7 @@ export function GlossaryInspectorPanel({
     return () => {
       active = false
     }
-  }, [i18n, manuscript.id, onError, selectedItemId])
+  }, [associationSignal, i18n, manuscript.id, onError, selectedItemId])
 
   const categoryById = useMemo(
     () => new Map(scope?.categories.map((category) => [category.id, category]) ?? []),
@@ -288,13 +292,13 @@ export function GlossaryInspectorPanel({
   }
 
   return (
-    <div className="glossaryInspector">
-      <div className="glossaryInspectorSegments" role="group" aria-label={t('glossaryInspector.scope')}>
+    <div className={`glossaryInspector${linkedOnly ? ' glossaryInspectorLinkedOnly' : ''}`}>
+      {!linkedOnly && <div className="glossaryInspectorSegments" role="group" aria-label={t('glossaryInspector.scope')}>
         {segments.map(({ id, label }) => (
           <button key={id} type="button" className={`spaceButton ${segment === id ? 'active' : ''}`}
             aria-pressed={segment === id} onClick={() => setSegment(id)}>{t(label)}</button>
         ))}
-      </div>
+      </div>}
       <div className={`glossaryInspectorFilters${segment === 'found' ? '' : ' divided'}`}>
         <label className="glossaryInspectorSearch">
           <Icon name="magnifer-outline" />
@@ -322,7 +326,7 @@ export function GlossaryInspectorPanel({
           prepareAnalysis={prepareAnalysis}
           activeHighlight={activeHighlight}
           highlightBusy={highlightBusy}
-          toggleHighlight={(articleId) => void toggleHighlight(articleId, 'found')}
+          toggleHighlight={(articleId) => void toggleHighlight(articleId, scanFilter === 'linked' ? 'linked' : 'found')}
           clearHighlight={clearHighlight}
           openArticle={(articleId) => void openArticle(articleId)}
           setLinked={setLinked}
@@ -330,7 +334,8 @@ export function GlossaryInspectorPanel({
       ) : visible.length === 0 ? (
         <div className="inspectorEmptyState">
           <span>{t(segment === 'linked' ? 'glossaryInspector.noLinked' : 'glossaryInspector.noArticles')}</span>
-          <p>{t(segment === 'linked' ? 'glossaryInspector.noLinkedLead' : 'glossaryInspector.noArticlesLead')}</p>
+          <p>{t(linkedOnly ? 'glossaryInspector.linkSelectionLead'
+            : segment === 'linked' ? 'glossaryInspector.noLinkedLead' : 'glossaryInspector.noArticlesLead')}</p>
         </div>
       ) : (
         <div className="glossaryInspectorResults">

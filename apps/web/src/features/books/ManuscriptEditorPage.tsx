@@ -32,6 +32,7 @@ import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { useMobileViewport } from '../shared/useMobileViewport'
 import type { ReviewShareScopeOption } from './ReviewShareDialog'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
+import { MobileSettingsSheet } from '../shared/MobileSettingsSheet'
 import {
   contentHash,
   createOfflineDocument,
@@ -216,6 +217,7 @@ export function ManuscriptEditorPage({
   } | null>(null)
   const [editorInstance, setEditorInstance] = useState(0)
   const [glossarySaveSignal, setGlossarySaveSignal] = useState(0)
+  const [glossaryAssociationSignal, setGlossaryAssociationSignal] = useState(0)
   const [activeGlossaryHighlight, setActiveGlossaryHighlight] = useState<GlossaryActiveHighlight | null>(null)
   const handleDocumentSaved = useCallback(() => setGlossarySaveSignal((signal) => signal + 1), [])
   const handleGlossaryHighlightCleared = useCallback((reason: 'edit' | 'reset') => {
@@ -228,6 +230,7 @@ export function ManuscriptEditorPage({
   const [mobileCommentsOpen, setMobileCommentsOpen] = useState(initialAnnotationId !== null)
   const [mobileCommentTargetId, setMobileCommentTargetId] = useState<string | null>(initialAnnotationId)
   const [mobileVersionsOpen, setMobileVersionsOpen] = useState(false)
+  const [mobileGlossaryOpen, setMobileGlossaryOpen] = useState(false)
   const [contentsWidth, setContentsWidth] = useState(CONTENTS_MIN_WIDTH)
   const [inspectorWidth, setInspectorWidth] = useState(INSPECTOR_MIN_WIDTH)
   const [scaffoldWidth, setScaffoldWidth] = useState(0)
@@ -241,6 +244,25 @@ export function ManuscriptEditorPage({
     editorRef.current?.clearGlossaryHighlight()
     setActiveGlossaryHighlight(null)
   }, [])
+  function renderGlossaryInspector(closeAfterHighlight?: () => void) {
+    return (
+      <GlossaryInspectorPanel
+        key={selectedItemId ?? manuscript.id}
+        userId={userId}
+        manuscript={manuscript}
+        selectedItemId={selectedItemId}
+        saveSignal={glossarySaveSignal}
+        associationSignal={glossaryAssociationSignal}
+        linkedOnly={Boolean(closeAfterHighlight)}
+        prepareAnalysis={async () => await editorRef.current?.prepareVersionAction() ?? null}
+        prepareHighlight={async (highlight) => await editorRef.current?.prepareGlossaryHighlight(highlight) ?? null}
+        activeHighlight={activeGlossaryHighlight}
+        onHighlightShown={(highlight) => { setActiveGlossaryHighlight(highlight); closeAfterHighlight?.() }}
+        clearHighlight={clearGlossaryHighlight}
+        onError={onError}
+      />
+    )
+  }
   const routeDocumentRef = useRef(initialDocumentItemId)
   const registeredEditor = accessMode === 'editor'
   const localConflictAllowed = !registeredEditor && (!conflict || (
@@ -1137,6 +1159,8 @@ export function ManuscriptEditorPage({
           onExport={() => void openExportDialog()}
           onConnectionStateChange={handleEditorConnectionStateChange}
           onDocumentSaved={handleDocumentSaved}
+          onGlossaryMentionLinked={() => setGlossaryAssociationSignal((signal) => signal + 1)}
+          onOpenGlossary={() => setMobileGlossaryOpen(true)}
           linkedGlossaryHighlightId={activeGlossaryHighlight?.source === 'linked' ? activeGlossaryHighlight.articleId : null}
           onGlossaryHighlightCleared={handleGlossaryHighlightCleared}
           onSaveConflict={(content) => void handleSaveConflict(content)}
@@ -1228,6 +1252,24 @@ export function ManuscriptEditorPage({
           accessMode={accessMode}
           onAccessLost={onAccessLost}
         />
+      )}
+
+      {!registeredEditor && isMobileViewport && mobileGlossaryOpen && !offlineMode && hasDocument && (
+        <MobileSettingsSheet
+          title={t('glossaryInspector.linked')}
+          initialFocus="dialog"
+          backdropClassName="editorMobileGlossaryBackdrop"
+          onClose={() => setMobileGlossaryOpen(false)}
+        >
+          {(close) => <div className="editorMobileGlossary">
+            <Suspense fallback={<TadpoleLoadingState label={t('glossaryInspector.loading')} />}>
+              {renderGlossaryInspector(close)}
+            </Suspense>
+            <button type="button" className="spaceButton editorMobileGlossaryClose" onClick={close}>
+              {t('common.close')}
+            </button>
+          </div>}
+        </MobileSettingsSheet>
       )}
 
       {inspectorOpen && !isMobileViewport && (
@@ -1325,19 +1367,7 @@ export function ManuscriptEditorPage({
                     onError={onError}
                   />
                 ) : activeInspectorTool === 'Glossary' ? (
-                  <GlossaryInspectorPanel
-                    key={selectedItemId ?? manuscript.id}
-                    userId={userId}
-                    manuscript={manuscript}
-                    selectedItemId={selectedItemId}
-                    saveSignal={glossarySaveSignal}
-                    prepareAnalysis={async () => await editorRef.current?.prepareVersionAction() ?? null}
-                    prepareHighlight={async (highlight) => await editorRef.current?.prepareGlossaryHighlight(highlight) ?? null}
-                    activeHighlight={activeGlossaryHighlight}
-                    onHighlightShown={setActiveGlossaryHighlight}
-                    clearHighlight={clearGlossaryHighlight}
-                    onError={onError}
-                  />
+                  renderGlossaryInspector()
                 ) : (
                   <div className="inspectorEmptyState">
                     <span>{t(inspectorTools.find((tool) => tool.id === activeInspectorTool)!.labelKey)}</span>

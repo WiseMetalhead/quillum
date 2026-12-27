@@ -14,7 +14,7 @@
 
 .editorMobileContentsButton,
 .editorMobileActionsButton,
-.editorMobileCommentButton,
+.editorMobileSelectionActions,
 .editorMobileToolbar {
   display: none;
 }

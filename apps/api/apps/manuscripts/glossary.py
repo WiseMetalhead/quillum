@@ -2098,10 +2098,18 @@ def glossary_associations(request, manuscript_id: int):
                 },
             )
         return JsonResponse({"linked": False})
-    _association, created = DocumentGlossaryAssociation.objects.get_or_create(
-        document=document,
-        article=article,
-    )
+    manual_mention = payload.get("manualMention", False)
+    if not isinstance(manual_mention, bool):
+        return JsonResponse({"error": "invalid_json"}, status=400)
+    with transaction.atomic():
+        associations = DocumentGlossaryAssociation.objects.select_for_update()
+        association, created = associations.get_or_create(
+            document=document,
+            article=article,
+        )
+        if manual_mention and association.mention_id is None:
+            association.mention_id = uuid.uuid4()
+            association.save(update_fields=["mention_id"])
     if created:
         write_audit_event(
             request,
@@ -2113,4 +2121,7 @@ def glossary_associations(request, manuscript_id: int):
                 "documentId": str(document.public_id),
             },
         )
-    return JsonResponse({"linked": True}, status=201 if created else 200)
+    response = {"linked": True}
+    if manual_mention:
+        response["mentionId"] = str(association.mention_id)
+    return JsonResponse(response, status=201 if created else 200)

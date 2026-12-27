@@ -160,10 +160,16 @@ function PointerActionMenu({ menu, title, actions, onClose }: {
     if (!surface) return
 
     function positionSurface(element: HTMLDivElement) {
-      const { width, height } = element.getBoundingClientRect()
+      // Layout dimensions stay stable while the popover scales in.
+      const { offsetWidth: width, offsetHeight: height } = element
       const { clientWidth, clientHeight } = document.documentElement
-      element.style.left = `${placeMenu(menu.x, width, clientWidth)}px`
-      element.style.top = `${placeMenu(menu.y, height, clientHeight)}px`
+      const left = placeMenu(menu.x, width, clientWidth)
+      const top = placeMenu(menu.y, height, clientHeight)
+      const originX = Math.max(0, Math.min(menu.x - left, width))
+      const originY = Math.max(0, Math.min(menu.y - top, height))
+      element.style.left = `${left}px`
+      element.style.top = `${top}px`
+      element.style.transformOrigin = `${originX}px ${originY}px`
     }
 
     positionSurface(surface)

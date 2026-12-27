@@ -257,10 +257,11 @@ def _decode_binary(value: object, *, maximum: int, error: str) -> bytes:
     return decoded
 
 
+@transaction.atomic
 def load_collaboration_document(document_id, epoch: int) -> dict:
     document = (
-        Document.objects.filter(public_id=document_id)
-        .select_related("manuscript__workspace")
+        Document.objects.select_for_update()
+        .filter(public_id=document_id)
         .first()
     )
     if document is None:
@@ -276,6 +277,7 @@ def load_collaboration_document(document_id, epoch: int) -> dict:
         "documentId": str(document.public_id),
         "epoch": state.epoch,
         "schemaVersion": document.schema_version,
+        "saveGeneration": document.save_generation,
         "content": document.content,
         "snapshot": (
             base64.b64encode(bytes(state.ydoc_state)).decode("ascii")
@@ -300,6 +302,9 @@ def initialize_collaboration_document(payload: dict) -> bytes:
         epoch = int(payload.get("epoch"))
     except (TypeError, ValueError, AttributeError) as exc:
         raise CollaborationError("collaboration_initialize_invalid", 400) from exc
+    expected_generation = payload.get("expectedGeneration")
+    if type(expected_generation) is not int or expected_generation < 0:
+        raise CollaborationError("collaboration_initialize_invalid", 400)
     proposed_state = _decode_binary(
         payload.get("state"),
         maximum=MAX_YDOC_STATE_BYTES,
@@ -324,6 +329,8 @@ def initialize_collaboration_document(payload: dict) -> bytes:
             raise CollaborationError("collaboration_epoch_stale", 409)
         if state.diagnostic_status != DocumentCollaborationState.DIAGNOSTIC_READY:
             raise CollaborationError("collaboration_materialization_failed", 503)
+        if document.save_generation != expected_generation:
+            raise CollaborationError("collaboration_epoch_stale", 409)
         if state.ydoc_state:
             return bytes(state.ydoc_state)
         state.ydoc_state = proposed_state
@@ -398,6 +405,8 @@ def commit_collaboration_update(payload: dict) -> CollaborationCommitResult:
                 history_generation=document.history_generation,
                 materialized_at=(state.materialized_at or state.updated_at).isoformat(),
             )
+        if state.diagnostic_status != DocumentCollaborationState.DIAGNOSTIC_READY:
+            raise CollaborationError("collaboration_materialization_failed", 503)
         asset_ids = illustration_asset_ids(content)
         if asset_ids and ManuscriptAsset.objects.filter(
             manuscript_id=document.manuscript_id,
@@ -559,10 +568,14 @@ def replace_collaboration_document(
     return locked_document
 
 
-def mark_collaboration_failed(document_id, epoch: int, code: str) -> None:
+def mark_collaboration_failed(
+    document_id, epoch: int, code: str, *, expected_generation: int, expected_sequence: int
+) -> None:
     DocumentCollaborationState.objects.filter(
         document__public_id=document_id,
+        document__save_generation=expected_generation,
         epoch=epoch,
+        latest_sequence=expected_sequence,
         status=DocumentCollaborationState.STATUS_ACTIVE,
     ).update(
         diagnostic_status=DocumentCollaborationState.DIAGNOSTIC_FAILED,

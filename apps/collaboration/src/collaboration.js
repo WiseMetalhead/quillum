@@ -3,6 +3,7 @@ import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { Server } from '@hocuspocus/server'
 import { TiptapTransformer } from '@hocuspocus/transformer'
+import { getSchema } from '@tiptap/core'
 import { createClient } from 'redis'
 import * as Y from 'yjs'
 import { createHeadlessEditorExtensions } from '@quillum/editor-schema'
@@ -49,6 +50,29 @@ export function jsonToDocument(content) {
     FIELD_NAME,
     createHeadlessEditorExtensions(),
   )
+}
+
+const materializedSchema = getSchema(createHeadlessEditorExtensions())
+
+function withDefaultAlignment(block) {
+  if ((block.type.name === 'paragraph' || block.type.name === 'heading') && block.attrs.textAlign === null) {
+    return block.type.create({ ...block.attrs, textAlign: 'left' }, block.content, block.marks)
+  }
+  return block
+}
+
+export function verifyMaterializedContent(document, content) {
+  const saved = materializedSchema.nodeFromJSON(content)
+  const projected = materializedSchema.nodeFromJSON(documentToJson(document))
+  if (saved.eq(projected)) return
+
+  if (saved.sameMarkup(projected) && saved.childCount === projected.childCount) {
+    const equalBlocks = Array.from({ length: saved.childCount }, (_, index) => index).every((index) =>
+      withDefaultAlignment(saved.child(index)).eq(withDefaultAlignment(projected.child(index))),
+    )
+    if (equalBlocks) return
+  }
+  throw new CollaborationServiceError('ydoc_content_mismatch', 503)
 }
 
 function sameBytes(left, right) {
@@ -294,26 +318,42 @@ export async function createCollaborationServer(environment = process.env) {
         for (const item of stored.updates ?? []) {
           Y.applyUpdate(loaded, Buffer.from(item.data, 'base64'))
         }
-        if (!stored.snapshot) {
+        if (stored.snapshot) {
+          verifyMaterializedContent(loaded, stored.content)
+        } else {
+          const proposed = Buffer.from(Y.encodeStateAsUpdate(loaded))
+          loaded.destroy()
+          loaded = new Y.Doc()
+          Y.applyUpdate(loaded, proposed)
+          verifyMaterializedContent(loaded, stored.content)
+          const proposedSnapshot = proposed.toString('base64')
           const initialized = await internalRequest('documents/initialize/', {
             documentId,
             epoch,
-            state: Buffer.from(Y.encodeStateAsUpdate(loaded)).toString('base64'),
+            expectedGeneration: stored.saveGeneration,
+            state: proposedSnapshot,
           })
-          loaded.destroy()
-          loaded = new Y.Doc()
-          Y.applyUpdate(
-            loaded,
-            Buffer.from(initialized.collaboration.snapshot, 'base64'),
-          )
+          if (initialized.collaboration.snapshot !== proposedSnapshot) {
+            loaded.destroy()
+            loaded = new Y.Doc()
+            Y.applyUpdate(loaded, Buffer.from(initialized.collaboration.snapshot, 'base64'))
+            verifyMaterializedContent(loaded, stored.content)
+          }
         }
-      } catch {
+      } catch (error) {
         loaded?.destroy()
+        if (error instanceof CollaborationServiceError && error.status < 500) throw error
+        const code = error instanceof CollaborationServiceError && error.reason === 'ydoc_content_mismatch'
+          ? error.reason
+          : 'ydoc_load_failed'
         await internalRequest('documents/fail/', {
           documentId,
           epoch,
-          code: 'ydoc_load_failed',
+          expectedGeneration: stored.saveGeneration,
+          expectedSequence: stored.latestSequence,
+          code,
         }, 1).catch(() => undefined)
+        log('document.load_failed', { documentId, epoch, code })
         throw new CollaborationServiceError('collaboration_materialization_failed', 503)
       }
       log('document.loaded', {

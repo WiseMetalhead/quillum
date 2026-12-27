@@ -266,9 +266,24 @@ def internal_collaboration_fail(request):
     except (AttributeError, TypeError, ValueError):
         return JsonResponse({"error": "collaboration_failure_invalid"}, status=400)
     code = payload.get("code")
-    if not isinstance(code, str) or not code:
+    expected_generation = payload.get("expectedGeneration")
+    expected_sequence = payload.get("expectedSequence")
+    if (
+        not isinstance(code, str)
+        or not code
+        or type(expected_generation) is not int
+        or expected_generation < 0
+        or type(expected_sequence) is not int
+        or expected_sequence < 0
+    ):
         return JsonResponse({"error": "collaboration_failure_invalid"}, status=400)
-    mark_collaboration_failed(document_id, epoch, code)
+    mark_collaboration_failed(
+        document_id,
+        epoch,
+        code,
+        expected_generation=expected_generation,
+        expected_sequence=expected_sequence,
+    )
     response = JsonResponse({"reported": True})
     response["Cache-Control"] = "no-store"
     return response

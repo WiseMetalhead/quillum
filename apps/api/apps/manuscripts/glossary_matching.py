@@ -18,6 +18,14 @@ MAX_HIGHLIGHT_RANGES = 50_000
 CONTEXT_LENGTH = 72
 
 
+@dataclass(frozen=True)
+class ArticleNames:
+    article_id: int
+    title: str
+    aliases: tuple[str, ...] = ()
+    is_character: bool = False
+
+
 def normalized(text):
     return unicodedata.normalize("NFC", text).translate(PUNCTUATION).casefold()
 
@@ -137,16 +145,26 @@ def _exact_form(token):
 def _build_index(names, forms_for):
     exact = NameNode()
     inflected = NameNode()
+    short_names = defaultdict(set)
     width = 0
-    for article_id, name in names:
-        tokens = tuple(_tokenize(name))
-        if not tokens or not any(WORD.match(token) for token in tokens):
-            continue
-        exact.add(article_id, map(_exact_form, tokens))
-        if forms_for:
-            inflected.add(article_id, map(forms_for, tokens))
-        width = max(width, len(tokens))
-    return exact, inflected, width
+    for article in names:
+        title = tuple(_tokenize(article.title))
+        if article.is_character:
+            words = [token for token in title if WORD.match(token)]
+            if (
+                len(words) > 1
+                and words[0][0].isalpha()
+                and sum(character.isalpha() for character in words[0]) >= 2
+            ):
+                short_names[words[0]].add(article.article_id)
+        for tokens in (title, *(tuple(_tokenize(alias)) for alias in article.aliases)):
+            if not any(WORD.match(token) for token in tokens):
+                continue
+            exact.add(article.article_id, map(_exact_form, tokens))
+            if forms_for:
+                inflected.add(article.article_id, map(forms_for, tokens))
+            width = max(width, len(tokens))
+    return exact, inflected, short_names, width
 
 
 def _match_at(window, exact, inflected, forms_for):
@@ -167,9 +185,9 @@ def _match_at(window, exact, inflected, forms_for):
     return length, articles
 
 
-def find_mentions(content, names, language):
+def find_mentions(content, names, language, *, only_article_id=None):
     forms_for = (lambda token: word_forms(language, token)) if language in ("ru", "be") else None
-    exact, inflected, width = _build_index(names, forms_for)
+    exact, inflected, short_names, width = _build_index(names, forms_for)
     if not width:
         return []
     found = defaultdict(Mention)
@@ -183,7 +201,13 @@ def find_mentions(content, names, language):
         while window:
             length, matches = _match_at(window, exact, inflected, forms_for)
             take = length or 1
-            if matches:
+            if not matches and short_names:
+                token, start, _ = window[0]
+                candidates = short_names.get(token)
+                if candidates and text[start].isupper():
+                    # Full-name examples have priority over derived short names.
+                    matches = dict.fromkeys(candidates, 0)
+            if matches and (only_article_id is None or only_article_id in matches):
                 start, end = window[0][1], window[take - 1][2]
                 surface = text[start:end]
                 excerpt = {
@@ -201,9 +225,13 @@ def find_mentions(content, names, language):
                     offset = start_offset + _utf16_length(surface)
                     previous_end = end
                     location = (block_index, start_offset, offset)
-                for article_id, rank in matches.items():
+                selected = (
+                    matches.items() if only_article_id is None
+                    else ((only_article_id, matches[only_article_id]),)
+                )
+                for article_id, rank in selected:
                     mention = found[article_id]
-                    mention.add(1 if cautious else rank, excerpt)
+                    mention.add(min(rank, 1) if cautious else rank, excerpt)
                     if range_budget:
                         mention.ranges.append(location)
                         range_budget -= 1

@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from apps.adminpanel.runtime_settings import GLOSSARY_AUTO_SCAN_ENABLED, GLOSSARY_AUTO_SCAN_INTERVAL
 
-from .glossary_matching import find_mentions
+from .glossary_matching import ArticleNames, find_mentions
 from .glossary_scans import backfill_status, process_next, schedule_backfill
 from .models import (
     Document,
@@ -34,7 +34,10 @@ def prose(*paragraphs):
 
 
 def test_matches_chosen_language_and_word_boundaries():
-    names = [(1, "Лу"), (2, "Лу"), (3, "Северная башня"), (4, "Вежа Вятроў")]
+    names = [
+        ArticleNames(1, "Лу"), ArticleNames(2, "Лу"),
+        ArticleNames(3, "Северная башня"), ArticleNames(4, "Вежа Вятроў"),
+    ]
     document = prose(
         ("Луна, Лу и Лу. Подошли к Северной башне.",),
         ("Хтось падышоў да Вежы Вятроў.",),
@@ -51,10 +54,11 @@ def test_matches_chosen_language_and_word_boundaries():
 
 
 def test_phrase_matches_across_formatting_and_stops_at_paragraphs():
-    assert not find_mentions(prose(("Северная",), ("башня",)), [(1, "Северная башня")], "")
+    names = [ArticleNames(1, "Северная башня")]
+    assert not find_mentions(prose(("Северная",), ("башня",)), names, "")
     document = prose(("Север", "ная ", "башня"))
     document["content"][0]["content"][1]["marks"] = [{"type": "bold"}]
-    result = find_mentions(document, [(1, "Северная башня")], "")
+    result = find_mentions(document, names, "")
     assert result[0]["examples"][0]["mention"] == "Северная башня"
 
 
@@ -64,11 +68,37 @@ def test_highlight_ranges_include_all_occurrences_in_editor_coordinates():
     first["content"][1]["marks"] = [{"type": "bold"}]
     first["content"] += [{"type": "hardBreak"}, {"type": "text", "text": "Лу"}]
     document["content"] = [first, {"type": "sceneBreak"}, second]
-    result = find_mentions(document, [(1, "Лу"), (2, "Лу")], "ru")
+    result = find_mentions(document, [ArticleNames(1, "Лу"), ArticleNames(2, "Лу")], "ru")
     for row in result:
         assert row["requiresReview"]
         assert row["count"] == 4
         assert row["ranges"] == [(0, 8, 10), (0, 11, 13), (2, 0, 2), (2, 5, 7)]
+
+
+def test_short_character_names_are_reviewable_and_defer_to_complete_names():
+    names = [
+        ArticleNames(1, "Лу Гуйфей", is_character=True),
+        ArticleNames(2, "Тай Хэ", is_character=True),
+        ArticleNames(3, "Аарон Блэквелл", is_character=True),
+        ArticleNames(4, "Лу Ван", is_character=True),
+        ArticleNames(5, "Северная башня"),
+        ArticleNames(6, "Джон Смит", ("Первый Страж",), is_character=True),
+    ]
+    document = prose(
+        ("🧭 Л", "у и Тай. Аарон ушёл.",),
+        ("Лу Ван вернулся. Луны, тай, Северная, Первый.",),
+    )
+    result = {row["articleId"]: row for row in find_mentions(document, names, "ru")}
+    assert set(result) == {1, 2, 3, 4}
+    for article_id, short_name in ((1, "Лу"), (2, "Тай"), (3, "Аарон")):
+        assert result[article_id]["requiresReview"]
+        assert result[article_id]["count"] == 1
+        assert result[article_id]["examples"][0]["mention"] == short_name
+    assert result[1]["ranges"] == [(0, 3, 5)]
+    assert result[4]["count"] == 2
+    assert not result[4]["requiresReview"]
+    assert [example["mention"] for example in result[4]["examples"]] == ["Лу Ван"]
+    assert find_mentions(document, names, "ru", only_article_id=1) == [result[1]]
 
 
 @pytest.mark.django_db
@@ -107,6 +137,16 @@ def test_scan_is_owner_scoped_and_preserves_dismissals(client, django_user_model
 
     highlight = {"articleId": article["id"], "expectedGeneration": 0}
     assert client.get(path, highlight).json() == {"ranges": [[0, 0, 14]]}
+    DocumentGlossaryScan.objects.update(result_matcher_version=0)
+    assert client.get(path).json()["stale"]
+    assert client.get(path, highlight).status_code == 409
+    assert client.post(
+        path, {"expectedGeneration": 0}, content_type="application/json",
+    ).status_code == 202
+    assert process_next()
+    assert not client.get(path).json()["stale"]
+    assert client.get(path, highlight).json() == {"ranges": [[0, 0, 14]]}
+
     DocumentGlossaryScan.objects.get().mentions.update(ranges=None)
     assert client.get(path, highlight).json()["error"] == "glossary_highlight_refresh_required"
     assert client.post(
@@ -149,10 +189,14 @@ def test_linked_highlight_uses_current_text_without_a_scan(client, django_user_m
     document.manuscript.language = "ru"
     document.manuscript.save(update_fields=["language"])
     Document.objects.filter(pk=document.pk).update(
-        content=prose(("🧭 Луна и Лу.",), ("К Северной звезде.",)),
+        content=prose(("🧭 Луна и Лу. Лу Ван.",), ("К Северной звезде.",)),
     )
-    category = glossary_context(client, manuscript_id)["categories"][0]
-    article = create_article(client, manuscript_id, category["id"], "Лу").json()["article"]
+    category = next(
+        category for category in glossary_context(client, manuscript_id)["categories"]
+        if category["systemKey"] == "characters"
+    )
+    article = create_article(client, manuscript_id, category["id"], "Лу Гуйфей").json()["article"]
+    create_article(client, manuscript_id, category["id"], "Лу Ван")
     glossary_path = f"/api/manuscripts/{manuscript_id}/glossary"
     alias = client.post(
         f"{glossary_path}/articles/{article['id']}/aliases/",
@@ -217,6 +261,12 @@ def test_backfill_can_be_restarted_after_success_and_skips_current_documents(
         assert client.post(path, {}, content_type="application/json").status_code == 202
     assert not process_next()
     assert backfill_status()["processed"] == 0
+    DocumentGlossaryScan.objects.update(result_matcher_version=0)
+    with patch("apps.manuscripts.glossary_scans.wake_worker"):
+        assert client.post(path, {}, content_type="application/json").status_code == 202
+    assert process_next()
+    assert not process_next()
+    assert backfill_status()["processed"] == 1
 
 
 @pytest.mark.django_db

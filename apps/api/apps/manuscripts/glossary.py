@@ -1336,6 +1336,9 @@ def glossary_article_detail(request, location: GlossaryLocation, article_id):
                     )
                 article.attribute_values.all().delete()
             article.attributes_revision += 1
+        character_category_changed = (article.category.system_key == "characters") != (
+            category.system_key == "characters"
+        )
         article.title = title
         article.synopsis = synopsis
         article.category = category
@@ -1350,7 +1353,7 @@ def glossary_article_detail(request, location: GlossaryLocation, article_id):
                 "attributes_revision",
             ]
         )
-        if "title" in changed_fields:
+        if "title" in changed_fields or character_category_changed:
             Glossary.objects.filter(id=glossary.id).update(
                 spellcheck_revision=F("spellcheck_revision") + 1
             )

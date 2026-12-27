@@ -1,3 +1,42 @@
+.inspectorTabSwitch {
+  --inspector-tab-count: 2;
+  --inspector-tab-gap: 0px;
+  --inspector-tab-inset: 3px;
+  --inspector-tab-index: 0;
+  --inspector-tab-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 0.08);
+  --inspector-tab-width: calc(
+    (100% - 2 * var(--inspector-tab-inset) - (var(--inspector-tab-count) - 1) * var(--inspector-tab-gap))
+    / var(--inspector-tab-count)
+  );
+  position: relative;
+  isolation: isolate;
+}
+
+.inspectorTabSwitch:has(> button:nth-child(3)) { --inspector-tab-count: 3; }
+.inspectorTabSwitch:has(> button:nth-child(2).active) { --inspector-tab-index: 1; }
+.inspectorTabSwitch:has(> button:nth-child(3).active) { --inspector-tab-index: 2; }
+
+.inspectorTabSwitch::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--inspector-tab-inset);
+  inset-inline-start: calc(
+    var(--inspector-tab-inset) + var(--inspector-tab-index) * (var(--inspector-tab-width) + var(--inspector-tab-gap))
+  );
+  inline-size: var(--inspector-tab-width);
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: var(--inspector-tab-shadow);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inspectorTabSwitch::before {
+    transition: inset-inline-start 150ms cubic-bezier(.2, .8, .2, 1);
+  }
+}
+
 .inspectorEmptyState {
   display: grid;
   gap: 8px;

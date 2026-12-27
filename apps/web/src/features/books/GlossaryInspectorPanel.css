@@ -44,9 +44,11 @@ body:has(.editorMobileGlossaryBackdrop) .glossaryCardActionsMenu {
 }
 
 .glossaryInspectorSegments {
+  --inspector-tab-gap: 3px;
+  --inspector-tab-shadow: 0 1px 3px rgb(var(--color-shadow-rgb) / 0.1);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
+  gap: var(--inspector-tab-gap);
   margin: 12px 12px 0;
   padding: 3px;
   border-radius: 8px;
@@ -73,8 +75,6 @@ body:has(.editorMobileGlossaryBackdrop) .glossaryCardActionsMenu {
 
 .glossaryInspectorSegments button.active {
   color: var(--color-action-primary);
-  background: var(--color-surface);
-  box-shadow: 0 1px 3px rgb(var(--color-shadow-rgb) / 10%);
 }
 
 .glossaryInspectorFilters {

@@ -293,7 +293,7 @@ export function GlossaryInspectorPanel({
 
   return (
     <div className={`glossaryInspector${linkedOnly ? ' glossaryInspectorLinkedOnly' : ''}`}>
-      {!linkedOnly && <div className="glossaryInspectorSegments" role="group" aria-label={t('glossaryInspector.scope')}>
+      {!linkedOnly && <div className="glossaryInspectorSegments inspectorTabSwitch" role="group" aria-label={t('glossaryInspector.scope')}>
         {segments.map(({ id, label }) => (
           <button key={id} type="button" className={`spaceButton ${segment === id ? 'active' : ''}`}
             aria-pressed={segment === id} onClick={() => setSegment(id)}>{t(label)}</button>

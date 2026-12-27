@@ -109,7 +109,8 @@ export function PlannerTasks({ manuscriptId, tasks, items, variant = 'planner', 
     } catch (err) { onError(err instanceof Error ? err.message : t('plannerTasks.updateFailed')) }
   }
 
-  const statusFilters = <div className="plannerTaskStatusFilters" aria-label={t('plannerTasks.statusFilters')}>
+  const statusFilters = <div className={`plannerTaskStatusFilters${variant === 'editor' ? ' inspectorTabSwitch' : ''}`}
+    aria-label={t('plannerTasks.statusFilters')}>
     {(['all', 'active', 'done'] as StatusFilter[]).map((value) => <button key={value} type="button" className={`booksButton ${status === value ? 'active' : ''}`} onClick={() => { setStatus(value); setVisibleCount(INITIAL_TASKS) }}>{t(`plannerTasks.${value}`)}</button>)}
   </div>
 

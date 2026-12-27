@@ -10,6 +10,7 @@ import {
   jsonToDocument,
   parseRoom,
   requestInternalJson,
+  verifyMaterializedContent,
 } from '../src/collaboration.js'
 
 test('room parser accepts only versioned document rooms', () => {
@@ -117,6 +118,38 @@ test('headless schema preserves manuscript nodes and marks', () => {
   )
   assert.equal(roundTrip.content[1].type, 'sceneBreak')
   assert.deepEqual(roundTrip.content[2].attrs, content.content[2].attrs)
+})
+
+test('a room snapshot is rejected if its text differs from the materialized document', (t) => {
+  const savedContent = {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Пример �� текста.' }] }],
+  }
+  const intactContent = {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Пример и текста.' }] }],
+  }
+  const snapshot = jsonToDocument(intactContent)
+  t.after(() => snapshot.destroy())
+
+  assert.throws(() => verifyMaterializedContent(snapshot, savedContent), { reason: 'ydoc_content_mismatch' })
+  assert.doesNotThrow(() => verifyMaterializedContent(snapshot, intactContent))
+})
+
+test('snapshot verification accepts default alignment and checks the remaining markup', (t) => {
+  const content = {
+    type: 'doc',
+    content: [{ type: 'paragraph', attrs: { textAlign: null }, content: [{ type: 'text', text: 'Пример.' }] }],
+  }
+  const snapshot = jsonToDocument(content)
+  t.after(() => snapshot.destroy())
+
+  assert.doesNotThrow(() => verifyMaterializedContent(snapshot, content))
+  const changedAlignment = {
+    ...content,
+    content: [{ ...content.content[0], attrs: { textAlign: 'center' } }],
+  }
+  assert.throws(() => verifyMaterializedContent(snapshot, changedAlignment), { reason: 'ydoc_content_mismatch' })
 })
 
 test('candidate update is isolated from the active room document', () => {

@@ -10,6 +10,7 @@ from .collaboration import (
     commit_collaboration_update,
     consume_collaboration_ticket,
     initialize_collaboration_document,
+    mark_collaboration_failed,
 )
 from .models import (
     DocumentAnnotation,
@@ -121,7 +122,16 @@ def test_durable_commit_materializes_content_and_is_idempotent(django_user_model
     }
 
     first = commit_collaboration_update(payload)
+    mark_collaboration_failed(
+        document.public_id,
+        state.epoch,
+        "ydoc_content_mismatch",
+        expected_generation=first.save_generation,
+        expected_sequence=first.sequence,
+    )
     second = commit_collaboration_update(payload)
+    with pytest.raises(CollaborationError, match="collaboration_materialization_failed"):
+        commit_collaboration_update({**payload, "updateId": str(uuid.uuid4())})
     document.refresh_from_db()
     state.refresh_from_db()
 
@@ -130,7 +140,8 @@ def test_durable_commit_materializes_content_and_is_idempotent(django_user_model
     assert document.save_generation == 1
     assert bytes(state.ydoc_state) == b"state"
     assert state.latest_sequence == state.materialized_sequence == 1
-    assert state.updates.filter(update_id=update_id).count() == 1
+    assert state.diagnostic_status == DocumentCollaborationState.DIAGNOSTIC_FAILED
+    assert state.updates.count() == 1
 
 
 @pytest.mark.django_db
@@ -143,6 +154,7 @@ def test_initial_snapshot_is_pinned_before_the_first_user_update(django_user_mod
         {
             "documentId": str(document.public_id),
             "epoch": state.epoch,
+            "expectedGeneration": document.save_generation,
             "state": base64.b64encode(b"first-ydoc-state").decode("ascii"),
         }
     )
@@ -150,6 +162,7 @@ def test_initial_snapshot_is_pinned_before_the_first_user_update(django_user_mod
         {
             "documentId": str(document.public_id),
             "epoch": state.epoch,
+            "expectedGeneration": document.save_generation,
             "state": base64.b64encode(b"different-ydoc-state").decode("ascii"),
         }
     )
@@ -158,6 +171,28 @@ def test_initial_snapshot_is_pinned_before_the_first_user_update(django_user_mod
     assert first == second == b"first-ydoc-state"
     assert bytes(state.ydoc_state) == b"first-ydoc-state"
     assert state.snapshot_sequence == state.latest_sequence == 0
+
+
+@pytest.mark.django_db
+@override_settings(QUILLUM_COLLABORATION_MODE="pilot")
+def test_initial_snapshot_cannot_be_pinned_from_an_older_generation(django_user_model):
+    owner = django_user_model.objects.create_user(username="stale-initialize-owner")
+    _manuscript, document, state = create_collaborative_document(owner)
+    expected_generation = document.save_generation
+    type(document).objects.filter(pk=document.pk).update(save_generation=expected_generation + 1)
+
+    with pytest.raises(CollaborationError, match="collaboration_epoch_stale"):
+        initialize_collaboration_document(
+            {
+                "documentId": str(document.public_id),
+                "epoch": state.epoch,
+                "expectedGeneration": expected_generation,
+                "state": base64.b64encode(b"stale-ydoc-state").decode("ascii"),
+            }
+        )
+
+    state.refresh_from_db()
+    assert not state.ydoc_state
 
 
 @pytest.mark.django_db

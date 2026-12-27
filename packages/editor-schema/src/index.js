@@ -53,6 +53,29 @@ export const AnnotationAnchorCore = Mark.create({
   },
 })
 
+export const GlossaryMentionCore = Mark.create({
+  name: 'glossaryMention',
+  inclusive: false,
+  excludes: '',
+
+  addAttributes() {
+    return {
+      mentionId: { default: '' },
+    }
+  },
+
+  parseHTML() {
+    return [{
+      tag: 'span[data-glossary-mention-id]',
+      getAttrs: (element) => ({ mentionId: element.dataset.glossaryMentionId ?? '' }),
+    }]
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ['span', { 'data-glossary-mention-id': HTMLAttributes.mentionId }, 0]
+  },
+})
+
 export const IllustrationCore = Node.create({
   name: 'illustration',
   group: 'block',
@@ -109,5 +132,6 @@ export function createHeadlessEditorExtensions() {
     SceneBreakCore,
     IllustrationCore,
     AnnotationAnchorCore,
+    GlossaryMentionCore,
   ]
 }

@@ -79,6 +79,10 @@ test('headless schema preserves manuscript nodes and marks', () => {
               type: 'annotationAnchor',
               attrs: { annotationId: '123e4567-e89b-12d3-a456-426614174001' },
             },
+            {
+              type: 'glossaryMention',
+              attrs: { mentionId: '123e4567-e89b-12d3-a456-426614174002' },
+            },
           ],
         }],
       },
@@ -99,13 +103,17 @@ test('headless schema preserves manuscript nodes and marks', () => {
   assert.equal(roundTrip.content[0].content[0].text, 'Chapter')
   assert.deepEqual(
     roundTrip.content[0].content[0].marks.map((mark) => mark.type),
-    ['bold', 'annotationAnchor'],
+    ['bold', 'annotationAnchor', 'glossaryMention'],
   )
   assert.equal(roundTrip.content[0].content[0].marks[0].type, 'bold')
   assert.deepEqual(Object.keys(roundTrip.content[0].content[0].marks[0].attrs), [])
   assert.equal(
     roundTrip.content[0].content[0].marks[1].attrs.annotationId,
     '123e4567-e89b-12d3-a456-426614174001',
+  )
+  assert.equal(
+    roundTrip.content[0].content[0].marks[2].attrs.mentionId,
+    '123e4567-e89b-12d3-a456-426614174002',
   )
   assert.equal(roundTrip.content[1].type, 'sceneBreak')
   assert.deepEqual(roundTrip.content[2].attrs, content.content[2].attrs)

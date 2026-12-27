@@ -39,14 +39,14 @@ function annotationDecorations(
   return DecorationSet.create(doc, decorations)
 }
 
-function stripAnnotationMarks(fragment: Fragment, markType: MarkType): Fragment {
+function stripDocumentAnchors(fragment: Fragment, anchorTypes: Set<MarkType>): Fragment {
   const nodes: ProseMirrorNode[] = []
   fragment.forEach((node) => {
     let cleanNode = node.content.size > 0
-      ? node.copy(stripAnnotationMarks(node.content, markType))
+      ? node.copy(stripDocumentAnchors(node.content, anchorTypes))
       : node
-    if (cleanNode.marks.some((mark) => mark.type === markType)) {
-      cleanNode = cleanNode.mark(cleanNode.marks.filter((mark) => mark.type !== markType))
+    if (cleanNode.marks.some((mark) => anchorTypes.has(mark.type))) {
+      cleanNode = cleanNode.mark(cleanNode.marks.filter((mark) => !anchorTypes.has(mark.type)))
     }
     nodes.push(cleanNode)
   })
@@ -55,7 +55,9 @@ function stripAnnotationMarks(fragment: Fragment, markType: MarkType): Fragment 
 
 export const AnnotationAnchor = AnnotationAnchorCore.extend({
   addProseMirrorPlugins() {
-    const markType = this.type
+    const anchorTypes = new Set([this.type])
+    const glossaryMention = this.editor.schema.marks.glossaryMention
+    if (glossaryMention) anchorTypes.add(glossaryMention)
     return [
       new Plugin<AnnotationPresentationState>({
         key: annotationPresentationKey,
@@ -80,7 +82,7 @@ export const AnnotationAnchor = AnnotationAnchorCore.extend({
         props: {
           decorations: (state) => annotationPresentationKey.getState(state)?.decorations,
           transformPasted: (slice) => new Slice(
-            stripAnnotationMarks(slice.content, markType),
+            stripDocumentAnchors(slice.content, anchorTypes),
             slice.openStart,
             slice.openEnd,
           ),

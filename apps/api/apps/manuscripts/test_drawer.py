@@ -3,7 +3,7 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 
-from .models import Manuscript
+from .models import Document, Manuscript
 
 
 def create_oneshot(client, title="Story"):
@@ -139,7 +139,7 @@ def test_drawer_removes_daily_focus_without_changing_author_statistics(
         f"/api/manuscripts/oneshots/{oneshot['id']}/document/",
         data={
             "expectedGeneration": document["saveGeneration"],
-            "schemaVersion": 3,
+            "schemaVersion": Document.CURRENT_SCHEMA_VERSION,
             "timezone": "UTC",
             "content": {
                 "type": "doc",

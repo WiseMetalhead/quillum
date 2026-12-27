@@ -5,6 +5,7 @@ import uuid
 
 MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
 ALLOWED_MARKS = {"bold", "italic", "strike"}
+ANCHOR_MARK_ATTRIBUTES = {"annotationAnchor": "annotationId", "glossaryMention": "mentionId"}
 ALLOWED_TEXT_ALIGNMENTS = {"left", "center", "right"}
 ALLOWED_ILLUSTRATION_ALIGNMENTS = {"left", "center", "right"}
 
@@ -27,16 +28,23 @@ def _validate_marks(marks: object) -> None:
             elif set(mark) != {"type"}:
                 raise InvalidDocument("document_mark_invalid")
             continue
-        if mark["type"] == "annotationAnchor":
+        anchor_attribute = ANCHOR_MARK_ATTRIBUTES.get(mark["type"])
+        if anchor_attribute:
+            is_annotation = mark["type"] == "annotationAnchor"
+            mark_error = (
+                "document_annotation_mark_invalid" if is_annotation else "document_mark_invalid"
+            )
             if set(mark) != {"type", "attrs"} or not isinstance(mark["attrs"], dict):
-                raise InvalidDocument("document_annotation_mark_invalid")
-            if set(mark["attrs"]) != {"annotationId"}:
-                raise InvalidDocument("document_annotation_mark_invalid")
+                raise InvalidDocument(mark_error)
+            if set(mark["attrs"]) != {anchor_attribute}:
+                raise InvalidDocument(mark_error)
             try:
-                uuid.UUID(str(mark["attrs"]["annotationId"]))
+                uuid.UUID(str(mark["attrs"][anchor_attribute]))
             except (ValueError, TypeError, AttributeError) as exc:
-                raise InvalidDocument("document_annotation_id_invalid") from exc
-            continue
+                code = (
+                    "document_annotation_id_invalid" if is_annotation else "document_mark_invalid"
+                )
+                raise InvalidDocument(code) from exc
         else:
             raise InvalidDocument("document_mark_unsupported")
 

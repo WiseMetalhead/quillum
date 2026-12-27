@@ -1,6 +1,8 @@
 import {
   type CSSProperties,
   forwardRef,
+  lazy,
+  Suspense,
   type ReactNode,
   type RefObject,
   useCallback,
@@ -51,6 +53,7 @@ import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import type { StorageItem } from '../../types'
 import { MobileLibraryActionSheet } from '../shared/MobileLibraryActionSheet'
 import { AnnotationAnchor, setAnnotationPresentation } from './AnnotationAnchor'
+import { GlossaryMentionCore } from '@quillum/editor-schema'
 import {
   GlossaryMentionHighlight, savedGlossaryHighlightSnapshot, setGlossaryMentionHighlight,
 } from './GlossaryMentionHighlight'
@@ -85,6 +88,10 @@ import {
   putCachedSpellcheckLexicon,
 } from './spellcheck/OfflineSpellcheckLexicon'
 import { useLiveCollaboration, waitForCollaborationSync } from './LiveCollaboration'
+
+const GlossaryMentionPicker = lazy(() => import('./GlossaryMentionPicker').then(
+  (module) => ({ default: module.GlossaryMentionPicker }),
+))
 
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'offline' | 'error'
 type EditorConnectionNotice = {
@@ -222,6 +229,8 @@ type DocumentEditorProps = {
   onExport: () => void
   onConnectionStateChange: (state: EditorConnectionState) => void
   onDocumentSaved?: () => void
+  onGlossaryMentionLinked: () => void
+  onOpenGlossary: () => void
   linkedGlossaryHighlightId?: string | null
   onGlossaryHighlightCleared?: (reason: 'edit' | 'reset') => void
   onSaveConflict: (content: JSONContent) => void
@@ -271,6 +280,8 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   onExport,
   onConnectionStateChange,
   onDocumentSaved,
+  onGlossaryMentionLinked,
+  onOpenGlossary,
   linkedGlossaryHighlightId,
   onGlossaryHighlightCleared,
   onSaveConflict,
@@ -313,6 +324,11 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const [mobileActionsOpen, setMobileActionsOpen] = useState(false)
   const [mobileToolbarLevel, setMobileToolbarLevel] = useState<MobileToolbarLevel>('main')
   const [mobileAnnotationAvailable, setMobileAnnotationAvailable] = useState(false)
+  const [glossaryMentionSelection, setGlossaryMentionSelection] = useState<{
+    doc: ProseMirrorNode
+    from: number
+    to: number
+  } | null>(null)
   const [mobileFormatSheetOpen, setMobileFormatSheetOpen] = useState(false)
   const [mobileSettingsSheet, setMobileSettingsSheet] = useState<MobileSettingsSheet | null>(null)
   const [assetUploading, setAssetUploading] = useState(false)
@@ -474,6 +490,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       ...(registeredEditor ? [ReadOnlyIllustrations] : []),
       ImageUploadPlaceholder,
       AnnotationAnchor,
+      GlossaryMentionCore,
       ...(registeredEditor ? [] : [GlossaryMentionHighlight]),
       Focus.configure({ className: 'typewriterActive', mode: 'deepest' }),
       SmartTyping.configure({ preferences: editorInitialPreferences }),
@@ -1281,6 +1298,45 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     return true
   }
 
+  const selection = editor?.state.selection
+  const canLinkGlossarySelection = !registeredEditor && !onlineActionsDisabled && editorMode === 'edit'
+    && Boolean(editor && selection && !selection.empty
+      && editor.state.doc.textBetween(selection.from, selection.to).trim())
+
+  function startGlossaryMention() {
+    if (!editor || !selection || !canLinkGlossarySelection) return
+    setGlossaryMentionSelection({ doc: editor.state.doc, from: selection.from, to: selection.to })
+  }
+
+  async function linkGlossaryMention(articleId: string) {
+    const changed = () => new Error(t('glossaryInspector.selectionChanged'))
+    if (!editor || !glossaryMentionSelection || editor.isDestroyed || onlineActionsDisabled
+      || editorMode !== 'edit' || glossaryMentionSelection.doc !== editor.state.doc) throw changed()
+    const { doc, from, to } = glossaryMentionSelection
+    const { mentionId } = await apiRequest<{ mentionId: string }>(
+      `/api/manuscripts/${manuscript.id}/glossary/associations/`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ articleId, documentItemId, manualMention: true }),
+      },
+    )
+    if (editor.isDestroyed) return
+    onGlossaryMentionLinked()
+    if (editor.state.doc !== doc || !editor.isEditable) throw changed()
+    const mark = editor.schema.marks.glossaryMention.create({ mentionId })
+    const transaction = editor.state.tr
+    doc.nodesBetween(from, to, (node, position) => {
+      if (node.isText) {
+        transaction.addMark(Math.max(from, position), Math.min(to, position + node.nodeSize), mark)
+      }
+    })
+    editor.view.dispatch(transaction)
+    if (isMobile) {
+      suppressedMobileAnnotationSelectionRef.current = { from, to }
+      setMobileAnnotationAvailable(false)
+    }
+  }
+
   function applyAnnotation(annotationId: string) {
     if (!editor || !annotationSelectionRef.current) return false
     const { from, to, quote } = annotationSelectionRef.current
@@ -2008,6 +2064,17 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         >
           <Icon name="chat-line-light" />
         </button>
+        {!registeredEditor && <button
+          type="button"
+          className="spaceButton toolbarIconButton"
+          aria-label={t('glossaryInspector.linkSelection')}
+          title={t('glossaryInspector.linkSelection')}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={startGlossaryMention}
+          disabled={!canLinkGlossarySelection}
+        >
+          <Icon name="mynaui-book-plus" />
+        </button>}
         {!registeredEditor && <input
           ref={assetInputRef}
           className="editorAssetInput"
@@ -2368,6 +2435,13 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
             onSelect: onVersions,
           },
           ...(registeredEditor ? [] : [{
+            key: 'glossary',
+            label: t('editorShell.glossary'),
+            icon: <Icon name="notebook-light" />,
+            disabled: onlineActionsDisabled,
+            onSelect: onOpenGlossary,
+          }]),
+          ...(registeredEditor ? [] : [{
             key: 'export',
             label: t('exports.title'),
             icon: <Icon name="download-minimalistic-light" />,
@@ -2431,16 +2505,37 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         && !onlineActionsDisabled
         && !activeIllustration
         && mobileAnnotationAvailable && (
-          <button
-            type="button"
-            className="editorMobileCommentButton spaceButton"
-            aria-label={t('documentEditor.addComment')}
-            title={t('documentEditor.addComment')}
-            onClick={startAnnotation}
-          >
-            <Icon name="chat-line-light" />
-          </button>
+          <div className="editorMobileSelectionActions">
+            {canLinkGlossarySelection && <button
+              type="button"
+              className="editorMobileSelectionButton spaceButton"
+              aria-label={t('glossaryInspector.linkSelection')}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={startGlossaryMention}
+            >
+              <Icon name="mynaui-book-plus" />
+            </button>}
+            <button
+              type="button"
+              className="editorMobileSelectionButton spaceButton"
+              aria-label={t('documentEditor.addComment')}
+              title={t('documentEditor.addComment')}
+              onClick={startAnnotation}
+            >
+              <Icon name="chat-line-light" />
+            </button>
+          </div>
         )}
+      {glossaryMentionSelection && (
+        <Suspense fallback={null}>
+          <GlossaryMentionPicker
+            manuscriptId={manuscript.id}
+            mobile={isMobile}
+            onSelect={linkGlossaryMention}
+            onClose={() => setGlossaryMentionSelection(null)}
+          />
+        </Suspense>
+      )}
 
       <div ref={editorCanvasRef} className={`editorCanvas${canvasDimmed ? ' editorCanvasDimmed' : ''}`}>
         <div

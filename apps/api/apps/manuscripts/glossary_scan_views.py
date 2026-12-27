@@ -3,6 +3,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .glossary import _document_for_context, _read_json, _uuid, resolve_glossary
+from .glossary_matching import MAX_HIGHLIGHT_RANGES, manual_mention_ranges, merge_mention_ranges
 from .glossary_scans import (
     MATCHER_VERSION,
     document_inputs,
@@ -67,19 +68,27 @@ def _linked_highlight_payload(document, glossary, article_id, generation):
     association = DocumentGlossaryAssociation.objects.filter(
         document=document, article__glossary=glossary, article__public_id=article_id,
     )
-    linked_article_id = association.values_list("article_id", flat=True).first()
-    if linked_article_id is None:
+    link = association.values_list("pk", "article_id", "mention_id").first()
+    if link is None:
         return JsonResponse({"error": "glossary_highlight_not_linked"}, status=404)
+    link_id, linked_article_id, mention_id = link
     mentions = find_glossary_mentions(
         snapshot[4], glossary.pk, snapshot[3], only_article_id=linked_article_id,
     )
     if document_inputs(document.pk) != snapshot[:4]:
         return JsonResponse(changed, status=409)
-    if not association.exists():
+    if not association.filter(pk=link_id).exists():
         return JsonResponse({"error": "glossary_highlight_not_linked"}, status=404)
-    if not mentions:
-        return JsonResponse({"ranges": []})
-    return _highlight_ranges(mentions[0]["ranges"], mentions[0]["count"])
+    automatic = mentions[0]["ranges"] if mentions else []
+    if mentions and len(automatic) != mentions[0]["count"]:
+        return _highlight_ranges(automatic, mentions[0]["count"])
+    if mention_id is None:
+        return JsonResponse({"ranges": automatic})
+    manual = manual_mention_ranges(snapshot[4], str(mention_id))
+    ranges = merge_mention_ranges((*automatic, *manual))
+    if len(ranges) > MAX_HIGHLIGHT_RANGES:
+        return JsonResponse({"error": "glossary_highlight_too_many"}, status=422)
+    return JsonResponse({"ranges": ranges})
 
 
 def highlight_payload(document, glossary, params):

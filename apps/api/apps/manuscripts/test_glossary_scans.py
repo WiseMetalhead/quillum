@@ -6,7 +6,13 @@ from django.utils import timezone
 
 from apps.adminpanel.runtime_settings import GLOSSARY_AUTO_SCAN_ENABLED, GLOSSARY_AUTO_SCAN_INTERVAL
 
-from .glossary_matching import ArticleNames, find_mentions
+from .document_schema import validate_document_content
+from .glossary_matching import (
+    ArticleNames,
+    find_mentions,
+    manual_mention_ranges,
+    merge_mention_ranges,
+)
 from .glossary_scans import backfill_status, process_next, schedule_backfill
 from .models import (
     Document,
@@ -99,6 +105,83 @@ def test_short_character_names_are_reviewable_and_defer_to_complete_names():
     assert not result[4]["requiresReview"]
     assert [example["mention"] for example in result[4]["examples"]] == ["Лу Ван"]
     assert find_mentions(document, names, "ru", only_article_id=1) == [result[1]]
+
+
+def test_manual_mention_ranges_merge_formatting_and_overlap():
+    mention_id = "123e4567-e89b-12d3-a456-426614174001"
+    mark = {"type": "glossaryMention", "attrs": {"mentionId": mention_id}}
+    document = prose(("🧭 ", "the ", "guide"), ("A traveler",))
+    nodes = document["content"][0]["content"]
+    nodes[1]["marks"] = [mark]
+    nodes[2]["marks"] = [{"type": "bold"}, mark]
+    nodes.extend([{"type": "hardBreak"}, {"type": "text", "text": "friend", "marks": [mark]}])
+    assert validate_document_content(document) == document
+    manual = manual_mention_ranges(document, mention_id)
+    assert merge_mention_ranges([*manual, (0, 7, 12)]) == [(0, 3, 12), (0, 13, 19)]
+    assert manual_mention_ranges(document, "123e4567-e89b-12d3-a456-426614174099") == []
+
+
+@pytest.mark.django_db
+def test_manual_mentions_are_linked_idempotently_and_unlink_invalidates_old_ranges(
+    client, django_user_model,
+):
+    owner = django_user_model.objects.create_user(username="glossary-manual-mention-owner")
+    client.force_login(owner)
+    manuscript_id = create_oneshot(client)["id"]
+    category = glossary_context(client, manuscript_id)["categories"][0]
+    article = create_article(client, manuscript_id, category["id"], "Aelar").json()["article"]
+    base = f"/api/manuscripts/{manuscript_id}"
+    associations = f"{base}/glossary/associations/"
+    association = {"articleId": article["id"]}
+    manual = {**association, "manualMention": True}
+    response = client.post(associations, manual, content_type="application/json")
+    assert response.status_code == 201
+    mention_id = response.json()["mentionId"]
+    retry = client.post(associations, manual, content_type="application/json")
+    assert retry.json() == response.json()
+    assert client.get(associations).json() == {"articleIds": [article["id"]]}
+
+    content = prose(("the guide", " and Aelar"))
+    content["content"][0]["content"][0]["marks"] = [
+        {"type": "glossaryMention", "attrs": {"mentionId": mention_id}},
+    ]
+    save = client.put(
+        f"/api/manuscripts/oneshots/{manuscript_id}/document/",
+        {
+            "content": content,
+            "expectedGeneration": 0,
+            "schemaVersion": Document.CURRENT_SCHEMA_VERSION,
+        },
+        content_type="application/json",
+    )
+    assert save.status_code == 200
+    params = {**association, "expectedGeneration": 1, "source": "linked"}
+    highlight = f"{base}/glossary/document-scan/"
+    assert client.get(highlight, params).json() == {"ranges": [[0, 0, 9], [0, 14, 19]]}
+
+    content["content"][0]["content"].insert(0, {"type": "text", "text": "Our "})
+    moved = client.put(
+        f"/api/manuscripts/oneshots/{manuscript_id}/document/",
+        {
+            "content": content,
+            "expectedGeneration": 1,
+            "schemaVersion": Document.CURRENT_SCHEMA_VERSION,
+        },
+        content_type="application/json",
+    )
+    assert moved.status_code == 200
+    params["expectedGeneration"] = 2
+    assert client.get(highlight, params).json() == {"ranges": [[0, 4, 13], [0, 18, 23]]}
+
+    unlinked = client.delete(associations, association, content_type="application/json")
+    assert unlinked.status_code == 200
+    assert client.get(highlight, params).status_code == 404
+    assert client.post(
+        associations, association, content_type="application/json",
+    ).json() == {"linked": True}
+    relink = client.post(associations, manual, content_type="application/json")
+    assert relink.json()["mentionId"] != mention_id
+    assert client.get(highlight, params).json() == {"ranges": [[0, 18, 23]]}
 
 
 @pytest.mark.django_db

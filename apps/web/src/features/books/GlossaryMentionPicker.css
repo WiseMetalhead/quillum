@@ -1,0 +1,80 @@
+.glossaryMentionPicker {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.glossaryMentionPickerResults {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 100px;
+  max-height: min(45dvh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.glossaryMentionPickerArticle {
+  min-height: 44px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.glossaryMentionPickerArticle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.glossaryMentionPickerArticle:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.glossaryMentionPickerArticle strong {
+  font-size: var(--text-size-label);
+  line-height: var(--text-line-title);
+}
+
+.glossaryMentionPickerArticle small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--color-text-muted);
+}
+
+.glossaryMentionPickerNotice {
+  margin: 0;
+  padding: 8px;
+  color: var(--color-text-muted);
+}
+
+.glossaryMentionPickerMore {
+  justify-self: center;
+  margin: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glossaryMentionPickerArticle:hover:not(:disabled) {
+    border-color: var(--color-action-border-subtle);
+    background: var(--color-surface-subtle);
+  }
+}
+
+@media (max-width: 520px) {
+  .glossaryMentionPicker {
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .glossaryMentionPickerCancel {
+    min-height: 44px;
+  }
+}

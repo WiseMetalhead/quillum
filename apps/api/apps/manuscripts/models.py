@@ -511,7 +511,7 @@ class ManuscriptNoteAssociation(models.Model):
 
 
 class Document(models.Model):
-    CURRENT_SCHEMA_VERSION = 3
+    CURRENT_SCHEMA_VERSION = 4
     EMPTY_DOCUMENT = {"type": "doc", "content": [{"type": "paragraph"}]}
 
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -1113,6 +1113,7 @@ class DocumentGlossaryAssociation(models.Model):
         on_delete=models.CASCADE,
         related_name="document_associations",
     )
+    mention_id = models.UUIDField(null=True, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

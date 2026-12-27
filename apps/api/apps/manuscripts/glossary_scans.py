@@ -14,7 +14,7 @@ from apps.adminpanel.runtime_settings import (
     runtime_setting,
 )
 
-from .glossary_matching import find_mentions
+from .glossary_matching import ArticleNames, find_mentions
 from .models import (
     Document,
     DocumentGlossaryMention,
@@ -26,6 +26,7 @@ from .models import (
 logger = logging.getLogger(__name__)
 Status = DocumentGlossaryScan.Status
 BACKFILL_ID = 1
+MATCHER_VERSION = 1
 # Session-level lock. It is released if the worker connection dies.
 WORKER_LOCK = 36524917
 
@@ -62,9 +63,26 @@ def document_inputs(document_id, *, content=False):
 
 
 def result_is_current(scan, generation, revision, language):
-    return (scan.result_generation, scan.result_revision, scan.result_language) == (
+    return scan.result_matcher_version == MATCHER_VERSION and (
+        scan.result_generation, scan.result_revision, scan.result_language,
+    ) == (
         generation, revision, language,
     )
+
+
+def find_glossary_mentions(content, glossary_id, language, *, only_article_id=None):
+    articles = (
+        GlossaryArticle.objects.filter(glossary_id=glossary_id).select_related("category")
+        .only("id", "title", "category__system_key").prefetch_related("aliases")
+    )
+    names = (
+        ArticleNames(
+            article.id, article.title, tuple(alias.name for alias in article.aliases.all()),
+            is_character=article.category.system_key == "characters",
+        )
+        for article in articles.iterator(chunk_size=200)
+    )
+    return find_mentions(content, names, language, only_article_id=only_article_id)
 
 
 def request_scan(document, glossary, expected_generation):
@@ -146,12 +164,13 @@ def _finish_scan(scan, inputs, mentions):
             )
             current.status = Status.READY
             current.result_generation, current.result_revision, current.result_language = inputs[1:]
+            current.result_matcher_version = MATCHER_VERSION
             current.finished_at = timezone.now()
             outcome = "processed"
         current.requested_at = None
         current.save(update_fields=[
             "status", "requested_at", "result_generation", "result_revision",
-            "result_language", "finished_at",
+            "result_language", "result_matcher_version", "finished_at",
         ])
     return outcome
 
@@ -166,17 +185,8 @@ def _scan_document(scan, snapshot=None):
             status=Status.STALE, requested_at=None,
         )
         return "skipped"
-    articles = (
-        GlossaryArticle.objects.filter(glossary_id=scan.glossary_id)
-        .only("id", "title").prefetch_related("aliases")
-    )
     try:
-        terms = (
-            (article.id, name)
-            for article in articles.iterator(chunk_size=200)
-            for name in (article.title, *(alias.name for alias in article.aliases.all()))
-        )
-        mentions = find_mentions(snapshot[4], terms, snapshot[3])
+        mentions = find_glossary_mentions(snapshot[4], scan.glossary_id, snapshot[3])
     except Exception as exc:
         # Do not log prose, aliases, or arbitrary exception messages that might contain them.
         logger.error("Glossary scan %s failed (%s)", scan.pk, type(exc).__name__)
@@ -268,6 +278,7 @@ def _next_backfill_document(run):
         result_generation=OuterRef("save_generation"),
         result_revision=OuterRef("active_glossary_revision"),
         result_language=OuterRef("manuscript__language"),
+        result_matcher_version=MATCHER_VERSION,
     ).filter(~Exists(DocumentGlossaryMention.objects.filter(
         scan_id=OuterRef("pk"), ranges__isnull=True,
     )))

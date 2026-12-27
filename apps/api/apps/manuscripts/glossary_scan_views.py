@@ -3,8 +3,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .glossary import _document_for_context, _read_json, _uuid, resolve_glossary
-from .glossary_matching import find_mentions
-from .glossary_scans import document_inputs, request_scan, result_is_current
+from .glossary_scans import (
+    MATCHER_VERSION,
+    document_inputs,
+    find_glossary_mentions,
+    request_scan,
+    result_is_current,
+)
 from .models import (
     DocumentGlossaryAssociation,
     DocumentGlossaryDismissal,
@@ -62,12 +67,12 @@ def _linked_highlight_payload(document, glossary, article_id, generation):
     association = DocumentGlossaryAssociation.objects.filter(
         document=document, article__glossary=glossary, article__public_id=article_id,
     )
-    link = association.select_related("article").only("article__title").first()
-    if link is None:
+    linked_article_id = association.values_list("article_id", flat=True).first()
+    if linked_article_id is None:
         return JsonResponse({"error": "glossary_highlight_not_linked"}, status=404)
-    article = link.article
-    names = [article.title, *article.aliases.values_list("name", flat=True)]
-    mentions = find_mentions(snapshot[4], ((article.pk, name) for name in names), snapshot[3])
+    mentions = find_glossary_mentions(
+        snapshot[4], glossary.pk, snapshot[3], only_article_id=linked_article_id,
+    )
     if document_inputs(document.pk) != snapshot[:4]:
         return JsonResponse(changed, status=409)
     if not association.exists():
@@ -101,7 +106,7 @@ def highlight_payload(document, glossary, params):
         scan.mentions.filter(
             article__glossary=glossary, article__public_id=article_id,
             scan__result_generation=generation, scan__result_revision=inputs[2],
-            scan__result_language=inputs[3],
+            scan__result_language=inputs[3], scan__result_matcher_version=MATCHER_VERSION,
         ).exclude(article_id__in=hidden)
         .values_list("ranges", "count").first()
     )

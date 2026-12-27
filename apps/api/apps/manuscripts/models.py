@@ -1144,6 +1144,7 @@ class DocumentGlossaryScan(models.Model):
     result_generation = models.PositiveBigIntegerField(null=True)
     result_revision = models.PositiveBigIntegerField(null=True)
     result_language = models.CharField(max_length=16, default="", blank=True)
+    result_matcher_version = models.PositiveSmallIntegerField(default=0)
     finished_at = models.DateTimeField(null=True)
 
     class Meta:

@@ -2928,7 +2928,7 @@ export const en = {
     queued: 'Analysis queued.',
     running: 'Analyzing the document…',
     failed: 'Analysis failed. Try again.',
-    stale: 'Text or glossary changed. Showing previous suggestions.',
+    stale: 'Showing previous suggestions. Update them to see current results.',
     review: 'Review',
     highConfidence: 'Matches',
     hide: 'Hide suggestion',

@@ -27,7 +27,7 @@ body:has(.editorMobileGlossaryBackdrop) .glossaryCardActionsMenu {
   z-index: 1201;
 }
 
-.glossaryInspector button,
+.glossaryInspector button:where(:not(.inspectorTabSwitch > button)),
 .glossaryInspector input,
 .glossaryInspectorReader button {
   font: inherit;
@@ -44,37 +44,7 @@ body:has(.editorMobileGlossaryBackdrop) .glossaryCardActionsMenu {
 }
 
 .glossaryInspectorSegments {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
   margin: 12px 12px 0;
-  padding: 3px;
-  border-radius: 8px;
-  background: var(--color-surface-subtle);
-}
-
-.glossaryInspectorSegments button {
-  min-height: 32px;
-  padding: 4px;
-  overflow-wrap: anywhere;
-  border: 0;
-  border-radius: 6px;
-  color: var(--color-text-muted);
-  background: transparent;
-  font-size: var(--text-size-action-small);
-  line-height: var(--text-line-control);
-  font-weight: var(--text-weight-semibold);
-  cursor: pointer;
-}
-
-.glossaryInspectorSegments button:hover {
-  color: var(--color-text-secondary-strong);
-}
-
-.glossaryInspectorSegments button.active {
-  color: var(--color-action-primary);
-  background: var(--color-surface);
-  box-shadow: 0 1px 3px rgb(var(--color-shadow-rgb) / 10%);
 }
 
 .glossaryInspectorFilters {

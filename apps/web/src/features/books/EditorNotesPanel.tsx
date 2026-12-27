@@ -151,7 +151,7 @@ export function EditorNotesPanel({ manuscriptId, selectedItemId, onError }: Prop
   return (
     <div className="editorNotesPanel">
       <header className="editorNotesHeader">
-        <div className="commentFilters editorNotesScope" role="tablist" aria-label={t('notes.scope')}>
+        <div className="inspectorTabSwitch" role="tablist" aria-label={t('notes.scope')}>
           <button type="button" className={`spaceButton ${scope === 'all' ? 'active' : ''}`} onClick={() => setScope('all')}>{t('notes.allNotes')}</button>
           <button type="button" className={`spaceButton ${scope === 'linked' ? 'active' : ''}`} onClick={() => setScope('linked')}>{t('notes.linkedNotes')}</button>
         </div>

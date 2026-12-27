@@ -15,8 +15,6 @@
   background: var(--color-surface);
 }
 
-.editorNotesScope { grid-template-columns: 1fr 1fr; }
-
 button.editorAddNoteButton {
   width: 100%;
   height: 36px;

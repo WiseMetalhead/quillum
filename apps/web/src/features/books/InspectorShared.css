@@ -1,3 +1,70 @@
+.inspectorTabSwitch {
+  --inspector-tab-count: 2;
+  --inspector-tab-inset: 3px;
+  --inspector-tab-index: 0;
+  --inspector-tab-width: calc((100% - 2 * var(--inspector-tab-inset)) / var(--inspector-tab-count));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--inspector-tab-count), minmax(0, 1fr));
+  padding: var(--inspector-tab-inset);
+  border-radius: 7px;
+  background: var(--color-surface-subtle);
+}
+
+.inspectorTabSwitch:has(> button:nth-child(3)) { --inspector-tab-count: 3; }
+.inspectorTabSwitch:has(> button:nth-child(2).active) { --inspector-tab-index: 1; }
+.inspectorTabSwitch:has(> button:nth-child(3).active) { --inspector-tab-index: 2; }
+
+.inspectorTabSwitch::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--inspector-tab-inset);
+  inset-inline-start: calc(var(--inspector-tab-inset) + var(--inspector-tab-index) * var(--inspector-tab-width));
+  inline-size: var(--inspector-tab-width);
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgb(var(--color-shadow-rgb) / 0.08);
+  pointer-events: none;
+}
+
+.inspectorTabSwitch > button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-semibold);
+  line-height: var(--text-line-control);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.inspectorTabSwitch > button.active { color: var(--color-action-primary-hover); }
+
+.inspectorTabSwitch > button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inspectorTabSwitch > button:not(.active):hover {
+    background: rgb(var(--color-surface-rgb) / 55%);
+    color: var(--color-text-secondary-strong);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inspectorTabSwitch::before {
+    transition: inset-inline-start 150ms cubic-bezier(.2, .8, .2, 1);
+  }
+}
+
 .inspectorEmptyState {
   display: grid;
   gap: 8px;

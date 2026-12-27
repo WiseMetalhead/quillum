@@ -476,7 +476,7 @@ export function VersionsPanel({
   return (
     <div className="versionsPanel">
       {accessMode === 'owner' && <header className="commentsPanelHeader versionsHeader">
-        <div className="commentFilters versionsSections" role="tablist" aria-label={t('versions.documentVersions')}>
+        <div className="inspectorTabSwitch" role="tablist" aria-label={t('versions.documentVersions')}>
           <button type="button" className={`spaceButton ${section === 'draft' ? 'active' : ''}`} onClick={() => setSection('draft')}>
             {t('versions.drafts')}
           </button>

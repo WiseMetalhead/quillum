@@ -152,11 +152,17 @@ def test_durable_commit_materializes_content_and_is_idempotent(django_user_model
 
 @pytest.mark.django_db
 @override_settings(QUILLUM_COLLABORATION_MODE="pilot")
-def test_live_editor_and_identical_content_do_not_advance_the_author_save(client, django_user_model):
+def test_live_editor_and_identical_content_do_not_advance_the_author_save(
+    client,
+    django_user_model,
+):
     owner = django_user_model.objects.create_user(username="continue-live-owner")
     editor = create_editor(django_user_model, "continue-live-editor")
     manuscript, document, state = create_collaborative_document(owner)
-    ManuscriptEditorGrant.objects.create(manuscript=manuscript, editor_connection=connect(owner, editor))
+    ManuscriptEditorGrant.objects.create(
+        manuscript=manuscript,
+        editor_connection=connect(owner, editor),
+    )
     content = {
         "type": "doc",
         "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Author's edit"}]}],

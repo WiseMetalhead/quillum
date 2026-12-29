@@ -58,7 +58,10 @@ def test_continue_work_tracks_owner_saves_and_ignores_opens_and_noops(client, dj
 
 @pytest.mark.django_db
 @override_settings(QUILLUM_COLLABORATION_MODE="disabled")
-def test_continue_work_opens_the_saved_book_item_and_excludes_drawer_and_trash(client, django_user_model):
+def test_continue_work_opens_the_saved_book_item_and_excludes_drawer_and_trash(
+    client,
+    django_user_model,
+):
     owner = django_user_model.objects.create_user(username="continue-series-owner")
     client.force_login(owner)
     series = create_series(user=owner, title="Series", synopsis="", cover=None)
@@ -72,7 +75,11 @@ def test_continue_work_opens_the_saved_book_item_and_excludes_drawer_and_trash(c
     )
     assert response.status_code == 200
 
-    save_text(client, f"/api/manuscripts/books/{book.public_id}/documents/{item_id}/", "Chapter edit")
+    save_text(
+        client,
+        f"/api/manuscripts/books/{book.public_id}/documents/{item_id}/",
+        "Chapter edit",
+    )
     work = client.get(CONTINUE_WORK_URL).json()["work"]
     assert work["manuscriptId"] == str(book.public_id)
     assert work["itemId"] == str(item_id)
@@ -98,9 +105,16 @@ def test_registered_editor_save_does_not_change_continue_work(client, django_use
     owner = django_user_model.objects.create_user(username="continue-grant-owner")
     editor = create_editor(django_user_model, "continue-granted-editor")
     manuscript = create_oneshot(user=owner, title="Shared", synopsis="", cover=None)
-    ManuscriptEditorGrant.objects.create(manuscript=manuscript, editor_connection=connect(owner, editor))
+    ManuscriptEditorGrant.objects.create(
+        manuscript=manuscript,
+        editor_connection=connect(owner, editor),
+    )
     client.force_login(editor)
-    save_text(client, f"/api/editor/manuscripts/{manuscript.public_id}/document/", "An editor's change")
+    save_text(
+        client,
+        f"/api/editor/manuscripts/{manuscript.public_id}/document/",
+        "An editor's change",
+    )
 
     client.force_login(owner)
     assert client.get(CONTINUE_WORK_URL).json() == {"work": None}

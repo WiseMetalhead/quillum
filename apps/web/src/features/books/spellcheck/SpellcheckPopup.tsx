@@ -12,7 +12,7 @@ type Props = {
   onReplace: (suggestion: string) => void
   onAdd: () => void
   onManage: () => void
-  onClose: () => void
+  onClose: (restoreEditorFocus: boolean) => void
   canManageDictionary?: boolean
 }
 
@@ -42,29 +42,36 @@ export function SpellcheckPopup({
   }, [target])
 
   useEffect(() => {
-    const menu = menuRef.current
-    menu?.querySelector<HTMLElement>('button:not(:disabled)')?.focus()
-    function closeOutside(event: MouseEvent) {
-      if (!menu?.contains(event.target as Node)) onClose()
+    if (target.activation === 'keyboard') menuRef.current?.focus({ preventScroll: true })
+  }, [target])
+
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) onClose(false)
     }
-    document.addEventListener('mousedown', closeOutside)
-    return () => document.removeEventListener('mousedown', closeOutside)
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.isComposing) return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose(menuRef.current?.contains(document.activeElement) ?? false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape, true)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape, true)
+    }
   }, [onClose])
 
   function moveFocus(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose()
-      return
-    }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     const buttons = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])
     if (!buttons.length) return
     event.preventDefault()
-    const index = Math.max(0, buttons.indexOf(document.activeElement as HTMLButtonElement))
-    const next = event.key === 'ArrowDown'
-      ? (index + 1) % buttons.length
-      : (index - 1 + buttons.length) % buttons.length
+    const direction = event.key === 'ArrowDown' ? 1 : -1
+    const activeIndex = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const index = activeIndex === -1 && direction === -1 ? 0 : activeIndex
+    const next = (index + direction + buttons.length) % buttons.length
     buttons[next].focus()
   }
 
@@ -73,6 +80,7 @@ export function SpellcheckPopup({
       ref={menuRef}
       className="spellcheckPopup"
       role="menu"
+      tabIndex={-1}
       aria-label={t('spellcheck.suggestionsFor', { word: target.word })}
       style={position}
       onKeyDown={moveFocus}

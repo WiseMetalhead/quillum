@@ -3,7 +3,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 
-import { SpellcheckProvider } from './SpellcheckProvider'
+import type { SpellcheckProvider } from './SpellcheckProvider'
 import type { SpellcheckPopupTarget } from './SpellcheckTypes'
 
 const WORD_PATTERN = /[\p{L}]+(?:[-'’][\p{L}]+)*/gu
@@ -40,7 +40,11 @@ function documentTokens(document: ProseMirrorNode) {
   return tokens
 }
 
-function targetAt(view: EditorView, position: number): SpellcheckPopupTarget | null {
+function targetAt(
+  view: EditorView,
+  position: number,
+  activation: SpellcheckPopupTarget['activation'],
+): SpellcheckPopupTarget | null {
   const decorations = spellcheckPluginKey.getState(view.state)?.decorations
   const decoration = decorations
     ?.find(Math.max(0, position - 1), Math.min(view.state.doc.content.size, position + 1))
@@ -52,6 +56,7 @@ function targetAt(view: EditorView, position: number): SpellcheckPopupTarget | n
     from: decoration.from,
     to: decoration.to,
     word: decoration.spec.word as string,
+    activation,
     rect: {
       top: Math.min(start.top, end.top),
       right: Math.max(start.right, end.right),
@@ -98,16 +103,17 @@ export function createSpellcheckExtension(options: SpellcheckExtensionOptions) {
             decorations(state) {
               return spellcheckPluginKey.getState(state)?.decorations ?? DecorationSet.empty
             },
-            handleClick(view, position) {
+            handleClick(view, position, event) {
               if (!spellcheckPluginKey.getState(view.state)?.enabled) return false
-              const target = targetAt(view, position)
-              if (!target) return false
-              options.onOpen(target)
-              return true
+              const element = event.target as Element | null
+              if (!element?.closest?.('.spellcheckError')) return false
+              const target = targetAt(view, position, 'pointer')
+              if (target) options.onOpen(target)
+              return false
             },
             handleKeyDown(view, event) {
               if (!spellcheckPluginKey.getState(view.state)?.enabled || event.key !== 'F10' || !event.shiftKey) return false
-              const target = targetAt(view, view.state.selection.head)
+              const target = targetAt(view, view.state.selection.head, 'keyboard')
               if (!target) return false
               event.preventDefault()
               options.onOpen(target)

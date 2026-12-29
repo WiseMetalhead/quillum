@@ -445,12 +445,17 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       })
   }, [spellcheckProvider])
 
-  const handleSpellcheckError = useCallback((error: Error) => {
+  const dismissSpellcheckPopup = useCallback(() => {
     spellcheckPopupSequenceRef.current += 1
     setSpellcheckPopup(null)
+    setSpellcheckSuggestionsLoading(false)
+  }, [])
+
+  const handleSpellcheckError = useCallback((error: Error) => {
+    dismissSpellcheckPopup()
     setSpellcheckStatus('error')
     onErrorRef.current(error.message)
-  }, [])
+  }, [dismissSpellcheckPopup])
 
   useEffect(() => {
     onConnectionStateChange(connectionState)
@@ -967,6 +972,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     },
     onTransaction: ({ transaction, appendedTransactions }) => {
       if (transaction.docChanged || appendedTransactions.some((candidate) => candidate.docChanged)) {
+        if (spellcheckPopup) dismissSpellcheckPopup()
         glossaryHighlightRefresh.current?.abort()
         paintedGlossaryHighlight.current = null
         if (linkedGlossaryHighlightId) setGlossaryTextRevision((revision) => revision + 1)
@@ -1059,12 +1065,10 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
 
   useEffect(() => () => spellcheckProvider.terminate(), [spellcheckProvider])
 
-  const closeSpellcheckPopup = useCallback(() => {
-    spellcheckPopupSequenceRef.current += 1
-    setSpellcheckPopup(null)
-    setSpellcheckSuggestionsLoading(false)
-    if (editor && !editor.isDestroyed) editor.view.dom.focus({ preventScroll: true })
-  }, [editor])
+  const closeSpellcheckPopup = useCallback((restoreEditorFocus = true) => {
+    dismissSpellcheckPopup()
+    if (restoreEditorFocus && editor && !editor.isDestroyed) editor.view.dom.focus({ preventScroll: true })
+  }, [dismissSpellcheckPopup, editor])
 
   const applySpellcheckLexicon = useCallback(async (lexicon: SpellcheckLexicon) => {
     setSpellcheckLexicon(lexicon)

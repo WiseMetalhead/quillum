@@ -1,8 +1,9 @@
 from datetime import UTC, date, datetime
+from unittest.mock import patch
 
 import pytest
 
-from .adapters.author_today import parse_author_today_news
+from .adapters.author_today import AuthorTodayNewsAdapter, parse_author_today_news
 from .adapters.author_today_contests import (
     parse_author_today_contest_detail,
     parse_author_today_contests,
@@ -42,6 +43,29 @@ def test_parse_author_today_news_normalizes_public_card():
     assert items[0].author_name == "Editorial team"
     assert items[0].summary == "Short formatted announcement."
     assert items[0].published_at == datetime(2026, 9, 8, 8, 15, tzinfo=UTC)
+
+
+def test_author_today_news_fetches_canonical_announcements_without_redirects(settings):
+    settings.QUILLUM_VERSION = "test"
+    canonical_url = "https://author.today/discussions/all/announcements"
+
+    with patch("apps.sources.adapters.author_today.requests.get") as get:
+        response = get.return_value.__enter__.return_value
+        response.status_code = 200
+        response.url = canonical_url
+        response.headers = {}
+        response.iter_content.return_value = [f"<main>{_article()}</main>".encode()]
+
+        items = AuthorTodayNewsAdapter().fetch()
+
+    get.assert_called_once_with(
+        canonical_url,
+        headers={"Accept": "text/html", "User-Agent": "Quillum/test external-source-adapter"},
+        timeout=(5, 15),
+        stream=True,
+        allow_redirects=False,
+    )
+    assert [item.external_id for item in items] == ["42"]
 
 
 def test_parse_author_today_news_limits_initial_page_to_twenty_items():

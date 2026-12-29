@@ -1752,6 +1752,12 @@ export const be = {
     sourceOwner: 'Свае',
     sourceAll: 'Усе',
     sourceFilter: 'Доступ да рукапісаў',
+    continueWriting: {
+      title: 'Працягнуць працу',
+      savedToday: 'Апошняя праўка сёння а {{time}}',
+      savedAt: 'Апошняя праўка — {{date}}',
+      openEditor: 'Адкрыць рэдактар',
+    },
     loadFailed: 'Не ўдалося загрузіць рукапісы.',
     bookCreated: 'Кніга створана.',
     oneShotCreated: 'Ваншот створаны.',

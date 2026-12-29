@@ -447,24 +447,27 @@ def commit_collaboration_update(payload: dict) -> CollaborationCommitResult:
 
         content_changed = document.content != content
         if content_changed:
+            author_save = role == DocumentCollaborationUpdate.ROLE_OWNER
             document.content = content
             document.save_generation += 1
             mark_history_changed(document)
-            document.save(
-                update_fields=[
-                    "content",
-                    "save_generation",
-                    "history_generation",
-                    "draft_due_at",
-                    "updated_at",
-                ]
-            )
+            update_fields = [
+                "content",
+                "save_generation",
+                "history_generation",
+                "draft_due_at",
+                "updated_at",
+            ]
+            if author_save:
+                document.last_author_saved_at = timezone.now()
+                update_fields.append("last_author_saved_at")
+            document.save(update_fields=update_fields)
             manuscript_updated_at = timezone.now()
             manuscript_updates = {"updated_at": manuscript_updated_at}
             if document.manuscript.first_edited_at is None:
                 manuscript_updates["first_edited_at"] = manuscript_updated_at
             Manuscript.objects.filter(id=document.manuscript_id).update(**manuscript_updates)
-            if role == DocumentCollaborationUpdate.ROLE_OWNER:
+            if author_save:
                 try:
                     writing_date = local_date(timezone_name)
                 except ValueError as exc:
@@ -551,6 +554,7 @@ def replace_collaboration_document(
         if locked_document.content != validated_content:
             locked_document.content = validated_content
             locked_document.save_generation += 1
+            locked_document.last_author_saved_at = timezone.now()
             mark_history_changed(locked_document)
             locked_document.save(
                 update_fields=[
@@ -558,6 +562,7 @@ def replace_collaboration_document(
                     "save_generation",
                     "history_generation",
                     "draft_due_at",
+                    "last_author_saved_at",
                     "updated_at",
                 ]
             )

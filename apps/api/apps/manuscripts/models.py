@@ -533,6 +533,7 @@ class Document(models.Model):
     history_generation = models.PositiveBigIntegerField(default=0, editable=False)
     last_drafted_history_generation = models.PositiveBigIntegerField(default=0, editable=False)
     draft_due_at = models.DateTimeField(null=True, blank=True, editable=False, db_index=True)
+    last_author_saved_at = models.DateTimeField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

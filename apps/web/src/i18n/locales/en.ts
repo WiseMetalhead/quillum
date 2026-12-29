@@ -1654,6 +1654,12 @@ export const en = {
     sourceOwner: 'Owned',
     sourceAll: 'All',
     sourceFilter: 'Manuscript access',
+    continueWriting: {
+      title: 'Continue writing',
+      savedToday: 'Last edited today at {{time}}',
+      savedAt: 'Last edited {{date}}',
+      openEditor: 'Open editor',
+    },
     viewMode: {
       label: 'Manuscript view',
       cards: 'Cards',

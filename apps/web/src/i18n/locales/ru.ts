@@ -1627,6 +1627,12 @@ export const ru = {
     sourceOwner: 'Свои',
     sourceAll: 'Все',
     sourceFilter: 'Доступ к рукописям',
+    continueWriting: {
+      title: 'Продолжить работу',
+      savedToday: 'Последняя правка сегодня в {{time}}',
+      savedAt: 'Последняя правка — {{date}}',
+      openEditor: 'Открыть редактор',
+    },
     loadFailed: 'Не удалось загрузить рукописи.',
     bookCreated: 'Книга создана.',
     oneShotCreated: 'Ваншот создан.',

@@ -6,7 +6,6 @@ import { API_BASE, ApiError, apiQuery, apiRequest, apiUpload } from '../../api/c
 import { Icon } from '../../icons/Icon'
 import type { IdeaAttachResult, IdeaItem, IdeaKind, IdeasPayload, IdeaTarget } from '../../types'
 import { BoardsSaveStatusIndicator } from '../books/BoardsSaveStatusIndicator'
-import { AudioWaveform } from '../shared/AudioNotePlayer'
 import { CustomSelect } from '../shared/CustomSelect'
 import { PrivateImage } from '../shared/PrivateImage'
 import { ResponsiveConfirmationDialog } from '../shared/ResponsiveConfirmationDialog'
@@ -14,7 +13,8 @@ import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import type { AudioRecordingResult } from '../shared/useAudioRecorder'
 import { IdeaAudioEditor } from './IdeaAudioEditor'
-import { IdeaTextEditor } from './IdeaTextEditor'
+import { IdeaCard } from './IdeaCard'
+import { IdeaTargetDialog, IdeaTextEditor } from './IdeaTextEditor'
 import type { IdeaTextDraft } from './IdeaTextEditor'
 import './IdeasPage.css'
 
@@ -26,6 +26,7 @@ type Props = {
 }
 
 type IdeaFilter = 'all' | IdeaKind
+type IdeaCardAction = { kind: 'attach' | 'delete'; item: IdeaItem }
 
 const filters: IdeaFilter[] = ['all', 'image', 'text', 'audio']
 const COLUMN_WIDTH = 268
@@ -45,6 +46,7 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
   const [openingItemId, setOpeningItemId] = useState<string | null>(null)
   const [newTextOpen, setNewTextOpen] = useState(false)
   const [newAudioOpen, setNewAudioOpen] = useState(false)
+  const [cardAction, setCardAction] = useState<IdeaCardAction | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [mobileActionsHidden, setMobileActionsHidden] = useState(false)
@@ -181,6 +183,7 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
   }, [columnCount, items])
 
   function openIdea(item: IdeaItem) {
+    setCardAction(null)
     setSelected(item.kind === 'text' && item.text === undefined ? null : item)
     setOpeningItemId(item.kind === 'text' && item.text === undefined ? item.id : null)
     setNewTextOpen(false)
@@ -247,18 +250,22 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
     return saved
   }
 
-  async function attachIdea(item: IdeaItem, target: IdeaTarget) {
-    const payload = await apiRequest<IdeaAttachResult>(`/api/ideas/${item.id}/attach/`, {
-      method: 'POST',
-      body: JSON.stringify({ manuscriptId: target.id }),
-    })
+  function removeFromFeed(item: IdeaItem) {
     setItems((current) => current.filter((candidate) => candidate.id !== item.id))
     setCounts((current) => ({
       ...current,
       all: Math.max(0, current.all - 1),
       [item.kind]: Math.max(0, current[item.kind] - 1),
     }))
-    closeIdea()
+  }
+
+  async function attachIdea(item: IdeaItem, target: IdeaTarget, onAttached = closeIdea) {
+    const payload = await apiRequest<IdeaAttachResult>(`/api/ideas/${item.id}/attach/`, {
+      method: 'POST',
+      body: JSON.stringify({ manuscriptId: target.id }),
+    })
+    removeFromFeed(item)
+    onAttached()
     onActionMessage(
       t(item.kind === 'audio' ? 'ideas.audioAttached' : 'ideas.textAttached'),
       t('ideas.openInBoards'),
@@ -338,18 +345,13 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
     }
   }
 
-  async function deleteIdea(): Promise<boolean> {
-    if (!selected || deleting) return false
-    const deletedKind = selected.kind
+  async function deleteIdea(item: IdeaItem): Promise<boolean> {
+    if (deleting) return false
+    const deletedKind = item.kind
     setDeleting(true)
     try {
-      await apiRequest(`/api/ideas/${selected.id}/`, { method: 'DELETE' })
-      setItems((current) => current.filter((item) => item.id !== selected.id))
-      setCounts((current) => ({
-        ...current,
-        all: Math.max(0, current.all - 1),
-        [deletedKind]: Math.max(0, current[deletedKind] - 1),
-      }))
+      await apiRequest(`/api/ideas/${item.id}/`, { method: 'DELETE' })
+      removeFromFeed(item)
       onMessage(t(deletedKind === 'text' ? 'ideas.textDeleted' : deletedKind === 'audio' ? 'ideas.audioDeleted' : 'ideas.imageDeleted'))
       return true
     } catch (error) {
@@ -362,7 +364,13 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
     }
   }
 
-  const editorOpen = newTextOpen || newAudioOpen || selected !== null || openingItemId !== null
+  const cardDelete = cardAction?.kind === 'delete' ? cardAction.item : null
+  const deleteTarget = cardDelete ?? (deleteConfirmOpen ? selected : null)
+  const editorOpen = newTextOpen || newAudioOpen || selected !== null || openingItemId !== null || cardAction !== null
+
+  function closeCardAction() {
+    setCardAction(null)
+  }
 
   function handleScroll(event: UIEvent<HTMLElement>) {
     const scrollTop = event.currentTarget.scrollTop
@@ -426,27 +434,14 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
               <div className="ideasMasonry" ref={gridRef} style={{ '--ideas-column-count': columnCount } as CSSProperties}>
                 {columns.map((column, columnIndex) => (
                   <div className="ideasColumn" key={columnIndex}>
-                    {column.map((item) => item.kind === 'image' ? (
-                      <button type="button" className="ideaCard image spaceButton" key={item.id} onClick={() => openIdea(item)} aria-label={t('ideas.openImage')}>
-                        <strong className="ideaCardTitle">{item.title || t('ideas.untitled')}</strong>
-                        {item.image && <PrivateImage src={`${API_BASE}${item.image.previewUrl}`} alt="" loading="lazy" decoding="async" />}
-                        <span className="ideaCardMeta"><Icon name="gallery-light" /><time dateTime={item.updatedAt}>{formatDate(item.updatedAt, locale)}</time></span>
-                      </button>
-                    ) : item.kind === 'audio' ? (
-                      <button type="button" className="ideaCard audio spaceButton" key={item.id} onClick={() => openIdea(item)} aria-label={t('ideas.openAudio')}>
-                        <strong className="ideaCardTitle">{item.title || t('ideas.untitled')}</strong>
-                        <span className="ideaAudioCardContent">
-                          <Icon name="microphone-3-linear" />
-                          {item.audio && <AudioWaveform values={item.audio.waveform} compact />}
-                        </span>
-                        <span className="ideaCardMeta"><Icon name="microphone-3-linear" /><time dateTime={item.updatedAt}>{formatDate(item.updatedAt, locale)}</time></span>
-                      </button>
-                    ) : (
-                      <button type="button" className="ideaCard text spaceButton" key={item.id} onClick={() => openIdea(item)} aria-label={t('ideas.openText')}>
-                        <strong className="ideaCardTitle">{item.title || t('ideas.untitled')}</strong>
-                        {item.preview && <span className="ideaTextCardContent"><span>{item.preview}</span></span>}
-                        <span className="ideaCardMeta"><Icon name="notes-light" /><time dateTime={item.updatedAt}>{formatDate(item.updatedAt, locale)}</time></span>
-                      </button>
+                    {column.map((item) => (
+                      <IdeaCard
+                        key={item.id}
+                        item={item}
+                        onOpen={() => openIdea(item)}
+                        onAttach={() => setCardAction({ kind: 'attach', item })}
+                        onDelete={() => setCardAction({ kind: 'delete', item })}
+                      />
                     ))}
                   </div>
                 ))}
@@ -544,12 +539,24 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
         />
       )}
 
-      {deleteConfirmOpen && selected && (
+      {cardAction?.kind === 'attach' && (
+        <IdeaTargetDialog
+          open
+          busy={false}
+          onClose={closeCardAction}
+          onSelect={(target) => attachIdea(cardAction.item, target, () => {
+            setCardAction((current) => current === cardAction ? null : current)
+          })}
+          onError={onError}
+        />
+      )}
+
+      {deleteTarget && (
         <ResponsiveConfirmationDialog
-          title={t(selected.kind === 'text' ? 'ideas.deleteTextTitle' : selected.kind === 'audio' ? 'ideas.deleteAudioTitle' : 'ideas.deleteImageTitle')}
-          description={selected.kind === 'text'
+          title={t(deleteTarget.kind === 'text' ? 'ideas.deleteTextTitle' : deleteTarget.kind === 'audio' ? 'ideas.deleteAudioTitle' : 'ideas.deleteImageTitle')}
+          description={deleteTarget.kind === 'text'
             ? <p>{t('ideas.deleteTextLead')}</p>
-            : selected.kind === 'audio'
+            : deleteTarget.kind === 'audio'
               ? <p>{t('ideas.deleteAudioLead')}</p>
               : <><p>{t('ideas.deleteImageLead')}</p><p>{t('ideas.deleteImageExplanation')}</p></>}
           cancelLabel={t('common.cancel')}
@@ -557,17 +564,13 @@ export function IdeasPage({ initialItemId, onError, onMessage, onActionMessage }
           busyLabel={t('ideas.deleting')}
           closeLabel={t('common.close')}
           busy={deleting}
-          onClose={() => setDeleteConfirmOpen(false)}
-          onConfirm={deleteIdea}
-          onConfirmed={closeIdea}
+          onClose={cardDelete ? closeCardAction : () => setDeleteConfirmOpen(false)}
+          onConfirm={() => deleteIdea(deleteTarget)}
+          onConfirmed={cardDelete ? closeCardAction : closeIdea}
         />
       )}
     </main>
   )
-}
-
-function formatDate(value: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value))
 }
 
 type IdeaImageViewerProps = {

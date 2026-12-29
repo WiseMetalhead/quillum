@@ -20,11 +20,12 @@ type Props = {
   menuTitle: string
   actions: LibraryAction[]
   className?: string
+  ariaLabel?: string
   onClick: MouseEventHandler<HTMLButtonElement>
   children: ReactNode
 }
 
-export function ContextActionMenuButton({ menuTitle, actions, className, onClick, children }: Props) {
+export function ContextActionMenuButton({ menuTitle, actions, className, ariaLabel, onClick, children }: Props) {
   const [menu, setMenu] = useState<OpenMenu | null>(null)
   const touchPress = useRef<TouchPress | null>(null)
   const lastPointerWasTouch = useRef(false)
@@ -121,7 +122,7 @@ export function ContextActionMenuButton({ menuTitle, actions, className, onClick
 
   return (
     <>
-      <button type="button" className={className} onClick={onClick} {...triggerProps}>
+      <button type="button" className={className} aria-label={ariaLabel} onClick={onClick} {...triggerProps}>
         {children}
       </button>
       {enabled && menu?.kind === 'pointer' && (

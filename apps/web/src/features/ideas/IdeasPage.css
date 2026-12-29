@@ -145,6 +145,10 @@ button.ideaCard:hover {
   box-shadow: 0 14px 32px rgb(var(--color-shadow-rgb) / 10%);
 }
 
+button.ideaCard[data-context-actions='open'] {
+  border-color: var(--color-action-border);
+}
+
 .ideaCard > img {
   width: 100%;
   height: auto;

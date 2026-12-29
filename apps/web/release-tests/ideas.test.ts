@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 test('Ideas image, text, and audio notes use the staged responsive contracts', async () => {
-  const [ideas, ideasStyles, textEditor, textEditorStyles, storage, confirmation] = await Promise.all([
+  const [ideas, card, ideasStyles, textEditor, textEditorStyles, storage, confirmation] = await Promise.all([
     readFile(new URL('../src/features/ideas/IdeasPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/ideas/IdeaCard.tsx', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/ideas/IdeasPage.css', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/ideas/IdeaTextEditor.tsx', import.meta.url), 'utf8'),
     readFile(new URL('../src/features/ideas/IdeaTextEditor.css', import.meta.url), 'utf8'),
@@ -25,7 +26,8 @@ test('Ideas image, text, and audio notes use the staged responsive contracts', a
   assert.ok(ideas.includes("name={importingAudio ? 'cloud-upload' : 'upload-track-linear'}"))
   assert.ok(ideas.includes('<IdeaAudioEditor'))
   assert.ok(ideas.includes('className="ideasImageTitleInput"'))
-  assert.equal(ideas.match(/className="ideaCardTitle"/g)?.length, 3)
+  assert.ok(ideas.includes('<IdeaCard'))
+  assert.match(card, /className="ideaCardTitle"/)
   assert.ok(ideas.includes("method: 'PATCH'"))
   assert.ok(ideas.includes('expectedGeneration: item.saveGeneration'))
   assert.ok(ideas.includes('/boards?note=${payload.note.id}'))
@@ -47,4 +49,17 @@ test('Ideas image, text, and audio notes use the staged responsive contracts', a
   assert.match(ideasStyles, /\.ideasViewerBackdrop\.mobileFullViewBackdrop \{[\s\S]*?z-index: 19;[\s\S]*?inset: var\(--app-header-height\) 0 0;/)
   assert.ok(confirmation.includes('mobileBottomSheetBackdrop'))
   assert.ok(confirmation.includes('variant="structured"'))
+})
+
+test('idea card actions use the shared menu and the existing transfer and deletion dialogs', async () => {
+  const [page, card] = await Promise.all([
+    readFile(new URL('../src/features/ideas/IdeasPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/ideas/IdeaCard.tsx', import.meta.url), 'utf8'),
+  ])
+
+  assert.match(card, /<ContextActionMenuButton[\s\S]*actions=\{actions\}/)
+  assert.match(card, /if \(item\.kind !== 'image'\) \{\s*actions\.push\(\{\s*key: 'attach',/)
+  assert.match(card, /key: 'delete'[\s\S]*danger: true,[\s\S]*onSelect: onDelete/)
+  assert.match(page, /cardAction\?\.kind === 'attach'[\s\S]*?<IdeaTargetDialog[\s\S]*?attachIdea\(cardAction\.item, target/)
+  assert.match(page, /deleteTarget && \([\s\S]*?<ResponsiveConfirmationDialog[\s\S]*?onConfirm=\{\(\) => deleteIdea\(deleteTarget\)\}/)
 })

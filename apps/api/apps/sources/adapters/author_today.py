@@ -10,7 +10,7 @@ from lxml import html
 from .base import NormalizedNewsItem, SourceFetchError, SourceParseError
 
 SOURCE_KEY = "author_today.news"
-SOURCE_URL = "https://author.today/discussions/all/announcements/recent"
+SOURCE_URL = "https://author.today/discussions/all/announcements"
 ALLOWED_HOST = "author.today"
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_ITEMS = 20

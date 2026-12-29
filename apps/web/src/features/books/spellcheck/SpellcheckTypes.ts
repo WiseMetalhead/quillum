@@ -21,6 +21,7 @@ export type SpellcheckPopupTarget = {
   from: number
   to: number
   word: string
+  activation: 'pointer' | 'keyboard'
   rect: { top: number; right: number; bottom: number; left: number }
 }
 

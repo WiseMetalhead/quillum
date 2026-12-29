@@ -471,11 +471,14 @@ def workspace_continue_work(request):
         return JsonResponse({"work": None})
 
     manuscript = document.manuscript
+    item_id = None
+    if manuscript.kind == Manuscript.KIND_BOOK and document.item_id is not None:
+        item_id = str(document.item.public_id)
     return JsonResponse(
         {
             "work": {
                 "manuscriptId": str(manuscript.public_id),
-                "itemId": str(document.item.public_id) if document.item_id else None,
+                "itemId": item_id,
                 "kind": manuscript.kind,
                 "title": manuscript.title,
                 "coverThumbnailSmallUrl": (

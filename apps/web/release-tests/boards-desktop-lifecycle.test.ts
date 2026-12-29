@@ -24,6 +24,19 @@ test('note columns are remeasured after the loading grid returns', async () => {
   assert.match(source, /\}, \[editorOpen, filteredNotes\.length, loading\]\)/)
 })
 
+test('board tab actions escape the scrolling tab strip', async () => {
+  const [page, menu, css] = await Promise.all([
+    readFile(new URL('../src/features/books/BoardsPage.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/BoardsTabMenu.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/books/BoardsPage.css', import.meta.url), 'utf8'),
+  ])
+
+  assert.match(page, /<BoardsTabMenu\b/)
+  assert.match(menu, /createPortal\([\s\S]*className="boardsTabPopover"[\s\S]*document\.body/)
+  assert.match(css, /\.boardsTabsScroll\s*\{[^}]*overflow-x:\s*auto/)
+  assert.match(css, /\.boardsTabPopover\s*\{[^}]*position:\s*fixed/)
+})
+
 test('compact Boards fits a sixth column when the notes can narrow slightly', () => {
   const style = {
     columnGap: '12.6px',

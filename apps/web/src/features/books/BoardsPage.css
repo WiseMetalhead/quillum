@@ -249,10 +249,41 @@
 .boardsTab > button:first-child { color: var(--color-text-muted); }
 .boardsTab.active > button:first-child { color: var(--color-action-primary); }
 .boardsTab button.boardsTabMenu { width: 24px; display: grid; place-items: center; padding: 0; opacity: 0; }
-.boardsTab:hover button.boardsTabMenu, .boardsTab:focus-within button.boardsTabMenu { opacity: 1; }
+.boardsTab:hover button.boardsTabMenu,
+.boardsTab:focus-within button.boardsTabMenu,
+.boardsTab button.boardsTabMenu[aria-expanded="true"] { opacity: 1; }
 .boardsTabMenu svg { width: 14px; height: 14px; }
-.boardsTabPopover { position: absolute; z-index: 15; top: calc(100% - 4px); right: 0; width: 100px; display: grid; padding: 4px; border: 1px solid var(--boards-border); border-radius: 7px; background: var(--color-surface); box-shadow: 0 10px 24px rgb(var(--color-shadow-rgb) / 14%); }
-.boardsTabPopover button { min-height: 30px; display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 4px; text-align: left; }
+.boardsTabPopover {
+  position: fixed;
+  z-index: 70;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  display: grid;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 24px rgb(var(--color-shadow-rgb) / 14%);
+}
+.boardsTabPopover button {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-semibold);
+  line-height: var(--text-line-control);
+  text-align: left;
+  cursor: pointer;
+}
 .boardsTabPopover button svg { width: 15px; height: 15px; flex: 0 0 auto; }
 .boardsTabPopover button:hover { background: var(--color-surface-subtle); }
 .boardsTabPopover button.danger { color: var(--color-danger); }

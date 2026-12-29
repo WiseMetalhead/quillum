@@ -18,6 +18,7 @@ import { usePersistentSidebarState } from '../shared/usePersistentSidebarState'
 import { NoteContentPreview } from './NoteContentPreview'
 import { measureBoardsNoteColumns } from './BoardsNoteColumns'
 import { BoardsSaveStatusIndicator } from './BoardsSaveStatusIndicator'
+import { BoardsTabMenu } from './BoardsTabMenu'
 import type { AudioNoteDraft, Board, BoardsSaveStatus, BoardsView, Note, NoteContextItem, NoteDraft, NoteTag } from './BoardsTypes'
 import { NOTE_SCHEMA_VERSION, noteTagCssColor, pickNoteTagColor } from './BoardsTypes'
 import './BoardsPage.css'
@@ -77,7 +78,6 @@ export function BoardsPage({ manuscript, initialNoteId, onError }: Props) {
   const mobileBottomBarRef = useRef<HTMLElement>(null)
   const mobileBoardSelectorRef = useRef<HTMLDivElement>(null)
   const tagSearchRef = useRef<HTMLElement>(null)
-  const boardTabsRef = useRef<HTMLDivElement>(null)
   const notesGridRef = useRef<HTMLElement>(null)
   const notesQueryRef = useRef('')
   const routeNoteRef = useRef<string | null>(null)
@@ -236,7 +236,6 @@ export function BoardsPage({ manuscript, initialNoteId, onError }: Props) {
   useEffect(() => {
     if (!boardMenuId) return
     function closeBoardMenu(event: MouseEvent) {
-      if (boardTabsRef.current?.contains(event.target as Node)) return
       if (mobileBoardSelectorRef.current?.contains(event.target as Node)) return
       setBoardMenuId(null)
     }
@@ -680,10 +679,30 @@ export function BoardsPage({ manuscript, initialNoteId, onError }: Props) {
             </div>
           </div>
         </div>
-        {view === 'boards' && <div className="boardsTabs" ref={boardTabsRef}>
+        {view === 'boards' && <div className="boardsTabs">
           <div className="boardsTabsScroll" role="tablist" aria-label={t('boards.boards')}>
             <button type="button" className={`spaceButton ${!selectedBoardId ? 'active' : ''} ${dragOverTarget === 'all-notes' ? 'dropActive' : ''}`} role="tab" aria-selected={!selectedBoardId} onClick={() => selectBoard(null)} onDragOver={(event) => allowNoteDrop('all-notes', event)} onDragLeave={() => setDragOverTarget(null)} onDrop={(event) => void dropNote('all-notes', event)}>{t('boards.allNotes')}</button>
-            {boards.map((board) => <div className={`boardsTab ${selectedBoardId === board.id ? 'active' : ''} ${dragOverTarget === `board:${board.id}` ? 'dropActive' : ''}`} key={board.id} onDragOver={(event) => allowNoteDrop(`board:${board.id}`, event)} onDragLeave={() => setDragOverTarget(null)} onDrop={(event) => void dropNote(`board:${board.id}`, event)}><button type="button" className="spaceButton" role="tab" aria-selected={selectedBoardId === board.id} onClick={() => selectBoard(board.id)}>{board.name}</button><button type="button" className="boardsTabMenu spaceButton" aria-label={t('boards.actionsForBoard', { name: board.name })} onClick={() => setBoardMenuId((current) => current === board.id ? null : board.id)}><Icon name="menu-kebab-vertical-light" /></button>{boardMenuId === board.id && <div className="boardsTabPopover"><button type="button" className="spaceButton" onClick={() => { setBoardMenuId(null); setNewBoardName(board.name); setRenamingBoard(board) }}><Icon name="edit-light" />{t('boards.rename')}</button><button type="button" className="danger spaceButton" onClick={() => { setBoardMenuId(null); setDeletingBoard(board) }}><Icon name="trash-bin-trash-light" />{t('boards.delete')}</button></div>}</div>)}
+            {boards.map((board) => (
+              <div
+                className={`boardsTab ${selectedBoardId === board.id ? 'active' : ''} ${dragOverTarget === `board:${board.id}` ? 'dropActive' : ''}`}
+                key={board.id}
+                onDragOver={(event) => allowNoteDrop(`board:${board.id}`, event)}
+                onDragLeave={() => setDragOverTarget(null)}
+                onDrop={(event) => void dropNote(`board:${board.id}`, event)}
+              >
+                <button type="button" className="spaceButton" role="tab" aria-selected={selectedBoardId === board.id} onClick={() => selectBoard(board.id)}>
+                  {board.name}
+                </button>
+                <BoardsTabMenu
+                  boardName={board.name}
+                  onRename={() => {
+                    setNewBoardName(board.name)
+                    setRenamingBoard(board)
+                  }}
+                  onDelete={() => setDeletingBoard(board)}
+                />
+              </div>
+            ))}
           </div>
           <button type="button" className="boardsAddBoard spaceButton" aria-label={t('boards.createBoard')} onClick={openCreateBoard}><Icon name="add-square-light" /></button>
         </div>}

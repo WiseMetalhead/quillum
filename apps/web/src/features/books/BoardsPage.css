@@ -275,10 +275,17 @@ button.boardsEmptyCreateButton:hover { border-color: var(--color-action-primary-
   background: var(--color-surface-raised);
 }
 .boardsNotes.grid {
+  --boards-note-column-min-width: 250px;
   --boards-note-column-base-width: 260px;
   --boards-note-gap: calc(14px * var(--ui-scale));
   display: grid;
-  grid-template-columns: repeat(var(--boards-note-column-count), calc(var(--boards-note-column-base-width) * var(--ui-scale)));
+  grid-template-columns: repeat(
+    var(--boards-note-column-count),
+    minmax(
+      calc(var(--boards-note-column-min-width) * var(--ui-scale)),
+      calc(var(--boards-note-column-base-width) * var(--ui-scale))
+    )
+  );
   align-content: start;
   align-items: start;
   justify-content: start;

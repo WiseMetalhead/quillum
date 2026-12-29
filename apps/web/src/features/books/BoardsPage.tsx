@@ -16,6 +16,7 @@ import { SectionSidebarToggle } from '../shared/SectionSidebarToggle'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { usePersistentSidebarState } from '../shared/usePersistentSidebarState'
 import { NoteContentPreview } from './NoteContentPreview'
+import { measureBoardsNoteColumns } from './BoardsNoteColumns'
 import { BoardsSaveStatusIndicator } from './BoardsSaveStatusIndicator'
 import type { AudioNoteDraft, Board, BoardsSaveStatus, BoardsView, Note, NoteContextItem, NoteDraft, NoteTag } from './BoardsTypes'
 import { NOTE_SCHEMA_VERSION, noteTagCssColor, pickNoteTagColor } from './BoardsTypes'
@@ -557,16 +558,8 @@ export function BoardsPage({ manuscript, initialNoteId, onError }: Props) {
     const element = notesGridRef.current
     if (!element) return
     const updateColumnCount = () => {
-      const style = getComputedStyle(element)
-      const scale = Number(style.getPropertyValue('--ui-scale'))
-      const columnWidth = parseFloat(style.getPropertyValue('--boards-note-column-base-width')) * scale
-      const columnGap = parseFloat(style.columnGap)
-      if (!(columnWidth > 0) || !Number.isFinite(columnGap)) return
-      // The compact grid fits fixed-width columns inside its content box.
-      const padding = scale < 1 ? parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) : 0
-      const available = element.clientWidth - padding
-      const next = Math.max(1, Math.floor((available + columnGap) / (columnWidth + columnGap)))
-      setNoteColumnCount(next)
+      const next = measureBoardsNoteColumns(element.clientWidth, getComputedStyle(element))
+      if (next !== null) setNoteColumnCount(next)
     }
     updateColumnCount()
     const observer = new ResizeObserver(updateColumnCount)

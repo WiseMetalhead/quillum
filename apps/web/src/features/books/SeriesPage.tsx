@@ -25,6 +25,9 @@ import { useContextualPageSearch } from '../dashboard/useContextualWorkspaceSear
 import { ContextActionMenuButton } from '../shared/ContextActionMenu'
 import type { LibraryAction } from '../shared/MobileLibraryActionSheet'
 import { MobileLibraryQueryControls } from './MobileLibraryQueryControls'
+import { ManuscriptListColumns, ManuscriptListRow } from './ManuscriptListRow'
+import { ManuscriptViewSwitch } from './ManuscriptViewSwitch'
+import { useManuscriptView, type ManuscriptView } from './useManuscriptView'
 import { usePersistentSidebarState } from '../shared/usePersistentSidebarState'
 import { RemoveFromSeriesDialog } from './RemoveFromSeriesDialog'
 import './ManuscriptsPage.css'
@@ -59,6 +62,7 @@ export function SeriesPage({
   const [books, setBooks] = useState<SeriesBook[]>([])
   const [loading, setLoading] = useState(true)
   const [sortOrder, setSortOrder] = useState<SeriesSortOrder>('order')
+  const [view, setView] = useManuscriptView()
   const [coverUploadLimitBytes, setCoverUploadLimitBytes] = useState<number | null>(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [editing, setEditing] = useState<SeriesBook | null>(null)
@@ -275,6 +279,7 @@ export function SeriesPage({
                 <option value="title">{t('manuscripts.titleAscending')}</option>
               </CustomSelect>
             </label>
+            <ManuscriptViewSwitch view={view} onChange={setView} />
             <button
               type="button"
               className="seriesGlossaryButton booksButton"
@@ -295,15 +300,19 @@ export function SeriesPage({
           </div>
         </div>
 
-        <div className={`seriesBookList ${visibleBooks.length ? 'hasItems' : ''}`}>
+        <div className={`seriesBookList${visibleBooks.length ? ' hasItems' : ''}${view === 'list' ? ' manuscriptCompactList' : ''}`}>
           {loading ? (
             <TadpoleLoadingState className="booksLoading" label={t('series.loadingBooks')} />
           ) : visibleBooks.length ? (
             <>
+              {view === 'list' && numberedBooks.length > 0 && (
+                <ManuscriptListColumns kindLabel={t('manuscripts.orderInSeries')} />
+              )}
               {numberedBooks.map((book) => (
                 <SeriesBookCard
                   key={book.id}
                   book={book}
+                  view={view}
                   onOpen={onOpenBook}
                   onEdit={setEditing}
                   onExport={setExporting}
@@ -317,10 +326,14 @@ export function SeriesPage({
                 <section className="seriesUnnumberedBooks" aria-labelledby="unnumbered-books-heading">
                   <h2 id="unnumbered-books-heading">{t('series.unnumberedBooks')}</h2>
                   <div className="seriesUnnumberedBookList">
+                    {view === 'list' && numberedBooks.length === 0 && (
+                      <ManuscriptListColumns kindLabel={t('manuscripts.orderInSeries')} />
+                    )}
                     {unnumberedBooks.map((book) => (
                       <SeriesBookCard
                         key={book.id}
                         book={book}
+                        view={view}
                         onOpen={onOpenBook}
                         onEdit={setEditing}
                         onExport={setExporting}
@@ -399,6 +412,8 @@ export function SeriesPage({
             ]}
             onSearchChange={setSearch}
             onSortChange={setSortOrder}
+            view={view}
+            onViewChange={setView}
           />
         </div>
       </nav>
@@ -494,6 +509,7 @@ function PlusIcon() {
 
 function SeriesBookCard({
   book,
+  view,
   onOpen,
   onEdit,
   onExport,
@@ -503,6 +519,7 @@ function SeriesBookCard({
   onDelete,
 }: {
   book: SeriesBook
+  view: ManuscriptView
   onOpen: (manuscriptId: string) => void
   onEdit: (book: SeriesBook) => void
   onExport: (book: SeriesBook) => void
@@ -556,13 +573,29 @@ function SeriesBookCard({
     },
   ]
 
+  const kind = book.seriesPosition === null
+    ? t('manuscripts.book')
+    : t('series.bookPosition', { position: book.seriesPosition })
+  const openBook = () => onOpen(book.id)
+
+  if (view === 'list') {
+    return (
+      <ManuscriptListRow
+        item={book}
+        kind={book.seriesPosition === null ? t('manuscripts.noOrder') : kind}
+        actions={actions}
+        onOpen={openBook}
+      />
+    )
+  }
+
   return (
     <article className="seriesBookCard">
       <ContextActionMenuButton
         menuTitle={book.title}
         actions={actions}
         className="seriesBookCardOpen booksButton"
-        onClick={() => onOpen(book.id)}
+        onClick={openBook}
       >
         <div className="seriesBookCover">
           {book.coverThumbnailMediumUrl ? (
@@ -573,11 +606,7 @@ function SeriesBookCard({
         </div>
         <div className="seriesBookBody">
           <div className="seriesBookMeta">
-            <span className="oneShotKind">
-              {book.seriesPosition === null
-                ? t('manuscripts.book')
-                : t('series.bookPosition', { position: book.seriesPosition })}
-            </span>
+            <span className="oneShotKind">{kind}</span>
             <ManuscriptStatusChip status={book.status} />
           </div>
           <h2>{book.title}</h2>

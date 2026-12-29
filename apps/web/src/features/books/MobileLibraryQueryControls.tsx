@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import { Icon } from '../../icons/Icon'
+import { ManuscriptViewSwitch } from './ManuscriptViewSwitch'
+import type { ManuscriptView } from './useManuscriptView'
 
 type MobileLibraryQueryControlsProps<T extends string> = {
   search: string
@@ -12,6 +14,8 @@ type MobileLibraryQueryControlsProps<T extends string> = {
   sortOptions: Array<{ value: T; label: string }>
   onSearchChange: (value: string) => void
   onSortChange: (value: T) => void
+  view: ManuscriptView
+  onViewChange: (value: ManuscriptView) => void
   renderSortFilter?: (focusable: boolean) => ReactNode
 }
 
@@ -26,6 +30,8 @@ export function MobileLibraryQueryControls<T extends string>({
   sortOptions,
   onSearchChange,
   onSortChange,
+  view,
+  onViewChange,
   renderSortFilter,
 }: MobileLibraryQueryControlsProps<T>) {
   const [activePanel, setActivePanel] = useState<QueryPanel | null>(null)
@@ -120,19 +126,22 @@ export function MobileLibraryQueryControls<T extends string>({
             </label>
           ) : (
             <>
-              <label className="mobileLibrarySortField">
-                <span className="srOnly">{sortLabel}</span>
-                <CustomSelect
-                  value={sort}
-                  tabIndex={activePanel ? 0 : -1}
-                  ref={sortRef}
-                  onChange={(event) => onSortChange(event.currentTarget.value as T)}
-                >
-                  {sortOptions.map((option) => (
-                    <option value={option.value} key={option.value}>{option.label}</option>
-                  ))}
-                </CustomSelect>
-              </label>
+              <div className="mobileLibrarySortControls">
+                <label className="mobileLibrarySortField">
+                  <span className="srOnly">{sortLabel}</span>
+                  <CustomSelect
+                    value={sort}
+                    tabIndex={activePanel ? 0 : -1}
+                    ref={sortRef}
+                    onChange={(event) => onSortChange(event.currentTarget.value as T)}
+                  >
+                    {sortOptions.map((option) => (
+                      <option value={option.value} key={option.value}>{option.label}</option>
+                    ))}
+                  </CustomSelect>
+                </label>
+                <ManuscriptViewSwitch view={view} onChange={onViewChange} tabIndex={activePanel ? 0 : -1} />
+              </div>
               {renderSortFilter?.(activePanel === 'sort')}
             </>
           )}

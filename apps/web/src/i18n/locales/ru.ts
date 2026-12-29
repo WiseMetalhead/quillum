@@ -1613,6 +1613,15 @@ export const ru = {
     },
   },
   manuscripts: {
+    viewMode: {
+      label: 'Вид рукописей',
+      cards: 'Карточки',
+      list: 'Список',
+      type: 'Тип',
+      status: 'Статус',
+      updated: 'Обновлено',
+      seriesType: 'Серия',
+    },
     sharedAuthor: 'Автор: {{name}}',
     sourceEditor: 'Редактируемые',
     sourceOwner: 'Свои',

@@ -1738,6 +1738,15 @@ export const be = {
     },
   },
   manuscripts: {
+    viewMode: {
+      label: 'Выгляд рукапісаў',
+      cards: 'Карткі',
+      list: 'Спіс',
+      type: 'Тып',
+      status: 'Статус',
+      updated: 'Абноўлена',
+      seriesType: 'Серыя',
+    },
     sharedAuthor: 'Аўтар: {{name}}',
     sourceEditor: 'На рэдагаванні',
     sourceOwner: 'Свае',

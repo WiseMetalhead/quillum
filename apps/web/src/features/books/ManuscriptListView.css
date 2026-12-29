@@ -1,0 +1,218 @@
+.manuscriptViewSwitch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-surface);
+}
+
+.manuscriptViewSwitch > button {
+  width: calc(31px * var(--ui-scale));
+  height: calc(34px * var(--ui-scale) - 6px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  cursor: pointer;
+}
+
+.manuscriptViewSwitch > button[aria-pressed='true'] {
+  color: var(--color-action-primary-hover);
+  background: var(--color-action-surface);
+}
+
+.manuscriptViewSwitch svg {
+  width: calc(17px * var(--ui-scale));
+  height: calc(17px * var(--ui-scale));
+}
+
+.manuscriptCompactList.hasItems {
+  --manuscript-row-columns: minmax(0, 1fr) minmax(calc(98px * var(--ui-scale)), 0.23fr) minmax(calc(96px * var(--ui-scale)), 0.25fr) minmax(calc(112px * var(--ui-scale)), 0.29fr);
+  --manuscript-row-gap: calc(16px * var(--ui-scale));
+  --manuscript-row-start: calc(8px * var(--ui-scale));
+  --manuscript-row-end: 48px;
+  container: manuscript-rows / inline-size;
+}
+
+.manuscriptList.hasItems.manuscriptCompactList,
+.seriesBookList.hasItems.manuscriptCompactList {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 0;
+}
+
+.manuscriptCompactList .seriesUnnumberedBookList {
+  gap: 0;
+}
+
+.manuscriptCompactList .seriesUnnumberedBooks {
+  padding-top: calc(10px * var(--ui-scale));
+  border-top: 0;
+}
+
+.manuscriptListColumns,
+.manuscriptCompactRowOpen {
+  display: grid;
+  grid-template-columns: var(--manuscript-row-columns);
+  align-items: center;
+  gap: var(--manuscript-row-gap);
+  padding-inline: var(--manuscript-row-start) var(--manuscript-row-end);
+}
+
+.manuscriptListColumns {
+  min-height: calc(34px * var(--ui-scale));
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-meta);
+}
+
+.manuscriptCompactRow {
+  min-width: 0;
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.manuscriptCompactRowOpen {
+  width: 100%;
+  min-height: calc(66px * var(--ui-scale));
+  padding-block: calc(7px * var(--ui-scale));
+  border: 0;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-size-body-small);
+  line-height: var(--text-line-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.manuscriptCompactRowOpen[data-context-actions='open'] {
+  background: var(--color-canvas-subtle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .manuscriptCompactRowOpen:hover {
+    background: var(--color-canvas-subtle);
+  }
+
+  .manuscriptViewSwitch > button:hover {
+    color: var(--color-action-primary-hover);
+  }
+}
+
+.manuscriptCompactIdentity {
+  display: grid;
+  grid-template-columns: calc(34px * var(--ui-scale)) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(12px * var(--ui-scale));
+  min-width: 0;
+}
+
+.manuscriptCompactCover {
+  height: calc(50px * var(--ui-scale));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 5px;
+  color: var(--color-action-primary);
+  background: var(--color-brand-100);
+}
+
+.manuscriptCompactCover img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.manuscriptCompactCover svg {
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+}
+
+.manuscriptCompactText > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manuscriptCompactText > strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-size-body);
+}
+
+.manuscriptCompactText > span,
+.manuscriptCompactMeta time {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+}
+
+.manuscriptCompactMeta {
+  display: contents;
+}
+
+.manuscriptCompactRow > .sharedManuscriptAuthor {
+  top: 50%;
+  right: var(--manuscript-row-start);
+  transform: translateY(-50%);
+}
+
+@container manuscript-rows (max-width: 36rem) {
+  .manuscriptListColumns {
+    display: none;
+  }
+
+  .manuscriptCompactRowOpen {
+    grid-template-columns: calc(34px * var(--ui-scale)) minmax(0, 1fr);
+    gap: 3px calc(12px * var(--ui-scale));
+    align-content: center;
+  }
+
+  .manuscriptCompactIdentity {
+    display: contents;
+  }
+
+  .manuscriptCompactCover {
+    grid-row: span 2;
+  }
+
+  .manuscriptCompactText {
+    align-self: end;
+  }
+
+  .manuscriptCompactMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: start;
+    gap: 4px 8px;
+  }
+
+  .manuscriptCompactRowOpen:not(:has(+ .sharedManuscriptAuthor)) {
+    padding-inline-end: var(--manuscript-row-start);
+  }
+
+  .manuscriptCompactStatus[data-empty] {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .mobileLibrarySortControls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .mobileLibrarySortControls .manuscriptViewSwitch > button {
+    width: 38px;
+    height: 36px;
+  }
+}

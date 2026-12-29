@@ -26,7 +26,10 @@ import { ContextualSearchFilterChip } from '../dashboard/ContextualSearchFilterC
 import { useContextualPageSearch } from '../dashboard/useContextualWorkspaceSearch'
 import { usePersistentSidebarState } from '../shared/usePersistentSidebarState'
 import { MobileLibraryQueryControls } from './MobileLibraryQueryControls'
+import { ManuscriptListColumns, ManuscriptListRow } from './ManuscriptListRow'
+import { ManuscriptViewSwitch } from './ManuscriptViewSwitch'
 import { ManuscriptLibrarySidebar } from './ManuscriptLibrarySidebar'
+import { useManuscriptView, type ManuscriptView } from './useManuscriptView'
 import {
   manuscriptLibrarySectionIcon,
   manuscriptLibrarySectionLabel,
@@ -77,6 +80,7 @@ export function ManuscriptsPage({
   }, [grantedItems, ownedItems, sources])
   const [loading, setLoading] = useState(true)
   const [sortOrder, setSortOrder] = useState<SortOrder>('updated')
+  const [view, setView] = useManuscriptView()
   const [coverUploadLimitBytes, setCoverUploadLimitBytes] = useState<number | null>(null)
   const [newMenuOpen, setNewMenuOpen] = useState(false)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
@@ -403,6 +407,7 @@ export function ManuscriptsPage({
                 <option value="title">{t('manuscripts.titleAscending')}</option>
               </CustomSelect>
             </label>
+            <ManuscriptViewSwitch view={view} onChange={setView} />
             {!editorMode && <div className="newManuscript" ref={menuRef}>
               <button
                 type="button"
@@ -451,26 +456,30 @@ export function ManuscriptsPage({
 
         </div>
 
-        <div className={`manuscriptList ${visibleItems.length ? 'hasItems' : ''}`}>
+        <div className={`manuscriptList${visibleItems.length ? ' hasItems' : ''}${view === 'list' ? ' manuscriptCompactList' : ''}`}>
           {loading ? (
             <TadpoleLoadingState className="booksLoading" label={t('manuscripts.loading')} />
           ) : visibleItems.length ? (
-            visibleItems.map((item) => (
-              <LibraryCard
-                key={`${item.kind}-${item.id}`}
-                item={item}
-                onOpen={onOpen}
-                onOpenSeries={onOpenSeries}
-                onEdit={setEditing}
-                onDelete={setDeleting}
-                onAddToSeries={setAddingToSeries}
-                onExport={setExporting}
-                onPutInDrawer={putInDrawer}
-                drawerBusy={puttingInDrawerId === item.id}
-                onEditorialAccess={setEditorAccess}
-                onReviewLinks={setReviewLinksFor}
-              />
-            ))
+            <>
+              {view === 'list' && <ManuscriptListColumns kindLabel={t('manuscripts.viewMode.type')} />}
+              {visibleItems.map((item) => (
+                <LibraryCard
+                  key={`${item.kind}-${item.id}`}
+                  item={item}
+                  view={view}
+                  onOpen={onOpen}
+                  onOpenSeries={onOpenSeries}
+                  onEdit={setEditing}
+                  onDelete={setDeleting}
+                  onAddToSeries={setAddingToSeries}
+                  onExport={setExporting}
+                  onPutInDrawer={putInDrawer}
+                  drawerBusy={puttingInDrawerId === item.id}
+                  onEditorialAccess={setEditorAccess}
+                  onReviewLinks={setReviewLinksFor}
+                />
+              ))}
+            </>
           ) : items.length ? (
             <div className="booksEmptyState compact">
               <span className="booksEmptyIcon" aria-hidden="true">
@@ -574,6 +583,8 @@ export function ManuscriptsPage({
             ]}
             onSearchChange={setSearch}
             onSortChange={setSortOrder}
+            view={view}
+            onViewChange={setView}
             renderSortFilter={canOwn && canEdit ? (focusable) => renderSourceFilter(true, focusable) : undefined}
           />
         </div>
@@ -774,6 +785,7 @@ function MobileManuscriptCategorySelector({
 
 function LibraryCard({
   item,
+  view,
   onOpen,
   onOpenSeries,
   onEdit,
@@ -786,6 +798,7 @@ function LibraryCard({
   onReviewLinks,
 }: {
   item: LibraryItem | AvailableManuscript
+  view: ManuscriptView
   onOpen: (manuscriptId: string, mode: ManuscriptAccessMode) => void
   onOpenSeries: (seriesId: string) => void
   onEdit: (item: LibraryItem) => void
@@ -851,6 +864,21 @@ function LibraryCard({
     },
   ]
 
+  const openItem = () => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id, readOnly ? 'editor' : 'owner')
+  const authorIndicator = author && <SharedManuscriptAuthor author={author} />
+
+  if (view === 'list') {
+    return (
+      <ManuscriptListRow
+        item={item}
+        kind={item.kind === 'series' ? t('manuscripts.viewMode.seriesType') : kindLabel(item, t)}
+        actions={actions}
+        onOpen={openItem}
+        accessory={authorIndicator}
+      />
+    )
+  }
+
   const cardContent = (
     <>
       <div className="oneShotCover">
@@ -893,11 +921,11 @@ function LibraryCard({
         menuTitle={item.title}
         actions={actions}
         className="oneShotCardOpen booksButton"
-        onClick={() => item.kind === 'series' ? onOpenSeries(item.id) : onOpen(item.id, readOnly ? 'editor' : 'owner')}
+        onClick={openItem}
       >
         {cardContent}
       </ContextActionMenuButton>
-      {author && <SharedManuscriptAuthor author={author} />}
+      {authorIndicator}
     </article>
   )
 }

@@ -38,6 +38,12 @@ export type SeriesBook = Manuscript & {
   seriesPosition: number | null
 }
 
+export type ContinueWritingWork = Pick<Manuscript, 'kind' | 'title' | 'coverThumbnailSmallUrl' | 'coverVersion'> & {
+  manuscriptId: string
+  itemId: string | null
+  savedAt: string
+}
+
 export type LibraryItem = Manuscript | Series
 
 export type AvailableManuscript = Pick<

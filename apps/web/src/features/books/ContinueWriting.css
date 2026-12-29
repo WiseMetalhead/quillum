@@ -1,0 +1,109 @@
+.manuscriptLibraryMain:has(> .continueWriting) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--color-surface-raised);
+}
+
+.manuscriptLibraryMain:has(> .continueWriting) > .manuscriptToolbar {
+  background: var(--color-surface);
+}
+
+.continueWriting {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(14px * var(--ui-scale));
+  margin: calc(18px * var(--ui-scale)) calc(18px * var(--ui-scale)) 0;
+  padding: calc(12px * var(--ui-scale));
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.continueWritingCover {
+  width: calc(44px * var(--ui-scale));
+  aspect-ratio: 2 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  color: var(--color-action-primary);
+  background: var(--color-brand-100);
+}
+
+.continueWritingCover img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.continueWritingCover svg {
+  width: 22px;
+  height: 22px;
+}
+
+.continueWritingText {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.continueWritingText h2,
+.continueWritingText time {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-regular);
+  line-height: var(--text-line-meta);
+}
+
+.continueWritingText strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
+}
+
+button.continueWritingOpen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: calc(34px * var(--ui-scale));
+  padding: 6px 12px;
+  border: 1px solid var(--color-action-border);
+  border-radius: 7px;
+  color: var(--color-action-primary-hover);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-size-action-small);
+  font-weight: var(--text-weight-bold);
+  line-height: var(--text-line-control);
+  cursor: pointer;
+}
+
+button.continueWritingOpen:hover {
+  background: var(--color-action-surface);
+}
+
+.continueWritingOpen svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .continueWriting {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 12px;
+    margin: 12px 10px 8px;
+  }
+
+  .continueWritingCover {
+    grid-row: span 2;
+    align-self: start;
+  }
+
+  button.continueWritingOpen {
+    justify-self: start;
+  }
+}

@@ -36,6 +36,7 @@ from .dashboard import (
     dashboard_memo,
     dashboard_settings,
     recent_documents,
+    workspace_continue_work,
     workspace_recent_work,
     workspace_search,
     workspace_stats,
@@ -99,6 +100,7 @@ register_converter(SeriesPublicIdConverter, "series")
 register_converter(DocumentPublicIdConverter, "document")
 
 urlpatterns = [
+    path("continue-work/", workspace_continue_work, name="workspace-continue-work"),
     path("editor-preferences/", editor_preferences, name="editor-preferences"),
     path("drawer/", drawer_items, name="drawer-items"),
     path(

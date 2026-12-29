@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db.models import F, Q, Sum
 from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .media_cache import cover_cache_version
@@ -119,6 +120,17 @@ def _recent_document_payload(document: Document) -> dict:
 
 def _active_document_filter():
     return Q(item__isnull=True) | Q(item__trashed_at__isnull=True)
+
+
+def _active_library_documents(user):
+    return Document.objects.filter(
+        _active_document_filter(),
+        manuscript__workspace__owner=user,
+        manuscript__drawer_at__isnull=True,
+    ).filter(
+        Q(manuscript__series_membership__isnull=True)
+        | Q(manuscript__series_membership__series__drawer_at__isnull=True)
+    )
 
 
 def _workspace_search_rank(title: str, query: str, secondary: str = "") -> int:
@@ -397,15 +409,7 @@ def workspace_recent_work(request):
         return JsonResponse({"error": "authentication_required"}, status=401)
 
     latest_document = (
-        Document.objects.filter(
-            _active_document_filter(),
-            manuscript__workspace__owner=request.user,
-            manuscript__drawer_at__isnull=True,
-        )
-        .filter(
-            Q(manuscript__series_membership__isnull=True)
-            | Q(manuscript__series_membership__series__drawer_at__isnull=True)
-        )
+        _active_library_documents(request.user)
         .select_related("item", "manuscript", "manuscript__workspace")
         .order_by("-updated_at", "-id")
         .first()
@@ -437,6 +441,53 @@ def workspace_recent_work(request):
                 },
                 "continueDocument": _recent_document_payload(latest_document),
                 "documents": [_recent_document_payload(document) for document in documents],
+            }
+        }
+    )
+
+
+@never_cache
+@require_GET
+def workspace_continue_work(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "authentication_required"}, status=401)
+
+    document = (
+        _active_library_documents(request.user)
+        .filter(last_author_saved_at__isnull=False)
+        .select_related("item", "manuscript")
+        .only(
+            "last_author_saved_at",
+            "item__public_id",
+            "manuscript__public_id",
+            "manuscript__title",
+            "manuscript__kind",
+            "manuscript__cover_media",
+        )
+        .order_by("-last_author_saved_at", "-id")
+        .first()
+    )
+    if document is None:
+        return JsonResponse({"work": None})
+
+    manuscript = document.manuscript
+    item_id = None
+    if manuscript.kind == Manuscript.KIND_BOOK and document.item_id is not None:
+        item_id = str(document.item.public_id)
+    return JsonResponse(
+        {
+            "work": {
+                "manuscriptId": str(manuscript.public_id),
+                "itemId": item_id,
+                "kind": manuscript.kind,
+                "title": manuscript.title,
+                "coverThumbnailSmallUrl": (
+                    f"/api/manuscripts/{manuscript.public_id}/cover/small/"
+                    if manuscript.cover_media_id
+                    else ""
+                ),
+                "coverVersion": cover_cache_version(manuscript),
+                "savedAt": document.last_author_saved_at.isoformat(),
             }
         }
     )

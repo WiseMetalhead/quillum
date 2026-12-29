@@ -10,6 +10,7 @@ import { PrivateImage } from '../shared/PrivateImage'
 import { AddToSeriesDialog } from './AddToSeriesDialog'
 import { CreateOneShotDialog } from './CreateOneShotDialog'
 import { CreateBookDialog } from './CreateBookDialog'
+import { ContinueWriting } from './ContinueWriting'
 import { DeleteManuscriptDialog } from './DeleteManuscriptDialog'
 import { DeleteSeriesDialog } from './DeleteSeriesDialog'
 import { EditManuscriptDialog } from './EditManuscriptDialog'
@@ -48,6 +49,7 @@ type ManuscriptsPageProps = {
   onMessage: (message: string) => void
   onError: (error: string) => void
   onOpen: (manuscriptId: string, mode: ManuscriptAccessMode) => void
+  onContinueWriting: (manuscriptId: string, itemId: string | null) => void
   onOpenSeries: (seriesId: string) => void
   activeSection: ManuscriptLibrarySection
   onSelectSection: (section: ManuscriptLibrarySection) => void
@@ -63,6 +65,7 @@ export function ManuscriptsPage({
   onMessage,
   onError,
   onOpen,
+  onContinueWriting,
   onOpenSeries,
   activeSection,
   onSelectSection,
@@ -81,6 +84,7 @@ export function ManuscriptsPage({
   const [loading, setLoading] = useState(true)
   const [sortOrder, setSortOrder] = useState<SortOrder>('updated')
   const [view, setView] = useManuscriptView()
+  const [continueWritingRevision, setContinueWritingRevision] = useState(0)
   const [coverUploadLimitBytes, setCoverUploadLimitBytes] = useState<number | null>(null)
   const [newMenuOpen, setNewMenuOpen] = useState(false)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
@@ -308,6 +312,7 @@ export function ManuscriptsPage({
     setOwnedItems((current) => current.map((item) => (
       item.kind !== 'series' && item.id === manuscript.id ? manuscript : item
     )))
+    setContinueWritingRevision((revision) => revision + 1)
     setEditing(null)
     onMessage(t(manuscript.kind === 'book' ? 'manuscripts.bookUpdated' : 'manuscripts.oneShotUpdated'))
   }
@@ -331,6 +336,7 @@ export function ManuscriptsPage({
     setOwnedItems((current) => current.filter((item) => (
       item.kind === 'series' || item.id !== manuscript.id
     )))
+    setContinueWritingRevision((revision) => revision + 1)
     setDeleting(null)
     onMessage(t(manuscript.kind === 'book' ? 'manuscripts.bookDeleted' : 'manuscripts.oneShotDeleted'))
   }
@@ -367,6 +373,7 @@ export function ManuscriptsPage({
       setOwnedItems((current) => current.filter((candidate) => (
         candidate.kind !== item.kind || candidate.id !== item.id
       )))
+      setContinueWritingRevision((revision) => revision + 1)
       onMessage(t('manuscripts.putInDrawerSuccess', { title: item.title }))
     } catch (error) {
       onError(error instanceof Error ? error.message : t('manuscripts.putInDrawerFailed'))
@@ -455,6 +462,10 @@ export function ManuscriptsPage({
           </div>
 
         </div>
+
+        {canOwn && activeSection === 'all' && sources !== 'editor' && !search.trim() && (
+          <ContinueWriting key={continueWritingRevision} onOpen={onContinueWriting} />
+        )}
 
         <div className={`manuscriptList${visibleItems.length ? ' hasItems' : ''}${view === 'list' ? ' manuscriptCompactList' : ''}`}>
           {loading ? (
@@ -672,12 +683,15 @@ export function ManuscriptsPage({
           onClose={() => setDrawerOpen(false)}
           onOpen={(id) => onOpen(id, 'owner')}
           onOpenSeries={onOpenSeries}
-          onRestored={(item) => setOwnedItems((current) => [
-            item,
-            ...current.filter((candidate) => (
-              candidate.kind !== item.kind || candidate.id !== item.id
-            )),
-          ])}
+          onRestored={(item) => {
+            setOwnedItems((current) => [
+              item,
+              ...current.filter((candidate) => (
+                candidate.kind !== item.kind || candidate.id !== item.id
+              )),
+            ])
+            setContinueWritingRevision((revision) => revision + 1)
+          }}
           onError={onError}
           onMessage={onMessage}
         />

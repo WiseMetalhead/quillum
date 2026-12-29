@@ -16,8 +16,10 @@ from .models import (
     DocumentAnnotation,
     DocumentCollaborationState,
     DocumentCollaborationUpdate,
+    ManuscriptEditorGrant,
 )
 from .services import create_oneshot
+from .test_editor_grants import connect, create_editor
 
 
 def create_collaborative_document(user):
@@ -122,6 +124,9 @@ def test_durable_commit_materializes_content_and_is_idempotent(django_user_model
     }
 
     first = commit_collaboration_update(payload)
+    document.refresh_from_db()
+    last_author_saved_at = document.last_author_saved_at
+    assert last_author_saved_at is not None
     mark_collaboration_failed(
         document.public_id,
         state.epoch,
@@ -138,10 +143,58 @@ def test_durable_commit_materializes_content_and_is_idempotent(django_user_model
     assert first.sequence == second.sequence == 1
     assert document.content == content
     assert document.save_generation == 1
+    assert document.last_author_saved_at == last_author_saved_at
     assert bytes(state.ydoc_state) == b"state"
     assert state.latest_sequence == state.materialized_sequence == 1
     assert state.diagnostic_status == DocumentCollaborationState.DIAGNOSTIC_FAILED
     assert state.updates.count() == 1
+
+
+@pytest.mark.django_db
+@override_settings(QUILLUM_COLLABORATION_MODE="pilot")
+def test_live_editor_and_identical_content_do_not_advance_the_author_save(
+    client,
+    django_user_model,
+):
+    owner = django_user_model.objects.create_user(username="continue-live-owner")
+    editor = create_editor(django_user_model, "continue-live-editor")
+    manuscript, document, state = create_collaborative_document(owner)
+    ManuscriptEditorGrant.objects.create(
+        manuscript=manuscript,
+        editor_connection=connect(owner, editor),
+    )
+    content = {
+        "type": "doc",
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Author's edit"}]}],
+    }
+    payload = {
+        "documentId": str(document.public_id),
+        "epoch": state.epoch,
+        "update": base64.b64encode(b"update").decode("ascii"),
+        "state": base64.b64encode(b"state").decode("ascii"),
+        "content": content,
+        "actorId": owner.id,
+        "role": DocumentCollaborationUpdate.ROLE_OWNER,
+        "timezone": "UTC",
+    }
+    commit_collaboration_update({**payload, "updateId": str(uuid.uuid4())})
+    client.force_login(owner)
+    path = "/api/manuscripts/continue-work/"
+    work = client.get(path).json()["work"]
+    assert work["manuscriptId"] == str(manuscript.public_id)
+
+    commit_collaboration_update({**payload, "updateId": str(uuid.uuid4())})
+    assert client.get(path).json()["work"] == work
+    commit_collaboration_update({
+        **payload,
+        "updateId": str(uuid.uuid4()),
+        "actorId": editor.id,
+        "role": DocumentCollaborationUpdate.ROLE_EDITOR,
+        "content": {"type": "doc", "content": [{"type": "paragraph"}]},
+    })
+    document.refresh_from_db()
+    assert document.save_generation == 2
+    assert client.get(path).json()["work"] == work
 
 
 @pytest.mark.django_db

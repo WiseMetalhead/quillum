@@ -884,6 +884,12 @@ function App() {
     navigateManuscript(nextId, mode === 'editor' ? 'editor' : 'dashboard', '', mode)
   }
 
+  function openManuscriptEditor(nextId: string, itemId: string | null, mode: ManuscriptAccessMode = 'owner') {
+    preloadManuscriptEditor()
+    const query = itemId ? `?item=${encodeURIComponent(itemId)}` : ''
+    navigateManuscript(nextId, 'editor', query, mode)
+  }
+
   function selectManuscriptLibrarySection(nextSection: ManuscriptLibrarySection) {
     setManuscriptLibrarySection(nextSection)
     window.history.replaceState({ ...window.history.state, librarySection: nextSection }, '')
@@ -899,9 +905,7 @@ function App() {
       return
     }
     if (result.kind === 'document') {
-      preloadManuscriptEditor()
-      const query = result.itemId ? `?item=${encodeURIComponent(result.itemId)}` : ''
-      navigateManuscript(result.manuscriptId, 'editor', query, result.accessMode)
+      openManuscriptEditor(result.manuscriptId, result.itemId ?? null, result.accessMode)
       return
     }
     const nextView = result.kind === 'note' ? 'boards' : 'glossary'
@@ -1479,6 +1483,7 @@ function App() {
                 onMessage={setMessage}
                 onError={reportError}
                 onOpen={openManuscript}
+                onContinueWriting={openManuscriptEditor}
                 onOpenSeries={openSeries}
                 activeSection={manuscriptLibrarySection}
                 onSelectSection={selectManuscriptLibrarySection}

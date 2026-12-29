@@ -556,6 +556,7 @@ def document_content(request, manuscript_id: int, item_id=None):
         next_word_count = document_statistics(content)[0]
         document.content = content
         document.save_generation += 1
+        document.last_author_saved_at = timezone.now()
         mark_history_changed(document)
         document.save(
             update_fields=[
@@ -563,6 +564,7 @@ def document_content(request, manuscript_id: int, item_id=None):
                 "save_generation",
                 "history_generation",
                 "draft_due_at",
+                "last_author_saved_at",
                 "updated_at",
             ]
         )

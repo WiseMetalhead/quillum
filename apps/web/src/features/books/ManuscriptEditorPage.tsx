@@ -803,6 +803,8 @@ export function ManuscriptEditorPage({
           recommended: selectedParentItem?.kind !== 'folder',
         }] : []),
       ]
+  const shareDisabled = offlineMode || conflict !== null || awaitingBookTree || documentLoading
+    || loadFailed || !hasDocument || !document || !preferences || reviewShareScopeOptions.length === 0
 
   async function openBookDocument(itemId: string) {
     setMobileContentsOpen(false)
@@ -1397,15 +1399,30 @@ export function ManuscriptEditorPage({
             </button>
           )
         })}
-        {!registeredEditor && <button
-          type="button"
-          className="spaceButton editorExportButton"
-          aria-label={t('exports.title')}
-          title={t('exports.title')}
-          onClick={() => void openExportDialog()}
-        >
-          <Icon name="archive-light" />
-        </button>}
+        {!registeredEditor && (
+          <div className="inspectorRailActions">
+            <button
+              type="button"
+              className="spaceButton"
+              aria-label={t('documentEditor.share')}
+              aria-haspopup="dialog"
+              title={t('documentEditor.share')}
+              onClick={() => setShareDialogOpen(true)}
+              disabled={shareDisabled}
+            >
+              <Icon name="share-light" />
+            </button>
+            <button
+              type="button"
+              className="spaceButton"
+              aria-label={t('exports.title')}
+              title={t('exports.title')}
+              onClick={() => void openExportDialog()}
+            >
+              <Icon name="archive-light" />
+            </button>
+          </div>
+        )}
       </nav>
       {conflict && createPortal(
         <div className="conflictComparisonBackdrop">

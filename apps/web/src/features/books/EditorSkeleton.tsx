@@ -27,14 +27,18 @@ export function EditorDocumentSkeleton() {
     <main className="editorPanel editorDocumentSkeleton" aria-label={t('documentEditor.loadingDocument')} aria-busy="true">
       <div className="skeletonDocumentHeader">
         <Skeleton width="38%" />
-        <Skeleton width="96px" />
+        <div className="skeletonDocumentHeaderAction">
+          <Skeleton width="96px" />
+        </div>
       </div>
       <div className="skeletonToolbar">
         <Skeleton width="104px" height={34} />
         {[1, 2, 3, 4, 5, 6].map((item) => <Skeleton key={item} square />)}
-        <span />
-        <Skeleton width="66px" height={34} />
-        <Skeleton square />
+        <span className="skeletonToolbarSpacer" />
+        <div className="skeletonToolbarMobileActions">
+          <Skeleton width="66px" height={34} />
+          <Skeleton square />
+        </div>
       </div>
       <div className="skeletonCanvas">
         <div className="skeletonPaper">

@@ -115,6 +115,8 @@ body.resizingEditorPanels * {
   align-items: center;
   gap: 8px;
   padding: 12px 6px;
+  overflow: auto;
+  scrollbar-width: none;
   border-left: 1px solid var(--color-border);
   background: var(--color-surface-raised);
   box-sizing: border-box;
@@ -138,8 +140,14 @@ body.resizingEditorPanels * {
   cursor: pointer;
 }
 
-.inspectorRail button:hover,
-.inspectorRail button:focus-visible {
+.inspectorRailActions {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  margin-top: auto;
+}
+
+.inspectorRail button:not(:disabled):is(:hover, :focus-visible) {
   color: var(--color-action-primary-hover);
   background: var(--color-surface-subtle);
   outline: none;
@@ -166,8 +174,13 @@ body.resizingEditorPanels * {
   height: 22px;
 }
 
-.editorScaffold.offlineMode .inspectorRail button {
+.editorScaffold.offlineMode .inspectorRail button,
+.inspectorRail button:disabled {
   opacity: 0.58;
+}
+
+.inspectorRail button:disabled {
+  cursor: not-allowed;
 }
 
 .inspectorToolHeader {

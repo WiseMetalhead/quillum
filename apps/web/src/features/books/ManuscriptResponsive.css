@@ -153,6 +153,34 @@
   .syncPlaceholder { display: none; }
 }
 
+@media (520px < width <= 720px) {
+  .editorScaffold.inspectorOpen .editorStatusBar {
+    padding-inline: 8px;
+  }
+
+  .editorScaffold.inspectorOpen .editorStatusActions {
+    gap: 2px;
+  }
+
+  .editorScaffold.inspectorOpen .editorStatusActions > button {
+    padding-inline: 5px;
+  }
+
+  .editorScaffold.inspectorOpen .editorStatusActions > button > span {
+    display: none;
+  }
+
+  .editorScaffold.inspectorOpen .illustrationControls {
+    grid-template-columns: minmax(0, 268px);
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .editorScaffold.inspectorOpen .illustrationAlignment {
+    justify-content: center;
+  }
+}
+
 @media (max-width: 520px) {
   .manuscriptPageState,
   .manuscriptDashboard {
@@ -400,7 +428,6 @@
   }
 
   .editorDocumentTitle .saveStatus,
-  .editorHeaderPlaceholders,
   .editorToolbar,
   .editorStatusBar { display: none; }
 

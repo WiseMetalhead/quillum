@@ -13,7 +13,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { CustomSelect } from '../shared/CustomSelect'
 import { Extension, type Editor, type JSONContent } from '@tiptap/core'
 import Collaboration, { isChangeOrigin } from '@tiptap/extension-collaboration'
 import CollaborationCaret from '@tiptap/extension-collaboration-caret'
@@ -37,6 +36,8 @@ import {
   type ManuscriptAccessMode,
 } from './ManuscriptEndpoints'
 import type { EditorPreferences } from './EditorPreferences'
+import { EditorSettingsDialog } from './EditorSettingsDialog'
+import { ScrollPastFloatingEditorControls, useFloatingEditorToolbar } from './useFloatingEditorToolbar'
 import type { EditorDocument } from './ManuscriptEditorPage'
 import { SceneBreak } from './SceneBreak'
 import { SmartTyping } from './SmartTyping'
@@ -366,7 +367,6 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const focusStatusPopoverRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
   const cancelTitleEditRef = useRef(false)
-  const settingsRef = useRef<HTMLDivElement>(null)
   const assetInputRef = useRef<HTMLInputElement>(null)
   const latestPreferencesRef = useRef(initialPreferences)
   const persistedPreferencesRef = useRef(initialPreferences)
@@ -382,6 +382,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const typewriterScrollFrameRef = useRef<number | null>(null)
   const typewriterModeRef = useRef(false)
   const editorCanvasRef = useRef<HTMLDivElement>(null)
+  const editorHeaderRef = useRef<HTMLElement>(null)
   const spellcheckProvider = useMemo(() => new SpellcheckProvider(), [])
   const spellcheckPopupSequenceRef = useRef(0)
   const isMobile = useSyncExternalStore(
@@ -486,6 +487,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         defaultAlignment: 'left',
       }),
       SceneBreak,
+      ScrollPastFloatingEditorControls,
       registeredEditor
         ? ResizableIllustration.configure({
             assetUrl: (assetId: string) => editorAssetUrl(manuscript.id, assetId),
@@ -858,22 +860,6 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     if (editingTitle) titleInputRef.current?.select()
   }, [editingTitle])
 
-  useEffect(() => {
-    if (!settingsOpen || isMobile) return
-    function closeSettings(event: MouseEvent) {
-      if (!settingsRef.current?.contains(event.target as Node)) setSettingsOpen(false)
-    }
-    function closeSettingsOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setSettingsOpen(false)
-    }
-    document.addEventListener('mousedown', closeSettings)
-    document.addEventListener('keydown', closeSettingsOnEscape)
-    return () => {
-      document.removeEventListener('mousedown', closeSettings)
-      document.removeEventListener('keydown', closeSettingsOnEscape)
-    }
-  }, [isMobile, settingsOpen])
-
   const centerTypewriterSelection = useCallback((currentEditor: Editor) => {
     if (typewriterScrollFrameRef.current !== null) {
       window.cancelAnimationFrame(typewriterScrollFrameRef.current)
@@ -1136,7 +1122,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   }, [typewriterMode])
 
   useEffect(() => {
-    if (!focusMode) return
+    if (!focusMode || (!isMobile && spellcheckDictionaryOpen)) return
     function exitFocusModeOnEscape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       typewriterModeRef.current = false
@@ -1146,7 +1132,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     }
     document.addEventListener('keydown', exitFocusModeOnEscape)
     return () => document.removeEventListener('keydown', exitFocusModeOnEscape)
-  }, [focusMode])
+  }, [focusMode, isMobile, spellcheckDictionaryOpen])
 
   useEffect(() => {
     if (editor) onAnnotationPositionsChange(collectAnnotationPositions(editor))
@@ -1862,11 +1848,241 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     )
   }
 
+  const toolbarLayout = isMobile || focusMode ? 'classic' : preferences.toolbarLayout ?? 'classic'
+  const closeFormatMenu = useCallback(() => setFormatMenuOpen(false), [])
+  const showIllustrationControls = !registeredEditor && editorMode === 'edit' && !onlineActionsDisabled
+  const floatingToolbarRef = useFloatingEditorToolbar({
+    editor,
+    layout: toolbarLayout,
+    contextualEnabled: !textMutationDisabled && !syncBlocked && !settingsOpen && !spellcheckDictionaryOpen
+      && !assetPickerOpen && !glossaryMentionSelection && !spellcheckPopup,
+    hasIllustrationControls: showIllustrationControls && Boolean(activeIllustration),
+    canvasRef: editorCanvasRef,
+    headerRef: editorHeaderRef,
+    closeFormatMenu,
+  })
+
+  const toolbar = (
+    <div
+      key="formatting-toolbar"
+      className="editorToolbar"
+      aria-label={t('documentEditor.toolbar')}
+      onMouseDown={(event) => {
+        if (toolbarLayout !== 'classic' && event.target instanceof Element && event.target.closest('button')) {
+          event.preventDefault()
+        }
+      }}
+    >
+      <div className="formatSelector" ref={formatMenuRef}>
+        <button
+          type="button"
+          className="spaceButton formatSelectorButton"
+          aria-haspopup="menu"
+          aria-expanded={formatMenuOpen}
+          onClick={() => setFormatMenuOpen((isOpen) => !isOpen)}
+          disabled={!editor || textMutationDisabled}
+        >
+          {activeBlockLabel}
+          <Icon name={formatMenuOpen ? 'arrow-up-2' : 'arrow-down-2'} />
+        </button>
+        {formatMenuOpen && (
+          <div className="formatDropdown" role="menu">
+            <button
+              type="button"
+              className={`spaceButton ${editor?.isActive('paragraph') ? 'active' : ''}`}
+              role="menuitem"
+              onClick={() => applyBlockFormat('paragraph')}
+            >
+              {t('documentEditor.paragraph')}
+            </button>
+            {[1, 2, 3].map((level) => (
+              <button
+                key={level}
+                type="button"
+                className={`spaceButton headingOption heading${level} ${editor?.isActive('heading', { level }) ? 'active' : ''}`}
+                role="menuitem"
+                onClick={() => applyBlockFormat(level as 1 | 2 | 3)}
+              >
+                {t('documentEditor.heading', { level })}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <span className="toolbarDivider" />
+      <button
+        type="button"
+        className={`spaceButton ${editor?.isActive('bold') ? 'active' : ''}`}
+        aria-label={t('documentEditor.bold')}
+        title={t('documentEditor.boldShortcut')}
+        onClick={() => editor?.chain().focus().toggleBold().run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().toggleBold().run()}
+      >
+        <Icon name="text-bold-light" />
+      </button>
+      <button
+        type="button"
+        className={`spaceButton ${editor?.isActive('italic') ? 'active' : ''}`}
+        aria-label={t('documentEditor.italic')}
+        title={t('documentEditor.italicShortcut')}
+        onClick={() => editor?.chain().focus().toggleItalic().run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().toggleItalic().run()}
+      >
+        <Icon name="text-italic-light" />
+      </button>
+      <button
+        type="button"
+        className={`spaceButton ${editor?.isActive('strike') ? 'active' : ''}`}
+        aria-label={t('documentEditor.strikethrough')}
+        title={t('documentEditor.strikethrough')}
+        onClick={() => editor?.chain().focus().toggleStrike().run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().toggleStrike().run()}
+      >
+        <Icon name="text-cross-light" />
+      </button>
+      <span className="toolbarDivider" />
+      <button
+        type="button"
+        className={`spaceButton toolbarIconButton ${editor?.isActive({ textAlign: 'left' }) ? 'active' : ''}`}
+        aria-label={t('documentEditor.alignLeft')}
+        title={t('documentEditor.alignLeftShortcut')}
+        onClick={() => editor?.chain().focus().setTextAlign('left').run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().setTextAlign('left').run()}
+      >
+        <Icon name="mingcute-align-left-line" className="mingcuteToolbarIcon" />
+      </button>
+      <button
+        type="button"
+        className={`spaceButton toolbarIconButton ${editor?.isActive({ textAlign: 'center' }) ? 'active' : ''}`}
+        aria-label={t('documentEditor.alignCenter')}
+        title={t('documentEditor.alignCenterShortcut')}
+        onClick={() => editor?.chain().focus().setTextAlign('center').run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().setTextAlign('center').run()}
+      >
+        <Icon name="mingcute-align-center-line" className="mingcuteToolbarIcon" />
+      </button>
+      <button
+        type="button"
+        className={`spaceButton toolbarIconButton ${editor?.isActive({ textAlign: 'right' }) ? 'active' : ''}`}
+        aria-label={t('documentEditor.alignRight')}
+        title={t('documentEditor.alignRightShortcut')}
+        onClick={() => editor?.chain().focus().setTextAlign('right').run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().setTextAlign('right').run()}
+      >
+        <Icon name="mingcute-align-right-line" className="mingcuteToolbarIcon" />
+      </button>
+      <span className="toolbarDivider" />
+      <button
+        type="button"
+        className="spaceButton toolbarIconButton"
+        aria-label={t('documentEditor.insertSceneBreak')}
+        title={t('documentEditor.insertSceneBreakLead')}
+        onClick={() => editor?.chain().focus().insertSceneBreak().run()}
+        disabled={textMutationDisabled || !editor?.can().chain().focus().insertSceneBreak().run()}
+      >
+        <Icon name="mingcute-asterisk-line" className="mingcuteToolbarIcon" />
+      </button>
+      {!registeredEditor && <button
+        type="button"
+        className="spaceButton toolbarIconButton"
+        aria-label={t('documentEditor.insertIllustration')}
+        title={t('documentEditor.insertIllustration')}
+        onClick={() => setAssetPickerOpen(true)}
+        disabled={!editor || assetUploading || editorMode === 'view' || onlineActionsDisabled}
+      >
+        <Icon name="gallery-light" />
+      </button>}
+      <button
+        type="button"
+        className="spaceButton toolbarIconButton"
+        aria-label={t('documentEditor.addComment')}
+        title={t('documentEditor.addComment')}
+        onClick={startAnnotation}
+        disabled={
+          !editor
+          || editorMode === 'view'
+          || onlineActionsDisabled
+          || editor.state.selection.empty
+        }
+      >
+        <Icon name="chat-line-light" />
+      </button>
+      {!registeredEditor && <button
+        type="button"
+        className="spaceButton toolbarIconButton"
+        aria-label={t('glossaryInspector.linkSelection')}
+        title={t('glossaryInspector.linkSelection')}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={startGlossaryMention}
+        disabled={!canLinkGlossarySelection}
+      >
+        <Icon name="mynaui-book-plus" />
+      </button>}
+      <span className="toolbarDivider" />
+      <button
+        type="button"
+        className="spaceButton toolbarIconButton"
+        aria-label={t('documentEditor.undo')}
+        title={t('documentEditor.undoShortcut')}
+        onClick={undo}
+        disabled={!canUndo}
+      >
+        <Icon name="mingcute-back-2-line" className="mingcuteToolbarIcon" />
+      </button>
+      <button
+        type="button"
+        className="spaceButton toolbarIconButton"
+        aria-label={t('documentEditor.redo')}
+        title={t('documentEditor.redoShortcut')}
+        onClick={redo}
+        disabled={!canRedo}
+      >
+        <Icon name="mingcute-forward-2-line" className="mingcuteToolbarIcon" />
+      </button>
+    </div>
+  )
+
+  const illustrationControls = showIllustrationControls && activeIllustration && (
+    <div className="illustrationControls" aria-label={t('documentEditor.illustrationSettings')}>
+      <label>
+        <span>{t('documentEditor.altText')}</span>
+        <input
+          value={activeIllustration.alt}
+          maxLength={500}
+          onChange={(event) => updateIllustration({ alt: event.target.value })}
+          onBlur={() => void saveIllustrationMetadata()}
+        />
+      </label>
+      <label>
+        <span>{t('documentEditor.caption')}</span>
+        <input
+          value={activeIllustration.caption}
+          maxLength={2000}
+          onChange={(event) => updateIllustration({ caption: event.target.value })}
+          onBlur={() => void saveIllustrationMetadata()}
+        />
+      </label>
+      <div className="illustrationAlignment" aria-label={t('documentEditor.illustrationAlignment')}>
+        {(['left', 'center', 'right'] as const).map((alignment) => (
+          <button
+            key={alignment}
+            type="button"
+            className={`spaceButton ${activeIllustration.alignment === alignment ? 'active' : ''}`}
+            aria-label={t(`documentEditor.alignIllustration${alignment[0].toUpperCase()}${alignment.slice(1)}`)}
+            onClick={() => updateIllustration({ alignment })}
+          >
+            {alignment === 'left' ? <AlignLeftIcon /> : alignment === 'center' ? <AlignCenterIcon /> : <AlignRightIcon />}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <main
-      className={`editorPanel ${!registeredEditor && editorMode === 'edit' && activeIllustration ? 'hasIllustrationControls' : ''} ${illustrationResizeAllowed ? 'illustrationResizeEnabled' : ''} ${focusMode ? 'focusMode' : ''} ${typewriterMode ? 'typewriterMode' : ''}`}
+      className={`editorPanel ${toolbarLayout !== 'classic' ? `editorToolbarLayout-${toolbarLayout}` : ''} ${illustrationControls ? 'hasIllustrationControls' : ''} ${illustrationResizeAllowed ? 'illustrationResizeEnabled' : ''} ${focusMode ? 'focusMode' : ''} ${typewriterMode ? 'typewriterMode' : ''}`}
     >
-      <header className="editorDocumentHeader">
+      <header className="editorDocumentHeader" ref={editorHeaderRef}>
         <button
           type="button"
           className={`editorMobileContentsButton spaceButton ${contentsOpen ? 'active' : ''}`}
@@ -1917,9 +2133,6 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
             />
           )}
         </div>
-        <div className="editorHeaderPlaceholders">
-          {!registeredEditor && <button type="button" className="editorShareButton spaceButton" onClick={onShare} disabled={onlineActionsDisabled}><Icon name="share-light" />{t('documentEditor.share')}</button>}
-        </div>
         <button
           type="button"
           className={`editorMobileActionsButton spaceButton ${mobileActionsOpen ? 'active' : ''}`}
@@ -1932,328 +2145,26 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         </button>
       </header>
 
-      <div className="editorToolbar" aria-label={t('documentEditor.toolbar')}>
-        <div className="formatSelector" ref={formatMenuRef}>
-          <button
-            type="button"
-            className="spaceButton formatSelectorButton"
-            aria-haspopup="menu"
-            aria-expanded={formatMenuOpen}
-            onClick={() => setFormatMenuOpen((isOpen) => !isOpen)}
-            disabled={!editor || textMutationDisabled}
-          >
-            {activeBlockLabel}
-            <Icon name={formatMenuOpen ? 'arrow-up-2' : 'arrow-down-2'} />
-          </button>
-          {formatMenuOpen && (
-            <div className="formatDropdown" role="menu">
-              <button
-                type="button"
-                className={`spaceButton ${editor?.isActive('paragraph') ? 'active' : ''}`}
-                role="menuitem"
-                onClick={() => applyBlockFormat('paragraph')}
-              >
-                {t('documentEditor.paragraph')}
-              </button>
-              {[1, 2, 3].map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  className={`spaceButton headingOption heading${level} ${editor?.isActive('heading', { level }) ? 'active' : ''}`}
-                  role="menuitem"
-                  onClick={() => applyBlockFormat(level as 1 | 2 | 3)}
-                >
-                  {t('documentEditor.heading', { level })}
-                </button>
-              ))}
-            </div>
-          )}
+      {/* Keep the floating wrapper's inline position and inert state on its own DOM node. */}
+      {toolbarLayout === 'classic' ? toolbar : (
+        <div key="floating-controls" className="editorFloatingControls" ref={floatingToolbarRef}>
+          {illustrationControls}
+          {toolbar}
         </div>
-        <span className="toolbarDivider" />
-        <button
-          type="button"
-          className={`spaceButton ${editor?.isActive('bold') ? 'active' : ''}`}
-          aria-label={t('documentEditor.bold')}
-          title={t('documentEditor.boldShortcut')}
-          onClick={() => editor?.chain().focus().toggleBold().run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().toggleBold().run()}
-        >
-          <Icon name="text-bold-light" />
-        </button>
-        <button
-          type="button"
-          className={`spaceButton ${editor?.isActive('italic') ? 'active' : ''}`}
-          aria-label={t('documentEditor.italic')}
-          title={t('documentEditor.italicShortcut')}
-          onClick={() => editor?.chain().focus().toggleItalic().run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().toggleItalic().run()}
-        >
-          <Icon name="text-italic-light" />
-        </button>
-        <button
-          type="button"
-          className={`spaceButton ${editor?.isActive('strike') ? 'active' : ''}`}
-          aria-label={t('documentEditor.strikethrough')}
-          title={t('documentEditor.strikethrough')}
-          onClick={() => editor?.chain().focus().toggleStrike().run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().toggleStrike().run()}
-        >
-          <Icon name="text-cross-light" />
-        </button>
-        <span className="toolbarDivider" />
-        <button
-          type="button"
-          className={`spaceButton toolbarIconButton ${editor?.isActive({ textAlign: 'left' }) ? 'active' : ''}`}
-          aria-label={t('documentEditor.alignLeft')}
-          title={t('documentEditor.alignLeftShortcut')}
-          onClick={() => editor?.chain().focus().setTextAlign('left').run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().setTextAlign('left').run()}
-        >
-          <Icon name="mingcute-align-left-line" className="mingcuteToolbarIcon" />
-        </button>
-        <button
-          type="button"
-          className={`spaceButton toolbarIconButton ${editor?.isActive({ textAlign: 'center' }) ? 'active' : ''}`}
-          aria-label={t('documentEditor.alignCenter')}
-          title={t('documentEditor.alignCenterShortcut')}
-          onClick={() => editor?.chain().focus().setTextAlign('center').run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().setTextAlign('center').run()}
-        >
-          <Icon name="mingcute-align-center-line" className="mingcuteToolbarIcon" />
-        </button>
-        <button
-          type="button"
-          className={`spaceButton toolbarIconButton ${editor?.isActive({ textAlign: 'right' }) ? 'active' : ''}`}
-          aria-label={t('documentEditor.alignRight')}
-          title={t('documentEditor.alignRightShortcut')}
-          onClick={() => editor?.chain().focus().setTextAlign('right').run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().setTextAlign('right').run()}
-        >
-          <Icon name="mingcute-align-right-line" className="mingcuteToolbarIcon" />
-        </button>
-        <span className="toolbarDivider" />
-        <button
-          type="button"
-          className="spaceButton toolbarIconButton"
-          aria-label={t('documentEditor.insertSceneBreak')}
-          title={t('documentEditor.insertSceneBreakLead')}
-          onClick={() => editor?.chain().focus().insertSceneBreak().run()}
-          disabled={textMutationDisabled || !editor?.can().chain().focus().insertSceneBreak().run()}
-        >
-          <Icon name="mingcute-asterisk-line" className="mingcuteToolbarIcon" />
-        </button>
-        {!registeredEditor && <button
-          type="button"
-          className="spaceButton toolbarIconButton"
-          aria-label={t('documentEditor.insertIllustration')}
-          title={t('documentEditor.insertIllustration')}
-          onClick={() => setAssetPickerOpen(true)}
-          disabled={!editor || assetUploading || editorMode === 'view' || onlineActionsDisabled}
-        >
-          <Icon name="gallery-light" />
-        </button>}
-        {!registeredEditor && <StorageImagePickerDialog open={assetPickerOpen} onClose={() => setAssetPickerOpen(false)} onSelect={(item) => void selectStoredIllustration(item)} onUpload={() => { setAssetPickerOpen(false); assetInputRef.current?.click() }} />}
-        <button
-          type="button"
-          className="spaceButton toolbarIconButton"
-          aria-label={t('documentEditor.addComment')}
-          title={t('documentEditor.addComment')}
-          onClick={startAnnotation}
-          disabled={
-            !editor
-            || editorMode === 'view'
-            || onlineActionsDisabled
-            || editor.state.selection.empty
-          }
-        >
-          <Icon name="chat-line-light" />
-        </button>
-        {!registeredEditor && <button
-          type="button"
-          className="spaceButton toolbarIconButton"
-          aria-label={t('glossaryInspector.linkSelection')}
-          title={t('glossaryInspector.linkSelection')}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={startGlossaryMention}
-          disabled={!canLinkGlossarySelection}
-        >
-          <Icon name="mynaui-book-plus" />
-        </button>}
-        {!registeredEditor && <input
-          ref={assetInputRef}
-          className="editorAssetInput"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(event) => void uploadIllustration(event.target.files?.[0])}
-        />}
-        <span className="toolbarDivider" />
-        <button
-          type="button"
-          className="spaceButton toolbarIconButton"
-          aria-label={t('documentEditor.undo')}
-          title={t('documentEditor.undoShortcut')}
-          onClick={undo}
-          disabled={!canUndo}
-        >
-          <Icon name="mingcute-back-2-line" className="mingcuteToolbarIcon" />
-        </button>
-        <button
-          type="button"
-          className="spaceButton toolbarIconButton"
-          aria-label={t('documentEditor.redo')}
-          title={t('documentEditor.redoShortcut')}
-          onClick={redo}
-          disabled={!canRedo}
-        >
-          <Icon name="mingcute-forward-2-line" className="mingcuteToolbarIcon" />
-        </button>
-        <span className="editorToolbarSpacer" />
-        <button
-          type="button"
-          className={`spaceButton editorModeButton ${editorMode === 'view' ? 'active' : ''}`}
-          aria-label={t(editorMode === 'edit' ? 'documentEditor.switchToView' : 'documentEditor.switchToEdit')}
-          title={t(editorMode === 'edit' ? 'documentEditor.viewMode' : 'documentEditor.editMode')}
-          onClick={() => void toggleEditorMode()}
-          disabled={!editor || onlineActionsDisabled}
-        >
-          <Icon name={editorMode === 'edit' ? 'eye-light' : 'edit-light'} />
-          <span>{t(editorMode === 'edit' ? 'documentEditor.view' : 'documentEditor.edit')}</span>
-        </button>
-        <div className="editorSettings" ref={settingsRef}>
-          <button
-            type="button"
-            className={`spaceButton toolbarIconButton ${settingsOpen ? 'active' : ''}`}
-            aria-label={t('documentEditor.settings')}
-            aria-haspopup="dialog"
-            aria-expanded={settingsOpen}
-            title={t('documentEditor.settings')}
-            onClick={() => setSettingsOpen((isOpen) => !isOpen)}
-            disabled={onlineActionsDisabled}
-          >
-            <Icon name="settings-light" />
-          </button>
-          {settingsOpen && !isMobile && (
-            <div className="editorSettingsPopover" role="dialog" aria-label={t('documentEditor.settings')}>
-              <header>
-                <strong>{t('documentEditor.settings')}</strong>
-              </header>
-              <label className="editorSettingRow">
-                <span>
-                  <strong>{t('documentEditor.fontSize')}</strong>
-                  <small>{t('documentEditor.fontSizeLead')}</small>
-                </span>
-                <CustomSelect
-                  value={preferences.fontSize}
-                  onChange={(event) => updatePreferences({ fontSize: Number(event.target.value) })}
-                >
-                  {[14, 16, 18, 20, 22, 24].map((size) => (
-                    <option key={size} value={size}>{t('documentEditor.fontSizeOption', { size })}</option>
-                  ))}
-                </CustomSelect>
-              </label>
-              <label className="editorSettingToggle">
-                <span>
-                  <strong>{t('documentEditor.smartQuotes')}</strong>
-                  <small>{t('documentEditor.smartQuotesLead')}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={preferences.smartQuotes}
-                  onChange={(event) => updatePreferences({ smartQuotes: event.target.checked })}
-                />
-              </label>
-              <label className="editorSettingRow nested">
-                <span>
-                  <strong>{t('documentEditor.quoteStyle')}</strong>
-                </span>
-                <CustomSelect
-                  value={preferences.quoteStyle}
-                  disabled={!preferences.smartQuotes}
-                  onChange={(event) =>
-                    updatePreferences({
-                      quoteStyle: event.target.value as EditorPreferences['quoteStyle'],
-                    })
-                  }
-                >
-                  <option value="guillemets">«…»</option>
-                  <option value="curly">“…”</option>
-                </CustomSelect>
-              </label>
-              <label className="editorSettingToggle">
-                <span>
-                  <strong>{t('documentEditor.capitalize')}</strong>
-                  <small>{t('documentEditor.capitalizeLead')}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={preferences.autoCapitalize}
-                  onChange={(event) => updatePreferences({ autoCapitalize: event.target.checked })}
-                />
-              </label>
-              <label className="editorSettingToggle">
-                <span>
-                  <strong>{t('documentEditor.autoReplace')}</strong>
-                  <small>{t('documentEditor.autoReplaceLead')}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={preferences.autoReplace}
-                  onChange={(event) => updatePreferences({ autoReplace: event.target.checked })}
-                />
-              </label>
-              <label className="editorSettingToggle">
-                <span>
-                  <strong>{t('spellcheck.setting')}</strong>
-                  <small>{t('spellcheck.settingLead')}</small>
-                  {preferences.spellcheckEnabled && (
-                    <small className={`spellcheckSettingStatus ${spellcheckStatus}`}>
-                      {t(`spellcheck.status.${spellcheckStatus}`)}
-                    </small>
-                  )}
-                </span>
-                <input
-                  type="checkbox"
-                  checked={preferences.spellcheckEnabled}
-                  onChange={(event) => updatePreferences({ spellcheckEnabled: event.target.checked })}
-                />
-              </label>
-              {preferences.spellcheckEnabled && (
-                <label className="editorSettingRow nested">
-                  <span>
-                    <strong>{t('spellcheck.dictionary')}</strong>
-                    <small>{t('spellcheck.dictionaryLead')}</small>
-                  </span>
-                  <CustomSelect
-                    value={preferences.spellcheckDictionary}
-                    onChange={(event) => updatePreferences({
-                      spellcheckDictionary: event.target.value as EditorPreferences['spellcheckDictionary'],
-                    })}
-                  >
-                    <option value="ru">{t('spellcheck.dictionaries.ru')}</option>
-                    <option value="en-US">{t('spellcheck.dictionaries.enUs')}</option>
-                    <option value="en-GB">{t('spellcheck.dictionaries.enGb')}</option>
-                  </CustomSelect>
-                </label>
-              )}
-              {preferences.spellcheckEnabled && !registeredEditor && (
-                <div className="editorSettingAction">
-                  <button
-                    type="button"
-                    className="spaceButton"
-                    disabled={!spellcheckLexicon || spellcheckStatus !== 'ready'}
-                    onClick={() => {
-                      setSettingsOpen(false)
-                      setSpellcheckDictionaryOpen(true)
-                    }}
-                  >
-                    {t('spellcheck.manageDictionary')}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+      )}
+      {!registeredEditor && <StorageImagePickerDialog
+        open={assetPickerOpen}
+        onClose={() => setAssetPickerOpen(false)}
+        onSelect={(item) => void selectStoredIllustration(item)}
+        onUpload={() => { setAssetPickerOpen(false); assetInputRef.current?.click() }}
+      />}
+      {!registeredEditor && <input
+        ref={assetInputRef}
+        className="editorAssetInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(event) => void uploadIllustration(event.target.files?.[0])}
+      />}
 
       {isMobile && settingsOpen && (
         <MobileEditorSettingsDialog
@@ -2467,41 +2378,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         )}
       />
 
-      {!registeredEditor && editorMode === 'edit' && activeIllustration && !onlineActionsDisabled && (
-        <div className="illustrationControls" aria-label={t('documentEditor.illustrationSettings')}>
-          <label>
-            <span>{t('documentEditor.altText')}</span>
-            <input
-              value={activeIllustration.alt}
-              maxLength={500}
-              onChange={(event) => updateIllustration({ alt: event.target.value })}
-              onBlur={() => void saveIllustrationMetadata()}
-            />
-          </label>
-          <label>
-            <span>{t('documentEditor.caption')}</span>
-            <input
-              value={activeIllustration.caption}
-              maxLength={2000}
-              onChange={(event) => updateIllustration({ caption: event.target.value })}
-              onBlur={() => void saveIllustrationMetadata()}
-            />
-          </label>
-          <div className="illustrationAlignment" aria-label={t('documentEditor.illustrationAlignment')}>
-            {(['left', 'center', 'right'] as const).map((alignment) => (
-              <button
-                key={alignment}
-                type="button"
-                className={`spaceButton ${activeIllustration.alignment === alignment ? 'active' : ''}`}
-                aria-label={t(`documentEditor.alignIllustration${alignment[0].toUpperCase()}${alignment.slice(1)}`)}
-                onClick={() => updateIllustration({ alignment })}
-              >
-                {alignment === 'left' ? <AlignLeftIcon /> : alignment === 'center' ? <AlignCenterIcon /> : <AlignRightIcon />}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {toolbarLayout === 'classic' && illustrationControls}
 
       {isMobile
         && !focusMode
@@ -2640,12 +2517,41 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
       />
 
       <footer className="editorStatusBar">
-        <div>
+        <div className="editorStatusCounts">
           <span>{t('documentEditor.words', { count: wordCount, formatted: new Intl.NumberFormat(i18n.resolvedLanguage ?? 'en').format(wordCount) })}</span>
           <span>{t('documentEditor.characters', { count: characterCount, formatted: new Intl.NumberFormat(i18n.resolvedLanguage ?? 'en').format(characterCount) })}</span>
           <span>{t('documentEditor.authorSheets', { formatted: new Intl.NumberFormat(i18n.resolvedLanguage ?? 'en', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(authorSheets) })}</span>
         </div>
-        <button type="button" className="spaceButton" onClick={enterFocusMode}><Icon name="eye-scan-light" /> {t('documentEditor.focus')}</button>
+        <div className="editorStatusActions">
+          <button type="button" className="spaceButton" aria-label={t('documentEditor.focus')} onClick={enterFocusMode}>
+            <Icon name="eye-scan-light" />
+            <span>{t('documentEditor.focus')}</span>
+          </button>
+          <span className="editorStatusDivider" aria-hidden="true" />
+          <button
+            type="button"
+            className={`spaceButton ${editorMode === 'view' ? 'active' : ''}`}
+            aria-label={t(editorMode === 'edit' ? 'documentEditor.switchToView' : 'documentEditor.switchToEdit')}
+            title={t(editorMode === 'edit' ? 'documentEditor.viewMode' : 'documentEditor.editMode')}
+            onClick={() => void toggleEditorMode()}
+            disabled={!editor || onlineActionsDisabled}
+          >
+            <Icon name={editorMode === 'edit' ? 'eye-light' : 'edit-light'} />
+            <span>{t(editorMode === 'edit' ? 'documentEditor.view' : 'documentEditor.edit')}</span>
+          </button>
+          <span className="editorStatusDivider" aria-hidden="true" />
+          <button
+            type="button"
+            className={`spaceButton ${settingsOpen || spellcheckDictionaryOpen ? 'active' : ''}`}
+            aria-label={t('documentEditor.settings')}
+            aria-haspopup="dialog"
+            title={t('documentEditor.settings')}
+            onClick={() => setSettingsOpen(true)}
+            disabled={onlineActionsDisabled}
+          >
+            <Icon name="settings-light" />
+          </button>
+        </div>
       </footer>
 
       {spellcheckPopup && preferences.spellcheckEnabled && editorMode === 'edit' && (
@@ -2665,11 +2571,29 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         />
       )}
 
-      {spellcheckDictionaryOpen && spellcheckLexicon && (
+      {!isMobile && (settingsOpen || spellcheckDictionaryOpen) && (
+        <EditorSettingsDialog
+          initialSection={spellcheckDictionaryOpen ? 'dictionary' : 'interface'}
+          manuscriptId={manuscript.id}
+          preferences={preferences}
+          readOnly={onlineActionsDisabled}
+          canManageDictionary={!registeredEditor}
+          spellcheckStatus={spellcheckStatus}
+          lexicon={spellcheckLexicon}
+          onPreferencesChange={updatePreferences}
+          onLexiconChange={(lexicon) => applySpellcheckLexicon(lexicon).catch(handleSpellcheckError)}
+          onClose={() => {
+            setSettingsOpen(false)
+            setSpellcheckDictionaryOpen(false)
+          }}
+          onError={onError}
+        />
+      )}
+
+      {isMobile && spellcheckDictionaryOpen && spellcheckLexicon && (
         <SpellcheckDictionaryDialog
           manuscriptId={manuscript.id}
           lexicon={spellcheckLexicon}
-          dictionary={preferences.spellcheckDictionary}
           online={connectionState === 'online'}
           onChange={(lexicon) => {
             void applySpellcheckLexicon(lexicon).catch(handleSpellcheckError)

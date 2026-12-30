@@ -2,14 +2,16 @@ import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import type { EditorPreferences } from './EditorPreferences'
 
+type SmartTypingPreferences = Pick<EditorPreferences, 'smartQuotes' | 'quoteStyle' | 'autoCapitalize' | 'autoReplace'>
+
 type SmartTypingOptions = {
-  preferences: EditorPreferences
+  preferences: SmartTypingPreferences
 }
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     smartTyping: {
-      setSmartTypingPreferences: (preferences: EditorPreferences) => ReturnType
+      setSmartTypingPreferences: (preferences: SmartTypingPreferences) => ReturnType
     }
   }
 }
@@ -19,7 +21,7 @@ const quotePairs = {
   curly: ['“', '”'],
 } as const
 
-const smartTypingPluginKey = new PluginKey<EditorPreferences>('smartTyping')
+const smartTypingPluginKey = new PluginKey<SmartTypingPreferences>('smartTyping')
 
 function shouldCapitalize(before: string) {
   return /^\s*$/u.test(before) || /[.!?][”»"'’)\]]?\s+$/u.test(before)
@@ -31,13 +33,10 @@ export const SmartTyping = Extension.create<SmartTypingOptions>({
   addOptions() {
     return {
       preferences: {
-        fontSize: 16,
         smartQuotes: false,
         quoteStyle: 'guillemets',
         autoCapitalize: false,
         autoReplace: false,
-        spellcheckEnabled: false,
-        spellcheckDictionary: 'ru',
       },
     }
   },

@@ -697,6 +697,7 @@ def editor_workspace_preferences(request):
         "autoReplace",
         "spellcheckEnabled",
         "spellcheckDictionary",
+        "toolbarLayout",
     }
     if not payload or not set(payload).issubset(allowed):
         return _json({"error": "editor_preferences_invalid"}, status=400)
@@ -714,6 +715,10 @@ def editor_workspace_preferences(request):
         choice[0] for choice in EditorPreference.SPELLCHECK_DICTIONARY_CHOICES
     }:
         return _json({"error": "editor_spellcheck_dictionary_invalid"}, status=400)
+    if "toolbarLayout" in payload and payload["toolbarLayout"] not in (
+        choice[0] for choice in EditorPreference.TOOLBAR_LAYOUT_CHOICES
+    ):
+        return _json({"error": "editor_preferences_invalid"}, status=400)
     if preferences is None:
         preferences = EditorPreference(user=request.user)
     mapping = {
@@ -724,6 +729,7 @@ def editor_workspace_preferences(request):
         "autoReplace": "auto_replace",
         "spellcheckEnabled": "spellcheck_enabled",
         "spellcheckDictionary": "spellcheck_dictionary",
+        "toolbarLayout": "toolbar_layout",
     }
     fields = []
     for payload_name, model_name in mapping.items():

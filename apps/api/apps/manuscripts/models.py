@@ -1406,6 +1406,14 @@ class EditorPreference(models.Model):
         (QUOTE_STYLE_GUILLEMETS, "Guillemets"),
         (QUOTE_STYLE_CURLY, "Curly quotes"),
     ]
+    TOOLBAR_LAYOUT_CLASSIC = "classic"
+    TOOLBAR_LAYOUT_BOTTOM = "bottom"
+    TOOLBAR_LAYOUT_CONTEXTUAL = "contextual"
+    TOOLBAR_LAYOUT_CHOICES = [
+        (TOOLBAR_LAYOUT_CLASSIC, "Classic"),
+        (TOOLBAR_LAYOUT_BOTTOM, "Bottom"),
+        (TOOLBAR_LAYOUT_CONTEXTUAL, "Contextual"),
+    ]
     SPELLCHECK_DICTIONARY_RU = "ru"
     SPELLCHECK_DICTIONARY_EN_US = "en-US"
     SPELLCHECK_DICTIONARY_EN_GB = "en-GB"
@@ -1434,6 +1442,11 @@ class EditorPreference(models.Model):
         max_length=5,
         choices=SPELLCHECK_DICTIONARY_CHOICES,
         default=SPELLCHECK_DICTIONARY_RU,
+    )
+    toolbar_layout = models.CharField(
+        max_length=10,
+        choices=TOOLBAR_LAYOUT_CHOICES,
+        default=TOOLBAR_LAYOUT_CLASSIC,
     )
     updated_at = models.DateTimeField(auto_now=True)
 

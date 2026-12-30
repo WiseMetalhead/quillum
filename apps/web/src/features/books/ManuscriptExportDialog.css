@@ -466,10 +466,6 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   color: var(--color-action-primary);
 }
 
-.inspectorRail .editorExportButton {
-  margin-top: auto;
-}
-
 @media (min-width: 521px) {
   .exportDialogBody {
     gap: 18px;

@@ -2,6 +2,8 @@
 @import "./EditorScaffold.css";
 @import "./BookNavigator.css";
 @import "./DocumentEditor.css";
+@import "./EditorFloatingToolbar.css";
+@import "./EditorSettingsDialog.css";
 @import "./InspectorShared.css";
 @import "./VersionsPanel.css";
 @import "./CommentsPanel.css";

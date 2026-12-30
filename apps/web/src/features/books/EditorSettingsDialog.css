@@ -1,0 +1,325 @@
+.standardActionDialog.editorSettingsDialog {
+  width: min(100%, 880px);
+  height: min(620px, calc(100dvh - 48px));
+}
+
+.editorSettingsDialog > header h2 {
+  margin-bottom: 0;
+}
+
+.editorSettingsDialog > .standardDialogContent {
+  overflow: hidden;
+}
+
+.editorSettingsLayout {
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(148px, 26%, 216px) minmax(0, 1fr);
+}
+
+.editorSettingsNavigation {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding: 16px 12px;
+  border-right: 1px solid var(--color-border);
+}
+
+.editorSettingsNavigation > button {
+  min-height: 40px;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-text-secondary-strong);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-title);
+  text-align: left;
+  cursor: pointer;
+}
+
+.editorSettingsNavigation > button > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.editorSettingsNavigation > button:hover {
+  background: var(--color-surface-hover);
+}
+
+.editorSettingsNavigation > button[aria-selected="true"] {
+  color: var(--color-action-primary-hover);
+  background: var(--color-action-surface);
+  font-weight: var(--text-weight-semibold);
+}
+
+.editorSettingsNavigation > button:focus-visible,
+.editorSettingsPanel:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.editorSettingsPanel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px;
+  scrollbar-gutter: stable;
+}
+
+.editorSettingsGroup + .editorSettingsGroup {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.editorSettingsGroup h3 {
+  margin: 0 0 4px;
+  color: var(--color-text-primary);
+  font-size: var(--text-size-section);
+  line-height: var(--text-line-heading);
+}
+
+.editorSettingRow {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.editorSettingRow + .editorSettingRow:not(.nested) {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.editorSettingRow.nested {
+  padding-top: 4px;
+  padding-left: 14px;
+}
+
+.editorSettingRow > span {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.editorSettingRow strong {
+  color: var(--color-text-secondary-strong);
+  font-size: var(--text-size-title);
+  line-height: var(--text-line-title);
+}
+
+.editorSettingRow small,
+.editorSettingsDictionary > p {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-body);
+}
+
+.editorSettingRow .customSelectButton {
+  width: clamp(108px, 15vw, 154px);
+  min-height: 34px;
+}
+
+.editorSettingRow input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin: 0 4px 0 0;
+  padding: 0;
+  accent-color: var(--color-action-primary);
+  cursor: pointer;
+}
+
+.editorSettingRow input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+.editorSettingsDictionary > p {
+  margin: 0 0 12px;
+}
+
+.editorSettingsDictionary .spellcheckDictionaryBody {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+.editorSettingsDictionary .spellcheckDictionaryColumns {
+  flex: none;
+}
+
+.editorSettingsDictionary :is(.spellcheckWordList, .spellcheckGlossaryTerms) {
+  max-height: 220px;
+}
+
+@media (width <= 680px) {
+  .editorSettingsPanel {
+    padding: 16px;
+  }
+
+  .editorSettingsDictionary .spellcheckDictionaryColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.editorToolbarCards {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.editorToolbarCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary-strong);
+  cursor: pointer;
+}
+
+.editorToolbarCard:has(input:checked) {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-surface);
+}
+
+.editorToolbarCard:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.editorToolbarCard:has(input:disabled) {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.editorToolbarCardLabel {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-title);
+}
+
+.editorToolbarCardLabel > input {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-action-primary);
+}
+
+.editorToolbarCardLabel > input:focus {
+  outline: none;
+}
+
+.editorToolbarCardLabel > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editorToolbarPreview {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.65;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 5px;
+  background: var(--color-canvas-subtle);
+}
+
+.editorToolbarPreview::before,
+.editorToolbarPreview::after {
+  position: absolute;
+  content: '';
+}
+
+.editorToolbarPreview::before {
+  inset: 12% 0 auto;
+  border-top: 1px solid var(--color-border);
+}
+
+.editorToolbarPreview::after {
+  inset: 12% auto 0 19%;
+  border-left: 1px solid var(--color-border);
+}
+
+.editorToolbarPreviewTitle {
+  position: absolute;
+  inset: 21% 33% auto 42%;
+  height: 4%;
+  border-radius: 2px;
+  background: var(--color-text-muted);
+}
+
+.editorToolbarPreviewText {
+  position: absolute;
+  inset: 41% 10% auto 27%;
+  height: 46%;
+  opacity: .48;
+  background: repeating-linear-gradient(to bottom, var(--color-text-muted) 0 5%, transparent 5% 21%);
+}
+
+.editorToolbarPreviewBar {
+  position: absolute;
+  inset: 30% 14% auto 30%;
+  height: 9%;
+  border: 1px solid var(--color-action-border);
+  border-radius: 3px;
+  background: var(--color-action-surface-strong);
+}
+
+.editorToolbarPreview-bottom .editorToolbarPreviewBar {
+  top: 82%;
+}
+
+.editorToolbarPreview-contextual .editorToolbarPreviewBar {
+  inset: 48% 26% auto 35%;
+}
+
+.editorToolbarPreview-contextual .editorToolbarPreviewBar::after {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 8%;
+  width: 75%;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--color-action-surface-strong);
+  content: '';
+}
+
+@media (width <= 650px) {
+  .editorToolbarCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorToolbarCard {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .editorToolbarPreview {
+    width: 40%;
+    flex: 0 0 auto;
+  }
+}

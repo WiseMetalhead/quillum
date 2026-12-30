@@ -689,6 +689,30 @@ class ManuscriptExport(models.Model):
         ]
 
 
+class ManuscriptExportProfile(models.Model):
+    NAME_MAX_LENGTH = 120
+
+    manuscript = models.ForeignKey(
+        Manuscript,
+        on_delete=models.CASCADE,
+        related_name="export_profiles",
+    )
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    name = models.CharField(max_length=NAME_MAX_LENGTH)
+    format_key = models.CharField(max_length=16)
+    options = models.JSONField(default=dict)
+    selected_item_ids = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["name", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["manuscript", "name"],
+                name="unique_manuscript_export_profile_name",
+            ),
+        ]
+
+
 class ManuscriptWritingDay(models.Model):
     manuscript = models.ForeignKey(
         Manuscript,

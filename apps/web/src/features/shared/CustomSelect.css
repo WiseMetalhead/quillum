@@ -133,6 +133,19 @@ button.customSelectOption {
   white-space: nowrap;
 }
 
+.customSelectOption small {
+  display: block;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-regular);
+  text-overflow: ellipsis;
+}
+
+.customSelectOption small:empty {
+  display: none;
+}
+
 .customSelectOption > svg {
   width: 18px;
   height: 18px;

@@ -27,6 +27,22 @@ export type ManuscriptExportPlan = {
   defaultSelectedItemIds: string[]
   tree: ManuscriptExportTreeNode[]
   statuses: ManuscriptExportPlanStatus[]
+  profiles: ManuscriptExportProfile[]
+}
+
+export type ManuscriptExportSettings = {
+  format: ManuscriptExportFormat
+  selectedItemIds: string[]
+  includeTitlePage: boolean
+  includeAuthorInfoPage: boolean
+  includeIllustrations: boolean
+  language: string
+}
+
+export type ManuscriptExportProfile = ManuscriptExportSettings & {
+  id: string
+  name: string
+  unavailableItemCount: number
 }
 
 export type ManuscriptExportJob = {

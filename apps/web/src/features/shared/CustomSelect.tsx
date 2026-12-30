@@ -25,6 +25,7 @@ type NativeSelectProps = SelectHTMLAttributes<HTMLSelectElement>
 export type CustomSelectProps = Omit<NativeSelectProps, 'multiple' | 'size'> & {
   children: ReactNode
   onChange?: ChangeEventHandler<HTMLSelectElement>
+  describeOption?: (value: string) => string | undefined
 }
 
 type SelectOption = {
@@ -82,6 +83,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
   {
     children,
     className = '',
+    describeOption,
     disabled = false,
     id,
     name,
@@ -355,7 +357,10 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
               }}
               onClick={() => selectValue(option.value)}
             >
-              <span>{option.label}</span>
+              <span>
+                {option.label}
+                {describeOption && <small>{describeOption(option.value)}</small>}
+              </span>
               {option.value === selectedValue && <Icon name="check-circle-1-light" />}
             </button>
           ))}

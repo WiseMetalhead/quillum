@@ -14,7 +14,7 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.http import FileResponse, JsonResponse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from docx import Document as DocxDocument
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
@@ -33,7 +33,14 @@ from .metadata import (
     InvalidManuscriptMetadata,
     normalize_manuscript_language,
 )
-from .models import Document, Manuscript, ManuscriptAsset, ManuscriptExport, ManuscriptItem
+from .models import (
+    Document,
+    Manuscript,
+    ManuscriptAsset,
+    ManuscriptExport,
+    ManuscriptExportProfile,
+    ManuscriptItem,
+)
 from .views import manuscript_payload
 
 EXPORT_TTL_MINUTES = 30
@@ -59,6 +66,14 @@ class ExportOptions:
     include_author_info_page: bool
     include_illustrations: bool
     language_override: str = ""
+
+    def settings_payload(self) -> dict:
+        return {
+            "includeTitlePage": self.include_title_page,
+            "includeAuthorInfoPage": self.include_author_info_page,
+            "includeIllustrations": self.include_illustrations,
+            "language": self.language_override,
+        }
 
     @property
     def export_format(self) -> str:
@@ -319,6 +334,10 @@ def export_plan(request, manuscript_id: int):
             "defaultSelectedItemIds": sorted(selected_ids),
             "tree": [_export_node_payload(node) for node in root_children],
             "statuses": statuses,
+            "profiles": [
+                _export_profile_payload(profile, selected_ids)
+                for profile in manuscript.export_profiles.all()
+            ],
         }
     )
 
@@ -354,6 +373,87 @@ def _parse_selected_item_ids(value) -> list[str]:
     return result
 
 
+def _export_profile_payload(profile: ManuscriptExportProfile, available_ids: set[str]) -> dict:
+    selected_ids = [item_id for item_id in profile.selected_item_ids if item_id in available_ids]
+    return {
+        "id": str(profile.public_id),
+        "name": profile.name,
+        "format": profile.format_key,
+        "selectedItemIds": selected_ids,
+        "unavailableItemCount": len(profile.selected_item_ids) - len(selected_ids),
+        **profile.options,
+    }
+
+
+def _export_profile_settings(manuscript: Manuscript, payload: dict) -> dict:
+    options = _parse_options(payload)
+    selected_ids = sorted(set(_parse_selected_item_ids(payload.get("selectedItemIds"))))
+    validate_selection(manuscript, selected_ids)
+    settings = options.settings_payload()
+    if manuscript.language or options.format_key == "markdown":
+        settings["language"] = ""
+    return {
+        "format_key": options.format_key,
+        "options": settings,
+        "selected_item_ids": selected_ids,
+    }
+
+
+@require_POST
+def manuscript_export_profiles(request, manuscript_id: int):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "authentication_required"}, status=401)
+    manuscript = _manuscript_for_owner(manuscript_id, request.user)
+    if manuscript is None:
+        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({"error": "invalid_json"}, status=400)
+    name = payload.get("name")
+    name = name.strip() if isinstance(name, str) else ""
+    if not name or "\0" in name or len(name) > ManuscriptExportProfile.NAME_MAX_LENGTH:
+        return JsonResponse({"error": "export_profile_name_invalid"}, status=400)
+    try:
+        settings = _export_profile_settings(manuscript, payload)
+    except ExportError as exc:
+        return JsonResponse({"error": exc.code}, status=400)
+    profile, created = manuscript.export_profiles.get_or_create(name=name, defaults=settings)
+    if not created:
+        return JsonResponse({"error": "export_profile_name_taken"}, status=409)
+    available_ids = set(profile.selected_item_ids)
+    return JsonResponse({"profile": _export_profile_payload(profile, available_ids)}, status=201)
+
+
+@require_http_methods(["PUT", "DELETE"])
+@transaction.atomic
+def manuscript_export_profile_detail(request, manuscript_id: int, profile_id: UUID):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "authentication_required"}, status=401)
+    manuscript = _manuscript_for_owner(manuscript_id, request.user)
+    if manuscript is None:
+        return JsonResponse({"error": "manuscript_not_found"}, status=404)
+    profile = manuscript.export_profiles.select_for_update().filter(public_id=profile_id).first()
+    if profile is None:
+        if request.method == "DELETE":
+            return JsonResponse({"deleted": True})
+        return JsonResponse({"error": "export_profile_not_found"}, status=404)
+    if request.method == "DELETE":
+        profile.delete()
+        return JsonResponse({"deleted": True})
+    payload = _json_payload(request)
+    if payload is None:
+        return JsonResponse({"error": "invalid_json"}, status=400)
+    try:
+        settings = _export_profile_settings(manuscript, payload)
+    except ExportError as exc:
+        return JsonResponse({"error": exc.code}, status=400)
+    for field, value in settings.items():
+        setattr(profile, field, value)
+    profile.save(update_fields=settings.keys())
+    available_ids = set(profile.selected_item_ids)
+    return JsonResponse({"profile": _export_profile_payload(profile, available_ids)})
+
+
 @require_http_methods(["GET", "POST"])
 def manuscript_exports(request, manuscript_id: int):
     if not request.user.is_authenticated:
@@ -384,12 +484,7 @@ def manuscript_exports(request, manuscript_id: int):
         manuscript=manuscript,
         export_format=options.export_format,
         epub_version=options.epub_version,
-        options={
-            "includeTitlePage": options.include_title_page,
-            "includeAuthorInfoPage": options.include_author_info_page,
-            "includeIllustrations": options.include_illustrations,
-            "language": options.language_override,
-        },
+        options=options.settings_payload(),
         selected_item_ids=selected_item_ids,
         expires_at=timezone.now() + timedelta(minutes=EXPORT_TTL_MINUTES),
     )

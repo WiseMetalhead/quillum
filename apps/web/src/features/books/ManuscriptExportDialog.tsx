@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CustomSelect } from '../shared/CustomSelect'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { API_BASE, apiRequest } from '../../api/client'
+import { API_BASE, ApiError, apiRequest } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import { TadpoleLoadingState } from '../shared/TadpoleLoadingState'
 import type { Manuscript } from './ManuscriptTypes'
@@ -11,10 +11,13 @@ import type {
   ManuscriptExportJob,
   ManuscriptExportPlan,
   ManuscriptExportPlanStatus,
+  ManuscriptExportProfile,
+  ManuscriptExportSettings,
   ManuscriptExportTreeNode,
 } from './ManuscriptExports'
 import { MANUSCRIPT_LANGUAGES } from './ManuscriptMetadata'
 import { ManuscriptExportFormatPickerDialog } from './ManuscriptExportFormatPickerDialog'
+import { ManuscriptExportProfilesDialog } from './ManuscriptExportProfilesDialog'
 import { useMobileDialogTransition } from '../shared/useMobileDialogTransition'
 import { useMobileViewport } from '../shared/useMobileViewport'
 
@@ -24,6 +27,9 @@ type Props = {
   onError: (error: string) => void
   onMessage: (message: string) => void
 }
+
+const NEW_PROFILE = 'new-profile'
+const PROFILE_NAME_MAX_LENGTH = 120
 
 export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage }: Props) {
   const { t, i18n } = useTranslation()
@@ -38,6 +44,13 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
   const [formatPickerOpen, setFormatPickerOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [profileId, setProfileId] = useState('')
+  const [profileName, setProfileName] = useState<string | null>(null)
+  const [profileError, setProfileError] = useState('')
+  const [savingProfile, setSavingProfile] = useState(false)
+  const [profilesOpen, setProfilesOpen] = useState(false)
+  const manageProfilesRef = useRef<HTMLButtonElement>(null)
+  const profileSelectRef = useRef<HTMLButtonElement>(null)
   const [job, setJob] = useState<ManuscriptExportJob | null>(null)
   const { backdropStateClass, close: closeDialog, closing, setDialogRef } = useMobileDialogTransition({ onClose })
 
@@ -78,11 +91,17 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !submitting && !formatPickerOpen) closeDialog()
+      if (event.key !== 'Escape' || event.defaultPrevented || submitting || savingProfile || formatPickerOpen || profilesOpen) return
+      if (profileName !== null) {
+        setProfileName(null)
+        setProfileError('')
+      } else {
+        closeDialog()
+      }
     }
-    window.document.addEventListener('keydown', closeOnEscape)
-    return () => window.document.removeEventListener('keydown', closeOnEscape)
-  }, [closeDialog, formatPickerOpen, submitting])
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [closeDialog, formatPickerOpen, profileName, profilesOpen, savingProfile, submitting])
 
   const selectedCount = selectedIds.size
   const totalCount = useMemo(() => plan ? documentIds(plan.tree).length : 0, [plan])
@@ -92,6 +111,26 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
   )
   const busy = submitting || job?.status === 'pending' || job?.status === 'building'
   const languageRequired = format !== 'markdown' && !language
+  const activeProfile = plan?.profiles.find((profile) => profile.id === profileId)
+  const profilesUrl = `/api/manuscripts/${manuscript.id}/export-profiles/`
+  const settings: ManuscriptExportSettings = {
+    format,
+    selectedItemIds: [...selectedIds],
+    includeTitlePage,
+    includeAuthorInfoPage,
+    includeIllustrations,
+    language,
+  }
+  const useLanguageOverride = format !== 'markdown' && !manuscript.language
+  const profileChanged = activeProfile && (
+    activeProfile.format !== settings.format ||
+    activeProfile.includeTitlePage !== settings.includeTitlePage ||
+    activeProfile.includeAuthorInfoPage !== settings.includeAuthorInfoPage ||
+    activeProfile.includeIllustrations !== settings.includeIllustrations ||
+    (useLanguageOverride && activeProfile.language !== settings.language) ||
+    activeProfile.selectedItemIds.length !== selectedCount ||
+    activeProfile.selectedItemIds.some((id) => !selectedIds.has(id))
+  )
 
   function toggleNode(node: ManuscriptExportTreeNode, checked: boolean) {
     const ids = documentIds([node])
@@ -105,8 +144,72 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
     })
   }
 
+  function chooseProfile(id: string) {
+    setProfileError('')
+    if (id === NEW_PROFILE) {
+      setProfileName('')
+      return
+    }
+    const profile = plan?.profiles.find((item) => item.id === id)
+    setProfileName(null)
+    setProfileId(profile?.id ?? '')
+    setSelectedIds(new Set(profile?.selectedItemIds ?? plan?.defaultSelectedItemIds))
+    setFormat(profile?.format ?? 'markdown')
+    setIncludeTitlePage(profile?.includeTitlePage ?? true)
+    setIncludeAuthorInfoPage(profile?.includeAuthorInfoPage ?? true)
+    setIncludeIllustrations(profile?.includeIllustrations ?? true)
+    setLanguage(manuscript.language || profile?.language || '')
+  }
+
+  async function saveProfile(existing?: ManuscriptExportProfile) {
+    const name = existing?.name ?? profileName?.trim()
+    if (!name || !selectedCount || savingProfile || busy || (existing && !profileChanged)) return
+    setSavingProfile(true)
+    setProfileError('')
+    try {
+      const { profile } = await apiRequest<{ profile: ManuscriptExportProfile }>(
+        existing ? `${profilesUrl}${existing.id}/` : profilesUrl,
+        {
+          method: existing ? 'PUT' : 'POST',
+          body: JSON.stringify(existing ? settings : { ...settings, name }),
+        },
+      )
+      setPlan((current) => current && {
+        ...current,
+        profiles: existing
+          ? current.profiles.map((item) => item.id === profile.id ? profile : item)
+          : [...current.profiles, profile],
+      })
+      setProfileId(profile.id)
+      setProfileName(null)
+      onMessage(t('exports.profileSaved'))
+    } catch (err) {
+      setProfileError(err instanceof ApiError
+        ? t(`errors.${err.code}`, { defaultValue: t('exports.profileSaveFailed') })
+        : t('exports.profileSaveFailed'))
+    } finally {
+      setSavingProfile(false)
+    }
+  }
+
+  function onProfileDeleted(id: string) {
+    setPlan((current) => current && {
+      ...current,
+      profiles: current.profiles.filter((item) => item.id !== id),
+    })
+    if (profileId === id) {
+      setProfileId('')
+      setProfileError('')
+    }
+  }
+
+  function closeProfiles() {
+    setProfilesOpen(false)
+    window.requestAnimationFrame(() => (manageProfilesRef.current ?? profileSelectRef.current)?.focus())
+  }
+
   async function submit() {
-    if (!selectedIds.size || submitting || busy) return
+    if (!selectedCount || busy || savingProfile || languageRequired) return
     setSubmitting(true)
     setJob(null)
     try {
@@ -114,14 +217,7 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
         `/api/manuscripts/${manuscript.id}/exports/`,
         {
           method: 'POST',
-          body: JSON.stringify({
-            format,
-            selectedItemIds: [...selectedIds],
-            includeTitlePage,
-            includeAuthorInfoPage,
-            includeIllustrations,
-            language,
-          }),
+          body: JSON.stringify(settings),
         },
       )
       setJob(payload.export)
@@ -135,18 +231,18 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
 
   return (
     <div className={`dialogBackdrop mobileFullViewBackdrop exportDialogBackdrop ${backdropStateClass}`} role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget && !submitting) closeDialog()
+      if (event.target === event.currentTarget && !submitting && !savingProfile) closeDialog()
     }}>
-      <div className="createOneShotDialog exportDialog mobileFullView" role="dialog" aria-modal="true" aria-labelledby="export-dialog-title" ref={setDialogRef}>
+      <div className="createOneShotDialog exportDialog mobileFullView" role="dialog" aria-modal="true" aria-labelledby="export-dialog-title" ref={setDialogRef} inert={profilesOpen}>
         <header>
-          <button type="button" className="mobileDialogBack booksButton" aria-label={t('common.back')} onClick={closeDialog} disabled={submitting || closing}>
+          <button type="button" className="mobileDialogBack booksButton" aria-label={t('common.back')} onClick={closeDialog} disabled={submitting || savingProfile || closing}>
             <Icon name="arrow-left-1" />
           </button>
           <div className="mobileDialogHeaderCopy">
             <h2 id="export-dialog-title">{t('exports.title')}</h2>
             <p>{t('exports.lead')}</p>
           </div>
-          <button type="button" className="dialogClose booksButton" aria-label={t('exports.close')} onClick={closeDialog} disabled={submitting || closing}>
+          <button type="button" className="dialogClose booksButton" aria-label={t('exports.close')} onClick={closeDialog} disabled={submitting || savingProfile || closing}>
             <Icon name="close-square-light" />
           </button>
           {isMobile && (
@@ -155,7 +251,7 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
               className={`mobileDialogPrimary exportMobilePrimary booksButton ${busy ? 'isBusy' : ''}`}
               aria-label={t('exports.export')}
               title={t('exports.export')}
-              disabled={!selectedCount || busy || loading || languageRequired || closing}
+              disabled={!selectedCount || busy || savingProfile || loading || languageRequired || closing}
               onClick={() => void submit()}
             >
               <Icon name="archive-light" />
@@ -192,6 +288,89 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
               </section>
               <section className="exportSettings" aria-labelledby="export-settings-title">
                 <h3 id="export-settings-title">{t('exports.settings')}</h3>
+                <div className="exportFormatField exportProfileField">
+                  <div className="exportProfileHeading">
+                    <span id="export-profile-label">{t('exports.profileLabel')}</span>
+                    {plan.profiles.length > 0 && (
+                      <button
+                        ref={manageProfilesRef}
+                        type="button"
+                        className="exportProfileTextAction booksButton"
+                        disabled={savingProfile}
+                        onClick={() => setProfilesOpen(true)}
+                      >
+                        {t('exports.manageProfiles')}
+                      </button>
+                    )}
+                  </div>
+                  <CustomSelect
+                    ref={profileSelectRef}
+                    value={profileId}
+                    aria-labelledby="export-profile-label"
+                    disabled={busy || savingProfile}
+                    onChange={(event) => chooseProfile(event.target.value)}
+                    describeOption={(id) => {
+                      const profile = plan.profiles.find((item) => item.id === id)
+                      if (!profile) return undefined
+                      return t('exports.profileSummary', {
+                        format: t(`exports.formats.${profile.format}.label`),
+                        count: profile.selectedItemIds.length,
+                      })
+                    }}
+                  >
+                    {plan.profiles.map((profile) => (
+                      <option key={profile.id} value={profile.id}>{profile.name}</option>
+                    ))}
+                    <option value="">{t('exports.noProfile')}</option>
+                    <option value={NEW_PROFILE} disabled={!selectedCount}>
+                      {t('exports.saveNewProfile')}
+                    </option>
+                  </CustomSelect>
+                  {activeProfile && activeProfile.unavailableItemCount > 0 && (
+                    <small className="exportProfileNotice" role="status">{t('exports.profileSelectionChanged')}</small>
+                  )}
+                  {activeProfile && profileChanged && profileName === null && (
+                    <div className="exportProfileActions">
+                      <button
+                        type="button"
+                        className="spaceButton exportProfileUpdate"
+                        disabled={!selectedCount || busy || savingProfile}
+                        onClick={() => void saveProfile(activeProfile)}
+                      >
+                        {t(savingProfile ? 'exports.profileSaving' : 'exports.updateProfile')}
+                      </button>
+                    </div>
+                  )}
+                  {profileName !== null && (
+                    <form className="exportProfileForm" onSubmit={(event) => {
+                      event.preventDefault()
+                      void saveProfile()
+                    }}>
+                      <label className="dialogField">
+                        <span>{t('exports.profileName')}</span>
+                        <input
+                          value={profileName}
+                          maxLength={PROFILE_NAME_MAX_LENGTH}
+                          disabled={savingProfile}
+                          onChange={(event) => {
+                            setProfileName(event.target.value)
+                            setProfileError('')
+                          }}
+                        />
+                      </label>
+                      <div className="exportProfileActions">
+                        <button type="button" className="spaceButton" disabled={savingProfile} onClick={() => {
+                          setProfileName(null)
+                          setProfileError('')
+                        }}>{t('common.cancel')}</button>
+                        <button type="submit" className="spaceButton" disabled={!profileName.trim() || !selectedCount || savingProfile || busy}>
+                          {savingProfile ? t('exports.profileSaving') : t('exports.saveProfile')}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                  {profileError && <p className="fieldError" role="alert">{profileError}</p>}
+                </div>
                 <div className="exportFormatField">
                   <span>{t('exports.formatLabel')}</span>
                   <button type="button" className="exportFormatTrigger booksButton" onClick={() => setFormatPickerOpen(true)}>
@@ -211,7 +390,7 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
                         <option key={code} value={code}>{t(`manuscriptMetadata.languages.${code}`)}</option>
                       ))}
                     </CustomSelect>
-                    <small>{t('exports.languageForCurrentExport')}</small>
+                    <small>{t('exports.languageForExportOrProfile')}</small>
                   </label>
                 )}
                 <label className="exportOption">
@@ -258,8 +437,8 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
         </div>
         {!isMobile && (
           <footer className="mobileFullViewFooter">
-            <button type="button" className="dialogCancel booksButton" onClick={closeDialog} disabled={submitting || closing}>{t('common.cancel')}</button>
-            <button type="button" className={`dialogSubmit exportSubmit booksButton ${busy ? 'isBusy' : ''}`} disabled={!selectedCount || busy || loading || languageRequired} onClick={() => void submit()}>
+            <button type="button" className="dialogCancel booksButton" onClick={closeDialog} disabled={submitting || savingProfile || closing}>{t('common.cancel')}</button>
+            <button type="button" className={`dialogSubmit exportSubmit booksButton ${busy ? 'isBusy' : ''}`} disabled={!selectedCount || busy || savingProfile || loading || languageRequired || closing} onClick={() => void submit()}>
               <Icon name="archive-light" />
               {busy ? t('exports.exporting') : t('exports.export')}
             </button>
@@ -274,6 +453,14 @@ export function ManuscriptExportDialog({ manuscript, onClose, onError, onMessage
             setFormat(selectedFormat)
             setFormatPickerOpen(false)
           }}
+        />
+      )}
+      {profilesOpen && plan && (
+        <ManuscriptExportProfilesDialog
+          profiles={plan.profiles}
+          profilesUrl={profilesUrl}
+          onDelete={onProfileDeleted}
+          onClose={closeProfiles}
         />
       )}
     </div>

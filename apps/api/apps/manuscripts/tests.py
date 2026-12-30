@@ -41,6 +41,7 @@ from .models import (
     Manuscript,
     ManuscriptAsset,
     ManuscriptExport,
+    ManuscriptExportProfile,
     ManuscriptItem,
     ManuscriptNote,
     ManuscriptPlanStatus,
@@ -1055,6 +1056,148 @@ def test_invalid_office_import_does_not_create_partial_book(client, django_user_
     assert response.status_code == 400
     assert response.json()["error"] == "import_file_invalid"
     assert not Manuscript.objects.filter(workspace__owner=user).exists()
+
+
+@pytest.mark.django_db
+def test_export_profile_round_trips_settings_and_exact_document_selection(
+    client, django_user_model
+):
+    author = django_user_model.objects.create_user(username="profile-author")
+    client.force_login(author)
+    manuscript = create_export_manuscript(author, kind=Manuscript.KIND_BOOK)
+    chapter = create_export_document(
+        manuscript, title="Chapter", content=export_doc("Chapter body")
+    )
+    profile_url = f"/api/manuscripts/{manuscript.public_id}/export-profiles/"
+    plan_url = f"/api/manuscripts/{manuscript.public_id}/export-plan/"
+    settings = {
+        "format": "docx",
+        "selectedItemIds": [str(chapter.item.public_id)],
+        "includeTitlePage": False,
+        "includeAuthorInfoPage": False,
+        "includeIllustrations": True,
+        "language": "",
+    }
+
+    response = client.post(
+        profile_url, {"name": "  For the editor  ", **settings}, content_type="application/json"
+    )
+    assert response.status_code == 201
+    profile = response.json()["profile"]
+    assert profile == {
+        "id": profile["id"],
+        "name": "For the editor",
+        "unavailableItemCount": 0,
+        **settings,
+    }
+    assert not ManuscriptExport.objects.filter(manuscript=manuscript).exists()
+
+    new_chapter = create_export_document(
+        manuscript, title="New chapter", content=export_doc("More text"), position=2
+    )
+    plan = client.get(plan_url).json()
+    assert str(new_chapter.item.public_id) in plan["defaultSelectedItemIds"]
+    assert plan["profiles"] == [profile]
+
+    ManuscriptItem.objects.filter(pk=chapter.item_id).update(trashed_at=timezone.now())
+    assert client.get(plan_url).json()["profiles"] == [
+        {**profile, "selectedItemIds": [], "unavailableItemCount": 1}
+    ]
+    ManuscriptItem.objects.filter(pk=chapter.item_id).update(trashed_at=None)
+    assert client.get(plan_url).json()["profiles"] == [profile]
+
+    duplicate = client.post(
+        profile_url,
+        {"name": "For the editor", **settings, "format": "odt"},
+        content_type="application/json",
+    )
+    assert (duplicate.status_code, duplicate.json()["error"]) == (409, "export_profile_name_taken")
+    assert client.get(plan_url).json()["profiles"] == [profile]
+
+    detail_url = f"{profile_url}{profile['id']}/"
+    updated_settings = {
+        **settings,
+        "format": "epub3",
+        "includeTitlePage": True,
+        "selectedItemIds": [str(new_chapter.item.public_id)],
+    }
+    update = client.put(detail_url, updated_settings, content_type="application/json")
+    assert update.status_code == 200
+    expected_profile = {**profile, **updated_settings}
+    assert update.json()["profile"] == expected_profile
+    assert client.get(plan_url).json()["profiles"] == [expected_profile]
+
+    assert client.delete(detail_url).status_code == 200
+    assert client.delete(detail_url).status_code == 200
+    assert client.get(plan_url).json()["profiles"] == []
+    assert client.put(detail_url, settings, content_type="application/json").status_code == 404
+    assert Document.objects.filter(manuscript=manuscript).count() == 2
+    assert not ManuscriptExportProfile.objects.filter(public_id=profile["id"]).exists()
+
+    response = client.post(
+        profile_url, {"name": "For the editor", **settings}, content_type="application/json"
+    )
+    assert response.status_code == 201
+    new_profile_id = response.json()["profile"]["id"]
+    manuscript.delete()
+    assert not ManuscriptExportProfile.objects.filter(public_id=new_profile_id).exists()
+
+
+@pytest.mark.django_db
+def test_export_profile_rejects_access_and_selection_outside_manuscript(client, django_user_model):
+    author = django_user_model.objects.create_user(username="profile-owner")
+    other_author = django_user_model.objects.create_user(username="other-profile-owner")
+    manuscript = create_export_manuscript(author, kind=Manuscript.KIND_BOOK)
+    other_manuscript = create_export_manuscript(other_author, kind=Manuscript.KIND_BOOK)
+    other_document = create_export_document(
+        other_manuscript, title="Private", content=export_doc("Private text")
+    )
+    document = create_export_document(
+        manuscript, title="Chapter", content=export_doc("Chapter body")
+    )
+    profile_url = f"/api/manuscripts/{manuscript.public_id}/export-profiles/"
+    plan_url = f"/api/manuscripts/{manuscript.public_id}/export-plan/"
+    payload = {
+        "name": "For the editor",
+        "format": "docx",
+        "selectedItemIds": [str(other_document.item.public_id)],
+    }
+
+    assert client.post(profile_url, payload, content_type="application/json").status_code == 401
+    client.force_login(other_author)
+    assert client.get(plan_url).status_code == 404
+    assert client.post(profile_url, payload, content_type="application/json").status_code == 404
+
+    client.force_login(author)
+    response = client.post(profile_url, payload, content_type="application/json")
+    assert (response.status_code, response.json()["error"]) == (400, "export_selection_invalid")
+    assert client.get(plan_url).json()["profiles"] == []
+
+    saved = client.post(
+        profile_url,
+        {**payload, "selectedItemIds": [str(document.item.public_id)]},
+        content_type="application/json",
+    )
+    assert saved.status_code == 201
+    profile = saved.json()["profile"]
+    detail_url = f"{profile_url}{profile['id']}/"
+    invalid_update = client.put(detail_url, payload, content_type="application/json")
+    assert (invalid_update.status_code, invalid_update.json()["error"]) == (
+        400,
+        "export_selection_invalid",
+    )
+
+    client.force_login(other_author)
+    assert client.put(detail_url, payload, content_type="application/json").status_code == 404
+    assert client.delete(detail_url).status_code == 404
+    wrong_manuscript_url = (
+        f"/api/manuscripts/{other_manuscript.public_id}/export-profiles/{profile['id']}/"
+    )
+    response = client.put(wrong_manuscript_url, payload, content_type="application/json")
+    assert response.status_code == 404
+    client.delete(wrong_manuscript_url)
+    client.force_login(author)
+    assert client.get(plan_url).json()["profiles"] == [profile]
 
 
 @pytest.mark.django_db

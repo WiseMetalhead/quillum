@@ -104,8 +104,109 @@
   white-space: nowrap;
 }
 
-.exportFormatField { display: grid; gap: 7px; }
-.exportFormatField > span { color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
+.exportFormatField { min-width: 0; display: grid; gap: 7px; }
+.exportFormatField > span,
+.exportProfileHeading > span { color: var(--color-text-secondary-strong); font-size: var(--text-size-label); line-height: var(--text-line-title); font-weight: var(--text-weight-bold); }
+
+.exportProfileHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.exportProfileHeading .exportProfileTextAction {
+  min-height: 28px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-action-primary);
+  font: inherit;
+  font-size: var(--text-size-meta);
+  font-weight: var(--text-weight-bold);
+  cursor: pointer;
+}
+
+.exportProfileTextAction:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.exportDialog .exportProfileField .customSelectButton {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  font-weight: var(--text-weight-regular);
+}
+
+.exportDialog form.exportProfileForm {
+  display: grid;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.exportProfileActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.exportProfileNotice {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+  line-height: var(--text-line-body);
+}
+
+.compactDialogBackdrop.exportProfilesBackdrop {
+  z-index: 1450;
+}
+
+.exportProfileList {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+
+.exportProfileList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.exportProfileList li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.exportProfileList li > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.exportProfileList small {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-meta);
+}
+
+.exportProfileList button {
+  flex: 0 0 auto;
+}
+
+.exportProfileList button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.exportProfilesBackdrop .compactDialogSection > p {
+  overflow-wrap: anywhere;
+}
 
 .exportFormatTrigger {
   width: 100%;
@@ -360,6 +461,11 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   cursor: not-allowed;
 }
 
+.exportDialog .exportProfileUpdate {
+  border-color: var(--color-action-border-subtle);
+  color: var(--color-action-primary);
+}
+
 .inspectorRail .editorExportButton {
   margin-top: auto;
 }
@@ -375,7 +481,7 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   }
 
   .exportSettings {
-    gap: 12px;
+    gap: 16px;
   }
 
   .exportStructure header {
@@ -392,6 +498,7 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
   }
 
   .exportFormatField > span,
+  .exportProfileHeading > span,
   .exportFormatTrigger strong,
   .exportOption {
     font-size: var(--dialog-copy-size);
@@ -420,6 +527,12 @@ button.dialogSubmit.exportSubmit.isBusy:disabled { cursor: wait; }
     padding: var(--dialog-action-padding);
     font-size: var(--dialog-action-size);
     line-height: var(--text-line-control);
+  }
+}
+
+@media (min-width: 761px) {
+  .exportDialog {
+    min-height: min(610px, calc(100dvh - 32px));
   }
 }
 

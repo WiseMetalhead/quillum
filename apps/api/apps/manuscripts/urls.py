@@ -45,7 +45,14 @@ from .dashboard import (
 )
 from .drawer import drawer_items, drawer_manuscript, drawer_series
 from .editor_grants import manuscript_editor_grant_detail, manuscript_editor_grants
-from .exports import export_detail, export_download, export_plan, manuscript_exports
+from .exports import (
+    export_detail,
+    export_download,
+    export_plan,
+    manuscript_export_profile_detail,
+    manuscript_export_profiles,
+    manuscript_exports,
+)
 from .glossary import (
     glossary_associations,
     spellcheck_custom_word_detail,
@@ -204,6 +211,16 @@ urlpatterns = [
         name="manuscript-dashboard-settings",
     ),
     path("<manuscript:manuscript_id>/export-plan/", export_plan, name="manuscript-export-plan"),
+    path(
+        "<manuscript:manuscript_id>/export-profiles/",
+        manuscript_export_profiles,
+        name="manuscript-export-profiles",
+    ),
+    path(
+        "<manuscript:manuscript_id>/export-profiles/<uuid:profile_id>/",
+        manuscript_export_profile_detail,
+        name="manuscript-export-profile-detail",
+    ),
     path("<manuscript:manuscript_id>/exports/", manuscript_exports, name="manuscript-exports"),
     path("exports/<uuid:export_id>/", export_detail, name="manuscript-export-detail"),
     path(

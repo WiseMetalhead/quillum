@@ -18,6 +18,11 @@ const sections = [
 ] as const
 
 type EditorSettingsSection = (typeof sections)[number]['id']
+const toolbarLayouts = [
+  { value: 'classic', label: 'documentEditor.toolbarLayoutClassic' },
+  { value: 'bottom', label: 'documentEditor.toolbarLayoutBottom' },
+  { value: 'contextual', label: 'documentEditor.toolbarLayoutContextual' },
+] as const
 
 type Props = {
   initialSection: EditorSettingsSection
@@ -149,7 +154,32 @@ export function EditorSettingsDialog({
           ))}
         </nav>
 
-        <div className="editorSettingsPanel" id={`${id}-interface-panel`} role="tabpanel" aria-labelledby={`${id}-interface-tab`} tabIndex={0} hidden={section !== 'interface'} />
+        <div className="editorSettingsPanel" id={`${id}-interface-panel`} role="tabpanel" aria-labelledby={`${id}-interface-tab`} tabIndex={0} hidden={section !== 'interface'}>
+          <section className="editorSettingsGroup">
+            <h3 id={`${id}-toolbar-layout`}>{t('documentEditor.toolbarLayout')}</h3>
+            <fieldset className="editorToolbarCards" aria-labelledby={`${id}-toolbar-layout`} disabled={readOnly}>
+              {toolbarLayouts.map(({ value, label }) => (
+                <label key={value} className="editorToolbarCard">
+                  <span className={`editorToolbarPreview editorToolbarPreview-${value}`} aria-hidden="true">
+                    <span className="editorToolbarPreviewTitle" />
+                    <span className="editorToolbarPreviewText" />
+                    <span className="editorToolbarPreviewBar" />
+                  </span>
+                  <span className="editorToolbarCardLabel">
+                    <input
+                      type="radio"
+                      name={`${id}-toolbar-layout`}
+                      value={value}
+                      checked={(preferences.toolbarLayout ?? 'classic') === value}
+                      onChange={() => onPreferencesChange({ toolbarLayout: value })}
+                    />
+                    <span>{t(label)}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </section>
+        </div>
 
         <div className="editorSettingsPanel" id={`${id}-typography-panel`} role="tabpanel" aria-labelledby={`${id}-typography-tab`} tabIndex={0} hidden={section !== 'typography'}>
           <section className="editorSettingsGroup">

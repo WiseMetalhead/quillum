@@ -1113,7 +1113,7 @@ export function ManuscriptEditorPage({
       />
 
       {awaitingBookTree || documentLoading ? (
-        <EditorDocumentSkeleton />
+        <EditorDocumentSkeleton toolbarLayout={preferences?.toolbarLayout} />
       ) : loadFailed || !hasDocument || !document || !preferences ? (
         <main className="editorPanel editorLoadingState">{t('editorShell.documentOpenFailed')}</main>
       ) : (

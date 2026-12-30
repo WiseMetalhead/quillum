@@ -410,6 +410,7 @@ def editor_preferences_payload(preferences: EditorPreference) -> dict:
         "autoReplace": preferences.auto_replace,
         "spellcheckEnabled": preferences.spellcheck_enabled,
         "spellcheckDictionary": preferences.spellcheck_dictionary,
+        "toolbarLayout": preferences.toolbar_layout,
     }
 
 
@@ -438,6 +439,7 @@ def editor_preferences(request):
         "autoReplace",
         "spellcheckEnabled",
         "spellcheckDictionary",
+        "toolbarLayout",
     }
     if not payload or not set(payload).issubset(allowed_fields):
         return JsonResponse({"error": "editor_preferences_invalid"}, status=400)
@@ -456,6 +458,10 @@ def editor_preferences(request):
     }:
         return JsonResponse({"error": "editor_spellcheck_dictionary_invalid"}, status=400)
 
+    if "toolbarLayout" in payload and payload["toolbarLayout"] not in (
+        choice[0] for choice in EditorPreference.TOOLBAR_LAYOUT_CHOICES
+    ):
+        return JsonResponse({"error": "editor_preferences_invalid"}, status=400)
     if preferences is None:
         preferences = EditorPreference(user=request.user)
     field_map = {
@@ -466,6 +472,7 @@ def editor_preferences(request):
         "autoReplace": "auto_replace",
         "spellcheckEnabled": "spellcheck_enabled",
         "spellcheckDictionary": "spellcheck_dictionary",
+        "toolbarLayout": "toolbar_layout",
     }
     update_fields = []
     for payload_name, model_name in field_map.items():

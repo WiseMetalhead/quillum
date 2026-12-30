@@ -406,12 +406,14 @@ def test_editor_preferences_are_personal_and_owner_workspace_apis_stay_closed(
             "fontSize": 20,
             "spellcheckEnabled": True,
             "spellcheckDictionary": "en-GB",
+            "toolbarLayout": "contextual",
         },
         content_type="application/json",
     )
     assert updated.status_code == 200
     assert updated.json()["preferences"]["fontSize"] == 20
     assert updated.json()["preferences"]["spellcheckDictionary"] == "en-GB"
+    assert updated.json()["preferences"]["toolbarLayout"] == "contextual"
     assert client.get("/api/editor/preferences/")["Cache-Control"] == "private, no-store"
 
     for path in (

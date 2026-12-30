@@ -1,5 +1,6 @@
 export type QuoteStyle = 'guillemets' | 'curly'
 export type SpellcheckDictionary = 'ru' | 'en-US' | 'en-GB'
+export type EditorToolbarLayout = 'classic' | 'bottom' | 'contextual'
 
 export type EditorPreferences = {
   fontSize: number
@@ -9,4 +10,5 @@ export type EditorPreferences = {
   autoReplace: boolean
   spellcheckEnabled: boolean
   spellcheckDictionary: SpellcheckDictionary
+  toolbarLayout: EditorToolbarLayout
 }

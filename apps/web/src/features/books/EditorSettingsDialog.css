@@ -172,3 +172,154 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.editorToolbarCards {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.editorToolbarCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary-strong);
+  cursor: pointer;
+}
+
+.editorToolbarCard:has(input:checked) {
+  border-color: var(--color-action-primary);
+  background: var(--color-action-surface);
+}
+
+.editorToolbarCard:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.editorToolbarCard:has(input:disabled) {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.editorToolbarCardLabel {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-size-action);
+  line-height: var(--text-line-title);
+}
+
+.editorToolbarCardLabel > input {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-action-primary);
+}
+
+.editorToolbarCardLabel > input:focus {
+  outline: none;
+}
+
+.editorToolbarCardLabel > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editorToolbarPreview {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.65;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 5px;
+  background: var(--color-canvas-subtle);
+}
+
+.editorToolbarPreview::before,
+.editorToolbarPreview::after {
+  position: absolute;
+  content: '';
+}
+
+.editorToolbarPreview::before {
+  inset: 12% 0 auto;
+  border-top: 1px solid var(--color-border);
+}
+
+.editorToolbarPreview::after {
+  inset: 12% auto 0 19%;
+  border-left: 1px solid var(--color-border);
+}
+
+.editorToolbarPreviewTitle {
+  position: absolute;
+  inset: 21% 33% auto 42%;
+  height: 4%;
+  border-radius: 2px;
+  background: var(--color-text-muted);
+}
+
+.editorToolbarPreviewText {
+  position: absolute;
+  inset: 41% 10% auto 27%;
+  height: 46%;
+  opacity: .48;
+  background: repeating-linear-gradient(to bottom, var(--color-text-muted) 0 5%, transparent 5% 21%);
+}
+
+.editorToolbarPreviewBar {
+  position: absolute;
+  inset: 30% 14% auto 30%;
+  height: 9%;
+  border: 1px solid var(--color-action-border);
+  border-radius: 3px;
+  background: var(--color-action-surface-strong);
+}
+
+.editorToolbarPreview-bottom .editorToolbarPreviewBar {
+  top: 82%;
+}
+
+.editorToolbarPreview-contextual .editorToolbarPreviewBar {
+  inset: 48% 26% auto 35%;
+}
+
+.editorToolbarPreview-contextual .editorToolbarPreviewBar::after {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 8%;
+  width: 75%;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--color-action-surface-strong);
+  content: '';
+}
+
+@media (width <= 650px) {
+  .editorToolbarCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorToolbarCard {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .editorToolbarPreview {
+    width: 40%;
+    flex: 0 0 auto;
+  }
+}

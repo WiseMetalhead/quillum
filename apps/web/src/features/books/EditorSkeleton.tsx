@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import type { EditorToolbarLayout } from './EditorPreferences'
 
 export function EditorScaffoldSkeleton() {
   const { t } = useTranslation()
@@ -21,10 +22,10 @@ export function EditorScaffoldSkeleton() {
   )
 }
 
-export function EditorDocumentSkeleton() {
+export function EditorDocumentSkeleton({ toolbarLayout = 'classic' }: { toolbarLayout?: EditorToolbarLayout }) {
   const { t } = useTranslation()
   return (
-    <main className="editorPanel editorDocumentSkeleton" aria-label={t('documentEditor.loadingDocument')} aria-busy="true">
+    <main className={`editorPanel editorDocumentSkeleton editorSkeletonLayout-${toolbarLayout}`} aria-label={t('documentEditor.loadingDocument')} aria-busy="true">
       <div className="skeletonDocumentHeader">
         <Skeleton width="38%" />
         <div className="skeletonDocumentHeaderAction">

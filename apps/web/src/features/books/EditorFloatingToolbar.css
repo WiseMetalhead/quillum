@@ -1,0 +1,154 @@
+.editorPanel:is(.editorToolbarLayout-bottom, .editorToolbarLayout-contextual) {
+  position: relative;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+:is(.editorToolbarLayout-bottom, .editorToolbarLayout-contextual) .editorDocumentHeader {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+  border-bottom: 0;
+  background: linear-gradient(var(--color-surface), rgb(var(--color-surface-rgb) / 55%));
+  backdrop-filter: blur(7px);
+}
+
+:is(.editorToolbarLayout-bottom, .editorToolbarLayout-contextual) .editorCanvas {
+  scroll-padding-top: calc(var(--workspace-toolbar-height) + 10px);
+}
+
+:is(.editorToolbarLayout-bottom, .editorToolbarLayout-contextual) .editorPaper {
+  padding-top: calc(var(--workspace-toolbar-height) + 18px);
+}
+
+.editorToolbarLayout-bottom .editorCanvas {
+  scroll-padding-bottom: calc(var(--editor-dock-height, 52px) + 20px);
+}
+
+.editorToolbarLayout-bottom .editorPaper {
+  padding-bottom: max(72px, calc(var(--editor-dock-height, 52px) + 30px));
+}
+
+.editorFloatingControls {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.editorFloatingControls[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.editorFloatingControls[data-visible="true"] > :is(.editorToolbar, .illustrationControls) {
+  pointer-events: auto;
+}
+
+.editorFloatingControls > :is(.editorToolbar, .illustrationControls) {
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 9px;
+  background: var(--color-surface-elevated, var(--color-surface));
+  box-shadow: 0 8px 26px rgb(var(--color-shadow-rgb) / 18%);
+}
+
+.editorFloatingControls:has(> .illustrationControls) {
+  width: 720px;
+}
+
+.editorFloatingControls > .illustrationControls {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.editorFloatingControls .illustrationControls > label {
+  display: flex;
+  flex: 1 1 232px;
+  align-items: center;
+  gap: 8px;
+}
+
+.editorFloatingControls .illustrationControls > label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editorFloatingControls .illustrationControls input {
+  width: 0;
+  min-width: 48px;
+  flex: 1 0 48px;
+}
+
+.editorFloatingControls .illustrationAlignment {
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.editorFloatingControls .editorToolbar {
+  min-height: 0;
+  padding: 4px 6px;
+}
+
+.editorFloatingControls .formatSelector {
+  max-width: 100%;
+}
+
+.editorFloatingControls button.formatSelectorButton {
+  min-width: min(calc(132px * var(--ui-scale)), 100%);
+}
+
+.editorFloatingControls .formatDropdown {
+  left: var(--editor-format-menu-offset, 0);
+  width: var(--editor-format-menu-width, 190px);
+  max-height: var(--editor-format-menu-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.editorFloatingControls[data-menu-side="above"] .formatDropdown {
+  top: auto;
+  bottom: calc(100% + 7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorFloatingControls {
+    transition: none;
+  }
+}
+
+@media (width > 520px) {
+  :is(.editorSkeletonLayout-bottom, .editorSkeletonLayout-contextual) {
+    position: relative;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  :is(.editorSkeletonLayout-bottom, .editorSkeletonLayout-contextual) .skeletonDocumentHeader {
+    border-bottom: 0;
+  }
+
+  .editorSkeletonLayout-contextual .skeletonToolbar {
+    display: none;
+  }
+
+  .editorSkeletonLayout-bottom .skeletonToolbar {
+    position: absolute;
+    inset: auto 16px 56px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    margin-inline: auto;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 9px;
+  }
+}

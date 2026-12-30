@@ -3353,7 +3353,8 @@ def test_editor_preferences_are_created_only_after_change(client, django_user_mo
     assert preferences.spellcheck_enabled is True
     assert preferences.spellcheck_dictionary == "en-GB"
     assert preferences.toolbar_layout == "bottom"
-    assert client.get("/api/manuscripts/editor-preferences/").json()["preferences"]["toolbarLayout"] == "bottom"
+    saved_preferences = client.get("/api/manuscripts/editor-preferences/").json()["preferences"]
+    assert saved_preferences["toolbarLayout"] == "bottom"
 
 
 @pytest.mark.django_db

@@ -26,6 +26,8 @@ test('Ideas image, text, and audio notes use the staged responsive contracts', a
   assert.ok(ideas.includes("name={importingAudio ? 'cloud-upload' : 'upload-track-linear'}"))
   assert.ok(ideas.includes('<IdeaAudioEditor'))
   assert.ok(ideas.includes('className="ideasImageTitleInput"'))
+  assert.doesNotMatch(ideas, /<BoardsSaveStatusIndicator\b/)
+  assert.match(ideas, /\{saveFailed && \([\s\S]*?className="dialogCancel ideasImageTitleRetry spaceButton"[\s\S]*?flushTitle\(conflictGeneration \?\? undefined\)/)
   assert.ok(ideas.includes('<IdeaCard'))
   assert.match(card, /className="ideaCardTitle"/)
   assert.ok(ideas.includes("method: 'PATCH'"))

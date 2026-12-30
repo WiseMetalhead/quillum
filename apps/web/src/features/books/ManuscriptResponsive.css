@@ -162,18 +162,12 @@
     gap: 2px;
   }
 
-  .editorScaffold.inspectorOpen :is(.editorStatusActions, .editorSettings) > button {
+  .editorScaffold.inspectorOpen .editorStatusActions > button {
     padding-inline: 5px;
   }
 
   .editorScaffold.inspectorOpen .editorStatusActions > button > span {
     display: none;
-  }
-
-  .editorScaffold.inspectorOpen .editorSettingsPopover {
-    position: fixed;
-    bottom: 54px;
-    width: min(390px, calc(100vw - 24px));
   }
 
   .editorScaffold.inspectorOpen .illustrationControls {

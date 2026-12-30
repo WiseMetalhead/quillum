@@ -1,19 +1,16 @@
-import { type FormEvent, type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import { apiRequest } from '../../../api/client'
 import { Icon } from '../../../icons/Icon'
 import { ActionDialog } from '../../shared/ActionDialog'
 import { useMobileDialogTransition } from '../../shared/useMobileDialogTransition'
-import { useMobileViewport } from '../../shared/useMobileViewport'
-import type { SpellcheckDictionary } from '../EditorPreferences'
-import type { SpellcheckCustomWord, SpellcheckLexicon } from './SpellcheckTypes'
+import type { SpellcheckLexicon } from './SpellcheckTypes'
+import { useSpellcheckDictionaryWords } from './useSpellcheckDictionaryWords'
 
 type Props = {
   manuscriptId: string
   lexicon: SpellcheckLexicon
-  dictionary: SpellcheckDictionary
   online: boolean
   onChange: (lexicon: SpellcheckLexicon) => void
   onClose: () => void
@@ -49,163 +46,52 @@ function MobileDictionarySectionDialog({ title, busy, children, onBack }: {
 export function SpellcheckDictionaryDialog({
   manuscriptId,
   lexicon,
-  dictionary,
   online,
   onChange,
   onClose,
   onError,
 }: Props) {
   const { t } = useTranslation()
-  const isMobile = useMobileViewport()
   const { backdropStateClass, close, closing } = useMobileDialogTransition({ onClose })
-  const [query, setQuery] = useState('')
-  const [word, setWord] = useState('')
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const { word, setWord, busyId, addWord, removeWord } = useSpellcheckDictionaryWords({
+    manuscriptId, lexicon, online, onChange, onError,
+  })
   const [mobileView, setMobileView] = useState<'overview' | 'custom-words' | 'glossary'>('overview')
-  const normalizedQuery = query.trim().toLocaleLowerCase()
-  const customWords = useMemo(
-    () => lexicon.customWords.filter((item) => item.word.toLocaleLowerCase().includes(normalizedQuery)),
-    [lexicon.customWords, normalizedQuery],
-  )
-  const glossaryTerms = useMemo(
-    () => lexicon.glossaryTerms.filter((term) => term.toLocaleLowerCase().includes(normalizedQuery)),
-    [lexicon.glossaryTerms, normalizedQuery],
-  )
-
-  async function addWord(event: FormEvent) {
-    event.preventDefault()
-    if (!online || !word.trim()) return
-    setBusyId('add')
-    try {
-      const payload = await apiRequest<{ word: SpellcheckCustomWord }>(
-        `/api/manuscripts/${manuscriptId}/spellcheck-lexicon/words/`,
-        { method: 'POST', body: JSON.stringify({ word: word.trim() }) },
-      )
-      const customWords = lexicon.customWords.some((item) => item.id === payload.word.id)
-        ? lexicon.customWords
-        : [...lexicon.customWords, payload.word]
-      onChange({ ...lexicon, revision: new Date().toISOString(), customWords })
-      setWord('')
-      onError('')
-    } catch (error) {
-      onError(error instanceof Error ? error.message : 'spellcheck_word_add_failed')
-    } finally {
-      setBusyId(null)
-    }
-  }
-
-  async function removeWord(item: SpellcheckCustomWord) {
-    if (!online) return
-    setBusyId(item.id)
-    try {
-      await apiRequest(`/api/manuscripts/${manuscriptId}/spellcheck-lexicon/words/${item.id}/`, { method: 'DELETE' })
-      onChange({
-        ...lexicon,
-        revision: new Date().toISOString(),
-        customWords: lexicon.customWords.filter((word) => word.id !== item.id),
-      })
-      onError('')
-    } catch (error) {
-      onError(error instanceof Error ? error.message : 'spellcheck_word_delete_failed')
-    } finally {
-      setBusyId(null)
-    }
-  }
 
   return createPortal(
     <>
       <ActionDialog
         variant="structured"
         title={t('spellcheck.dictionaryTitle')}
-        description={isMobile ? undefined : t(lexicon.scope.type === 'series' ? 'spellcheck.seriesScope' : 'spellcheck.manuscriptScope')}
         closeLabel={t('common.close')}
-        mobileBackLabel={isMobile ? t('common.back') : undefined}
-        mobileBackAction={isMobile ? close : undefined}
+        mobileBackLabel={t('common.back')}
+        mobileBackAction={close}
         busy={busyId !== null || closing}
-        className={`spellcheckDictionaryDialog ${isMobile ? 'spellcheckDictionaryMobileDialog mobileFullView' : ''}`}
-        backdropClassName={isMobile ? `spellcheckDictionaryMobileBackdrop mobileFullViewBackdrop ${backdropStateClass}` : ''}
-        escapeAction={isMobile && mobileView !== 'overview' ? () => undefined : undefined}
-        onClose={isMobile ? close : onClose}
+        className="spellcheckDictionaryDialog spellcheckDictionaryMobileDialog mobileFullView"
+        backdropClassName={`spellcheckDictionaryMobileBackdrop mobileFullViewBackdrop ${backdropStateClass}`}
+        escapeAction={mobileView !== 'overview' ? () => undefined : undefined}
+        onClose={close}
       >
-        {isMobile ? (
-          <div className="spellcheckDictionaryMobileOverview">
-            {!online && <p className="spellcheckOfflineNotice">{t('spellcheck.offlineReadOnly')}</p>}
-            <button type="button" className="spellcheckDictionaryMobileLink spaceButton" onClick={() => setMobileView('custom-words')}>
-              <span>
-                <strong>{t('spellcheck.customWords')}</strong>
-                <small>{lexicon.customWords.length}</small>
-              </span>
-              <Icon name="arrow-right-2" />
-            </button>
-            <button type="button" className="spellcheckDictionaryMobileLink spaceButton" onClick={() => setMobileView('glossary')}>
-              <span>
-                <strong>{t('spellcheck.glossaryDictionary')}</strong>
-                <small>{lexicon.glossaryTerms.length}</small>
-              </span>
-              <Icon name="arrow-right-2" />
-            </button>
-          </div>
-        ) : (
-          <div className="spellcheckDictionaryBody">
-            {!online && <p className="spellcheckOfflineNotice">{t('spellcheck.offlineReadOnly')}</p>}
-            <form className="spellcheckAddForm" onSubmit={(event) => void addWord(event)}>
-              <label>
-                <span>{t('spellcheck.newWord')}</span>
-                <input value={word} maxLength={80} disabled={!online || busyId !== null} placeholder={t('spellcheck.newWordPlaceholder')} onChange={(event) => setWord(event.target.value)} />
-              </label>
-              <button type="submit" className="dialogSubmit spaceButton" disabled={!online || busyId !== null || !word.trim()}>
-                {t(busyId === 'add' ? 'spellcheck.adding' : 'common.add')}
-              </button>
-            </form>
-            <label className="spellcheckSearch">
-              <span>{t('common.search')}</span>
-              <input type="search" value={query} placeholder={t('spellcheck.searchPlaceholder')} onChange={(event) => setQuery(event.target.value)} />
-            </label>
-            <div className="spellcheckDictionaryColumns">
-              <section className="spellcheckCustomWordsSection">
-                <header>
-                  <strong>{t('spellcheck.customWords')}</strong>
-                  <span>{lexicon.customWords.length}</span>
-                </header>
-                {customWords.length ? (
-                  <ul className="spellcheckWordList">
-                    {customWords.map((item) => (
-                      <li key={item.id}>
-                        <span>{item.word}</span>
-                        <button
-                          type="button"
-                          className="spellcheckWordRemove compactDialogSecondaryAction spaceButton"
-                          disabled={!online || busyId !== null}
-                          aria-label={t('spellcheck.removeWord', { word: item.word })}
-                          onClick={() => void removeWord(item)}
-                        >
-                          {t(busyId === item.id ? 'spellcheck.removing' : 'common.delete')}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : <p className="spellcheckEmptyList">{t('spellcheck.noCustomWords')}</p>}
-              </section>
-              <section className="spellcheckGlossarySection">
-                <header>
-                  <strong>{t('spellcheck.glossaryTerms')}</strong>
-                  <span>{lexicon.glossaryTerms.length}</span>
-                </header>
-                <p className="spellcheckSectionLead">
-                  {t(dictionary === 'ru' ? 'spellcheck.glossaryTermsLead' : 'spellcheck.glossaryTermsExactLead')}
-                </p>
-                {glossaryTerms.length ? (
-                  <ul className="spellcheckGlossaryTerms">
-                    {glossaryTerms.map((term, index) => <li key={`${term}:${index}`}>{term}</li>)}
-                  </ul>
-                ) : <p className="spellcheckEmptyList">{t('spellcheck.noGlossaryTerms')}</p>}
-              </section>
-            </div>
-          </div>
-        )}
+        <div className="spellcheckDictionaryMobileOverview">
+          {!online && <p className="spellcheckOfflineNotice">{t('spellcheck.offlineReadOnly')}</p>}
+          <button type="button" className="spellcheckDictionaryMobileLink spaceButton" onClick={() => setMobileView('custom-words')}>
+            <span>
+              <strong>{t('spellcheck.customWords')}</strong>
+              <small>{lexicon.customWords.length}</small>
+            </span>
+            <Icon name="arrow-right-2" />
+          </button>
+          <button type="button" className="spellcheckDictionaryMobileLink spaceButton" onClick={() => setMobileView('glossary')}>
+            <span>
+              <strong>{t('spellcheck.glossaryDictionary')}</strong>
+              <small>{lexicon.glossaryTerms.length}</small>
+            </span>
+            <Icon name="arrow-right-2" />
+          </button>
+        </div>
       </ActionDialog>
 
-      {isMobile && mobileView === 'custom-words' && (
+      {mobileView === 'custom-words' && (
         <MobileDictionarySectionDialog
           title={t('spellcheck.customWords')}
           busy={busyId !== null}
@@ -246,7 +132,7 @@ export function SpellcheckDictionaryDialog({
         </MobileDictionarySectionDialog>
       )}
 
-      {isMobile && mobileView === 'glossary' && (
+      {mobileView === 'glossary' && (
         <MobileDictionarySectionDialog
           title={t('spellcheck.glossaryDictionary')}
           busy={false}

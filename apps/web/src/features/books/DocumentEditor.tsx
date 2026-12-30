@@ -13,7 +13,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { CustomSelect } from '../shared/CustomSelect'
 import { Extension, type Editor, type JSONContent } from '@tiptap/core'
 import Collaboration, { isChangeOrigin } from '@tiptap/extension-collaboration'
 import CollaborationCaret from '@tiptap/extension-collaboration-caret'
@@ -37,6 +36,7 @@ import {
   type ManuscriptAccessMode,
 } from './ManuscriptEndpoints'
 import type { EditorPreferences } from './EditorPreferences'
+import { EditorSettingsDialog } from './EditorSettingsDialog'
 import type { EditorDocument } from './ManuscriptEditorPage'
 import { SceneBreak } from './SceneBreak'
 import { SmartTyping } from './SmartTyping'
@@ -366,7 +366,6 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   const focusStatusPopoverRef = useRef<HTMLDivElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
   const cancelTitleEditRef = useRef(false)
-  const settingsRef = useRef<HTMLDivElement>(null)
   const assetInputRef = useRef<HTMLInputElement>(null)
   const latestPreferencesRef = useRef(initialPreferences)
   const persistedPreferencesRef = useRef(initialPreferences)
@@ -858,22 +857,6 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     if (editingTitle) titleInputRef.current?.select()
   }, [editingTitle])
 
-  useEffect(() => {
-    if (!settingsOpen || isMobile) return
-    function closeSettings(event: MouseEvent) {
-      if (!settingsRef.current?.contains(event.target as Node)) setSettingsOpen(false)
-    }
-    function closeSettingsOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') setSettingsOpen(false)
-    }
-    document.addEventListener('mousedown', closeSettings)
-    document.addEventListener('keydown', closeSettingsOnEscape)
-    return () => {
-      document.removeEventListener('mousedown', closeSettings)
-      document.removeEventListener('keydown', closeSettingsOnEscape)
-    }
-  }, [isMobile, settingsOpen])
-
   const centerTypewriterSelection = useCallback((currentEditor: Editor) => {
     if (typewriterScrollFrameRef.current !== null) {
       window.cancelAnimationFrame(typewriterScrollFrameRef.current)
@@ -1136,7 +1119,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
   }, [typewriterMode])
 
   useEffect(() => {
-    if (!focusMode) return
+    if (!focusMode || (!isMobile && spellcheckDictionaryOpen)) return
     function exitFocusModeOnEscape(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       typewriterModeRef.current = false
@@ -1146,7 +1129,7 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
     }
     document.addEventListener('keydown', exitFocusModeOnEscape)
     return () => document.removeEventListener('keydown', exitFocusModeOnEscape)
-  }, [focusMode])
+  }, [focusMode, isMobile, spellcheckDictionaryOpen])
 
   useEffect(() => {
     if (editor) onAnnotationPositionsChange(collectAnnotationPositions(editor))
@@ -2514,148 +2497,17 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
             <span>{t(editorMode === 'edit' ? 'documentEditor.view' : 'documentEditor.edit')}</span>
           </button>
           <span className="editorStatusDivider" aria-hidden="true" />
-          <div className="editorSettings" ref={settingsRef}>
-            <button
-              type="button"
-              className={`spaceButton ${settingsOpen ? 'active' : ''}`}
-              aria-label={t('documentEditor.settings')}
-              aria-haspopup="dialog"
-              aria-expanded={settingsOpen}
-              title={t('documentEditor.settings')}
-              onClick={() => setSettingsOpen((isOpen) => !isOpen)}
-              disabled={onlineActionsDisabled}
-            >
-              <Icon name="settings-light" />
-            </button>
-            {settingsOpen && !isMobile && (
-              <div
-                className="editorSettingsPopover"
-                role="dialog"
-                aria-label={t('documentEditor.settings')}
-                onMouseDown={(event) => {
-                  // CustomSelect portals its options to the body.
-                  if (!event.currentTarget.contains(event.target as Node)) event.stopPropagation()
-                }}
-              >
-                <header>
-                  <strong>{t('documentEditor.settings')}</strong>
-                </header>
-                <label className="editorSettingRow">
-                  <span>
-                    <strong>{t('documentEditor.fontSize')}</strong>
-                    <small>{t('documentEditor.fontSizeLead')}</small>
-                  </span>
-                  <CustomSelect
-                    value={preferences.fontSize}
-                    onChange={(event) => updatePreferences({ fontSize: Number(event.target.value) })}
-                  >
-                    {[14, 16, 18, 20, 22, 24].map((size) => (
-                      <option key={size} value={size}>{t('documentEditor.fontSizeOption', { size })}</option>
-                    ))}
-                  </CustomSelect>
-                </label>
-                <label className="editorSettingToggle">
-                  <span>
-                    <strong>{t('documentEditor.smartQuotes')}</strong>
-                    <small>{t('documentEditor.smartQuotesLead')}</small>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={preferences.smartQuotes}
-                    onChange={(event) => updatePreferences({ smartQuotes: event.target.checked })}
-                  />
-                </label>
-                <label className="editorSettingRow nested">
-                  <span>
-                    <strong>{t('documentEditor.quoteStyle')}</strong>
-                  </span>
-                  <CustomSelect
-                    value={preferences.quoteStyle}
-                    disabled={!preferences.smartQuotes}
-                    onChange={(event) =>
-                      updatePreferences({
-                        quoteStyle: event.target.value as EditorPreferences['quoteStyle'],
-                      })
-                    }
-                  >
-                    <option value="guillemets">«…»</option>
-                    <option value="curly">“…”</option>
-                  </CustomSelect>
-                </label>
-                <label className="editorSettingToggle">
-                  <span>
-                    <strong>{t('documentEditor.capitalize')}</strong>
-                    <small>{t('documentEditor.capitalizeLead')}</small>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={preferences.autoCapitalize}
-                    onChange={(event) => updatePreferences({ autoCapitalize: event.target.checked })}
-                  />
-                </label>
-                <label className="editorSettingToggle">
-                  <span>
-                    <strong>{t('documentEditor.autoReplace')}</strong>
-                    <small>{t('documentEditor.autoReplaceLead')}</small>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={preferences.autoReplace}
-                    onChange={(event) => updatePreferences({ autoReplace: event.target.checked })}
-                  />
-                </label>
-                <label className="editorSettingToggle">
-                  <span>
-                    <strong>{t('spellcheck.setting')}</strong>
-                    <small>{t('spellcheck.settingLead')}</small>
-                    {preferences.spellcheckEnabled && (
-                      <small className={`spellcheckSettingStatus ${spellcheckStatus}`}>
-                        {t(`spellcheck.status.${spellcheckStatus}`)}
-                      </small>
-                    )}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={preferences.spellcheckEnabled}
-                    onChange={(event) => updatePreferences({ spellcheckEnabled: event.target.checked })}
-                  />
-                </label>
-                {preferences.spellcheckEnabled && (
-                  <label className="editorSettingRow nested">
-                    <span>
-                      <strong>{t('spellcheck.dictionary')}</strong>
-                      <small>{t('spellcheck.dictionaryLead')}</small>
-                    </span>
-                    <CustomSelect
-                      value={preferences.spellcheckDictionary}
-                      onChange={(event) => updatePreferences({
-                        spellcheckDictionary: event.target.value as EditorPreferences['spellcheckDictionary'],
-                      })}
-                    >
-                      <option value="ru">{t('spellcheck.dictionaries.ru')}</option>
-                      <option value="en-US">{t('spellcheck.dictionaries.enUs')}</option>
-                      <option value="en-GB">{t('spellcheck.dictionaries.enGb')}</option>
-                    </CustomSelect>
-                  </label>
-                )}
-                {preferences.spellcheckEnabled && !registeredEditor && (
-                  <div className="editorSettingAction">
-                    <button
-                      type="button"
-                      className="spaceButton"
-                      disabled={!spellcheckLexicon || spellcheckStatus !== 'ready'}
-                      onClick={() => {
-                        setSettingsOpen(false)
-                        setSpellcheckDictionaryOpen(true)
-                      }}
-                    >
-                      {t('spellcheck.manageDictionary')}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            className={`spaceButton ${settingsOpen || spellcheckDictionaryOpen ? 'active' : ''}`}
+            aria-label={t('documentEditor.settings')}
+            aria-haspopup="dialog"
+            title={t('documentEditor.settings')}
+            onClick={() => setSettingsOpen(true)}
+            disabled={onlineActionsDisabled}
+          >
+            <Icon name="settings-light" />
+          </button>
         </div>
       </footer>
 
@@ -2676,11 +2528,29 @@ export const DocumentEditor = forwardRef<DocumentEditorHandle, DocumentEditorPro
         />
       )}
 
-      {spellcheckDictionaryOpen && spellcheckLexicon && (
+      {!isMobile && (settingsOpen || spellcheckDictionaryOpen) && (
+        <EditorSettingsDialog
+          initialSection={spellcheckDictionaryOpen ? 'dictionary' : 'typography'}
+          manuscriptId={manuscript.id}
+          preferences={preferences}
+          readOnly={onlineActionsDisabled}
+          canManageDictionary={!registeredEditor}
+          spellcheckStatus={spellcheckStatus}
+          lexicon={spellcheckLexicon}
+          onPreferencesChange={updatePreferences}
+          onLexiconChange={(lexicon) => applySpellcheckLexicon(lexicon).catch(handleSpellcheckError)}
+          onClose={() => {
+            setSettingsOpen(false)
+            setSpellcheckDictionaryOpen(false)
+          }}
+          onError={onError}
+        />
+      )}
+
+      {isMobile && spellcheckDictionaryOpen && spellcheckLexicon && (
         <SpellcheckDictionaryDialog
           manuscriptId={manuscript.id}
           lexicon={spellcheckLexicon}
-          dictionary={preferences.spellcheckDictionary}
           online={connectionState === 'online'}
           onChange={(lexicon) => {
             void applySpellcheckLexicon(lexicon).catch(handleSpellcheckError)

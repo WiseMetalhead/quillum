@@ -289,7 +289,7 @@ button.ideasImageTitleButton:hover { border-color: var(--color-border); backgrou
 .ideasViewer .standardDialogContent > .ideasViewerActions {
   position: static;
   min-height: 64px;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin: 0;
   padding: 12px 18px;
   border-top: 1px solid var(--color-border-subtle);
@@ -304,7 +304,7 @@ button.ideasImageTitleButton:hover { border-color: var(--color-border); backgrou
 }
 
 .ideasViewerActions svg { width: 17px; height: 17px; }
-.ideasImageSaveStatus .boardsSaveStatusPopover { top: auto; bottom: calc(100% + 8px); }
+.ideasImageTitleRetry { margin-inline-end: auto; }
 
 @media (min-width: 521px) {
   .ideasViewer .standardDialogContent > .ideasViewerActions {
@@ -429,16 +429,13 @@ button.ideasImageTitleButton:hover { border-color: var(--color-border); backgrou
   .ideasViewerActions,
   .ideasViewer .standardDialogContent > .ideasViewerActions {
     min-height: 64px;
+    justify-content: space-between;
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   }
   .ideasViewerActions .dialogSubmit { width: 36px; min-width: 36px; height: 36px; min-height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; }
   .ideasViewerActions .dialogSubmit span { display: none; }
   .ideasViewerActions .dialogSubmit svg { width: 20px; height: 20px; }
-  .ideasImageSaveStatus { margin-left: auto; order: 2; }
-  .ideasViewerActions .dialogSubmit { order: 1; }
-  .ideasImageSaveStatus button.boardsSaveStatusButton { width: 36px; height: 36px; }
-  .ideasImageSaveStatus .boardsSaveStatusButton svg { width: 20px; height: 20px; }
-  .ideasImageSaveStatus .boardsSaveStatusPopover { top: auto; right: 0; bottom: calc(100% + 8px); left: auto; }
+  .ideasImageTitleRetry { margin-inline: auto 0; order: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

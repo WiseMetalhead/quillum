@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { API_BASE, ApiError, apiQuery, apiRequest, apiUpload } from '../../api/client'
 import { Icon } from '../../icons/Icon'
 import type { IdeaAttachResult, IdeaItem, IdeaKind, IdeasPayload, IdeaTarget } from '../../types'
-import { BoardsSaveStatusIndicator } from '../books/BoardsSaveStatusIndicator'
 import { CustomSelect } from '../shared/CustomSelect'
 import { PrivateImage } from '../shared/PrivateImage'
 import { ResponsiveConfirmationDialog } from '../shared/ResponsiveConfirmationDialog'
@@ -660,8 +659,6 @@ function IdeaImageViewer({ item, busy, onClose, onSave, onDelete, onError, suspe
   }, [editingTitle])
 
   const blocked = busy || saving || closing || suspended
-  const dirty = title.trim() !== savedTitle
-  const saveStatus = saveFailed ? 'error' : saving ? 'saving' : dirty ? 'dirty' : 'saved'
   const displayedTitle = title.trim() || t('ideas.imageViewer')
 
   async function flushTitle(expectedGeneration?: number) {
@@ -760,8 +757,17 @@ function IdeaImageViewer({ item, busy, onClose, onSave, onDelete, onError, suspe
             {currentItem.image && <PrivateImage src={`${API_BASE}${currentItem.image.displayUrl}`} alt="" />}
           </div>
           <footer className="ideasViewerActions standardDialogFooter mobileFullViewFooter">
-            <BoardsSaveStatusIndicator status={saveStatus} className="ideasImageSaveStatus" retryLabel={t('ideas.retrySave')} onRetry={saveStatus === 'error' ? () => void flushTitle(conflictGeneration ?? undefined).catch(() => undefined) : undefined} />
-            <button type="button" className="dialogSubmit danger spaceButton" disabled={blocked} onClick={() => void requestDelete()}><Icon name="trash-bin-trash-light" /><span>{t('ideas.delete')}</span></button>
+            {saveFailed && (
+              <button
+                type="button"
+                className="dialogCancel ideasImageTitleRetry spaceButton"
+                disabled={blocked}
+                onClick={() => void flushTitle(conflictGeneration ?? undefined).catch(() => undefined)}
+              >
+                {t('ideas.retrySave')}
+              </button>
+            )}
+            <button type="button" className="dialogSubmit danger spaceButton" aria-label={t('ideas.delete')} disabled={blocked} onClick={() => void requestDelete()}><Icon name="trash-bin-trash-light" /><span>{t('ideas.delete')}</span></button>
           </footer>
         </div>
       </section>

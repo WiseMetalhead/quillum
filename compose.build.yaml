@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        QUILLUM_VERSION: ${QUILLUM_VERSION:-1.0.9}
+        QUILLUM_VERSION: ${QUILLUM_VERSION:-1.0.10}
     pull_policy: build
   migrate: *local-build
   api: *local-build
